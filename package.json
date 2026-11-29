@@ -1,0 +1,16 @@
+{
+  "name": "handson-hub",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:hub": "pnpm --filter hub build",
+    "dev": "pnpm --filter hub dev",
+    "import": "node scripts/import-handson.mjs",
+    "deploy": "pnpm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "packageManager": "pnpm@11.21.0"
+}

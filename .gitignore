@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.dev.vars
+.env
+.DS_Store
+
+# 各ハンズオンの生成物（ビルドのたびに作り直す）
+handsons/*/site/dist/
+handsons/*/site/.astro/
+handsons/*/site/src/content/docs/
+handsons/*/site/public/downloads/
+handsons/*/site/public/preview/
+handsons/*/site/public/[0-9][0-9]-*/

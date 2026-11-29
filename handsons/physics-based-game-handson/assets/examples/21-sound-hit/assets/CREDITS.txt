@@ -1,0 +1,10 @@
+このディレクトリの素材のクレジットとライセンス
+
+■ フルーツ画像 (1f3xx.png)
+  Twemoji (https://github.com/twitter/twemoji)
+  グラフィックは CC-BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+  © Twitter, Inc and other contributors
+
+■ 効果音 (merge.wav, drop.wav)
+  Kenney Interface Sounds (https://kenney.nl)
+  CC0 1.0 (パブリックドメイン相当)。詳細は LICENSE.txt を参照。

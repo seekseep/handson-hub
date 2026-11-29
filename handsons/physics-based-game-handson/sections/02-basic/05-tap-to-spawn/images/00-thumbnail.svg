@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic','Segoe UI',sans-serif">
+<defs><marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#475569"/></marker><marker id="aRsub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#94a3b8"/></marker></defs>
+<rect x="0" y="0" width="640" height="360" fill="#ffffff"/>
+<text x="320" y="44" text-anchor="middle" font-size="26" fill="#0f172a" font-weight="700">タップした場所にボールを追加</text>
+<svg x="96" y="150" width="84" height="84" viewBox="0 0 36 36"><path fill="#FFDC5D" d="M30 20.145s.094-2.362-1.791-3.068c-1.667-.625-2.309.622-2.309.622s.059-1.913-1.941-2.622c-1.885-.667-2.75.959-2.75.959s-.307-1.872-2.292-2.417C17.246 13.159 16 14.785 16 14.785V2.576C16 1.618 15.458.001 13.458 0S11 1.66 11 2.576v20.5c0 1-1 1-1 0V20.41c0-3.792-2.037-6.142-2.75-6.792-.713-.65-1.667-.98-2.82-.734-1.956.416-1.529 1.92-.974 3.197 1.336 3.078 2.253 7.464 2.533 9.538.79 5.858 5.808 10.375 11.883 10.381 6.626.004 12.123-5.298 12.128-11.924v-3.931z"/></svg>
+<text x="138" y="262" text-anchor="middle" font-size="21" fill="#0f172a" font-weight="700">タップ</text>
+<line x1="200" y1="176" x2="300" y2="176" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#aR)"/>
+<text x="250.0" y="166.0" text-anchor="middle" font-size="17" fill="#0f172a" font-weight="600">その位置に</text>
+<rect x="340" y="96" width="240" height="180" rx="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="3.5"/>
+<svg x="396" y="130" width="44" height="44" viewBox="0 0 36 36"><circle fill="#31373D" cx="18" cy="18" r="18"/></svg>
+<svg x="470" y="176" width="44" height="44" viewBox="0 0 36 36"><circle fill="#31373D" cx="18" cy="18" r="18"/></svg>
+<text x="460" y="256" text-anchor="middle" font-size="17" fill="#475569" font-weight="600">ボールが増える</text>
+<text x="320" y="320" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">タップのたびに1個ずつ生成</text>
+</svg>

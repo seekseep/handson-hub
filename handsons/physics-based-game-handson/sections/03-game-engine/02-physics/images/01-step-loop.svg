@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="420" viewBox="0 0 840 420" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic','Segoe UI',sans-serif">
+<defs><marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#475569"/></marker><marker id="aRsub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#94a3b8"/></marker></defs>
+<rect x="0" y="0" width="840" height="420" fill="#ffffff"/>
+<text x="420" y="56" text-anchor="middle" font-size="26" fill="#0f172a" font-weight="700">一番単純な物理エンジン</text>
+<rect x="70" y="110" width="300" height="150" rx="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="3.5"/>
+<text x="220" y="160" text-anchor="middle" font-size="21" fill="#1d4ed8" font-weight="700">① 速さを更新する</text>
+<text x="220" y="200" text-anchor="middle" font-size="15" fill="#475569" font-weight="400" font-family="'SFMono-Regular','Consolas','Noto Sans Mono','Courier New',monospace">vy = vy + 重力</text>
+<text x="220" y="232" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">落ちるほど速くなる</text>
+<line x1="380" y1="185" x2="460" y2="185" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#aR)"/>
+<rect x="470" y="110" width="300" height="150" rx="16" fill="#ccfbf1" stroke="#14b8a6" stroke-width="3.5"/>
+<text x="620" y="160" text-anchor="middle" font-size="21" fill="#0f766e" font-weight="700">② 位置を更新する</text>
+<text x="620" y="200" text-anchor="middle" font-size="15" fill="#475569" font-weight="400" font-family="'SFMono-Regular','Consolas','Noto Sans Mono','Courier New',monospace">y = y + vy</text>
+<text x="620" y="232" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">速いほど大きく動く</text>
+<path d="M620 270 V 330 H 220 V 270" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round" marker-end="url(#aR)"/>
+<text x="420" y="358" text-anchor="middle" font-size="17" fill="#0f172a" font-weight="600">これを 1 秒間に 60 回くり返す</text>
+<text x="420" y="392" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">たった 2 行。これが物理エンジンの芯にあたる部分</text>
+</svg>

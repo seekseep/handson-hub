@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="600" viewBox="0 0 940 600" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic','Segoe UI',sans-serif">
+<defs><marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#475569"/></marker><marker id="aRsub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#94a3b8"/></marker></defs>
+<rect x="0" y="0" width="940" height="600" fill="#ffffff"/>
+<text x="470" y="52" text-anchor="middle" font-size="26" fill="#0f172a" font-weight="700">土台を先に、その上に応用を乗せる</text>
+<rect x="50.0" y="130" width="260" height="110" rx="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="3.5"/>
+<text x="180.0" y="116" text-anchor="middle" font-size="13" fill="#1d4ed8" font-weight="400">応用</text>
+<text x="180.0" y="176" text-anchor="middle" font-size="21" fill="#1d4ed8" font-weight="700">線を超えたら</text>
+<text x="180.0" y="206" text-anchor="middle" font-size="21" fill="#1d4ed8" font-weight="700">GameOver</text>
+<rect x="50.0" y="400" width="260" height="110" rx="16" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3.5"/>
+<text x="180.0" y="386" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">土台</text>
+<text x="180.0" y="464" text-anchor="middle" font-size="21" fill="#475569" font-weight="700">線＋積み上がり</text>
+<line x1="180.0" y1="394" x2="180.0" y2="246" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#aR)"/>
+<text x="180.0" y="324.0" text-anchor="middle" font-size="17" fill="#0f172a" font-weight="600">乗せる</text>
+<rect x="340.0" y="130" width="260" height="110" rx="16" fill="#dcfce7" stroke="#22c55e" stroke-width="3.5"/>
+<text x="470.0" y="116" text-anchor="middle" font-size="13" fill="#15803d" font-weight="400">応用</text>
+<text x="470.0" y="176" text-anchor="middle" font-size="21" fill="#15803d" font-weight="700">同じ大きさだけ</text>
+<text x="470.0" y="206" text-anchor="middle" font-size="21" fill="#15803d" font-weight="700">合体</text>
+<rect x="340.0" y="400" width="260" height="110" rx="16" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3.5"/>
+<text x="470.0" y="386" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">土台</text>
+<text x="470.0" y="464" text-anchor="middle" font-size="21" fill="#475569" font-weight="700">大きさ（段階）</text>
+<line x1="470.0" y1="394" x2="470.0" y2="246" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#aR)"/>
+<text x="470.0" y="324.0" text-anchor="middle" font-size="17" fill="#0f172a" font-weight="600">乗せる</text>
+<rect x="630.0" y="130" width="260" height="110" rx="16" fill="#ffedd5" stroke="#f97316" stroke-width="3.5"/>
+<text x="760.0" y="116" text-anchor="middle" font-size="13" fill="#c2410c" font-weight="400">応用</text>
+<text x="760.0" y="176" text-anchor="middle" font-size="21" fill="#c2410c" font-weight="700">結果画面に</text>
+<text x="760.0" y="206" text-anchor="middle" font-size="21" fill="#c2410c" font-weight="700">スコア表示</text>
+<rect x="630.0" y="400" width="260" height="110" rx="16" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3.5"/>
+<text x="760.0" y="386" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">土台</text>
+<text x="760.0" y="464" text-anchor="middle" font-size="21" fill="#475569" font-weight="700">スコア＋画面分割</text>
+<line x1="760.0" y1="394" x2="760.0" y2="246" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#aR)"/>
+<text x="760.0" y="324.0" text-anchor="middle" font-size="17" fill="#0f172a" font-weight="600">乗せる</text>
+<svg x="40" y="380" width="40" height="40" viewBox="0 0 36 36"><path fill="#3B88C3" d="M36 32c0 2.209-1.791 4-4 4H4c-2.209 0-4-1.791-4-4V4c0-2.209 1.791-4 4-4h28c2.209 0 4 1.791 4 4v28z"/><path fill="#FFF" d="M22 29v-9h7L18 7 7 20h7v9z"/></svg>
+<text x="470" y="560" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">土台が先。逆順だと存在しないものを前提にして手戻りが生まれる</text>
+</svg>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Canvas でたくさんのボールを動かす</title>
+    <style>
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        background: #fdf6e3;
+      }
+
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="board" width="360" height="360"></canvas>
+
+    <script>
+      const canvas = document.querySelector('#board');
+      const ctx = canvas.getContext('2d');
+
+      const COLORS = ['#e74c3c', '#f39c12', '#27ae60', '#2980b9', '#8e44ad'];
+
+      // ボール 100 個ぶんの「位置・速さ・大きさ・色」を用意する。
+      const balls = [];
+      for (let i = 0; i < 100; i++) {
+        balls.push({
+          x: 20 + Math.random() * (canvas.width - 40),
+          y: 20 + Math.random() * (canvas.height - 40),
+          vx: (Math.random() - 0.5) * 4,
+          vy: (Math.random() - 0.5) * 4,
+          r: 6 + Math.random() * 8,
+          color: COLORS[i % COLORS.length],
+        });
+      }
+
+      function draw() {
+        // ① 前のコマの絵を全部消す
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (const ball of balls) {
+          // ② 位置を進める（壁で跳ね返す）
+          ball.x += ball.vx;
+          ball.y += ball.vy;
+          if (ball.x < ball.r || ball.x > canvas.width - ball.r) ball.vx *= -1;
+          if (ball.y < ball.r || ball.y > canvas.height - ball.r) ball.vy *= -1;
+
+          // ③ 新しい位置に描き直す
+          ctx.fillStyle = ball.color;
+          ctx.beginPath();
+          ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      draw();
+    </script>
+  </body>
+</html>

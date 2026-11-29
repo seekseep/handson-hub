@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Matter.js に計算だけさせる</title>
+    <style>
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        background: #fdf6e3;
+        font-family: system-ui, sans-serif;
+        color: #5b4636;
+      }
+
+      pre {
+        margin: 0;
+        padding: 1.2rem 1.6rem;
+        background: #fffdf6;
+        border: 1px solid #e0d6bd;
+        border-radius: 8px;
+        font-size: 15px;
+        line-height: 1.8;
+      }
+    </style>
+  </head>
+  <body>
+    <pre id="output">計算中…</pre>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js"></script>
+    <script>
+      const output = document.querySelector('#output');
+
+      if (typeof Matter === 'undefined') {
+        output.textContent =
+          'Matter.js の読み込みに失敗しました（ネットワークを確認してください）。';
+      } else {
+        const { Engine, Bodies, Composite } = Matter;
+
+        const PX_PER_METER = 20; // 1 m = 20 px
+        const STEP = 1000 / 60; // 1 コマ = 1/60 秒
+
+        // エンジンを 1 個つくる。画面も canvas も出てこない。
+        const engine = Engine.create();
+        engine.gravity.y = 0.196; // 9.8 m/s² 相当
+
+        // 落とすフルーツと、19.6 m 下にある床。
+        const fruit = Bodies.circle(0, 0, 12, {
+          restitution: 0.5, // 反発係数
+          frictionAir: 0,
+        });
+        const floor = Bodies.rectangle(0, 19.6 * PX_PER_METER + 22, 400, 20, {
+          isStatic: true, // 床は動かない
+        });
+        Composite.add(engine.world, [fruit, floor]);
+
+        const lines = ['   時間        落ちた距離', '  ----------------------'];
+        let prevSpeed = 0;
+        let impact = null;
+        let rebound = null;
+        let highest = Infinity;
+
+        // 4 秒ぶん（240 コマ）計算する。
+        for (let i = 1; i <= 240; i++) {
+          Engine.update(engine, STEP);
+
+          const t = (i * STEP) / 1000;
+          const y = fruit.position.y / PX_PER_METER; // px を m に戻す
+          const speed = (fruit.velocity.y / PX_PER_METER) * 60; // m/s
+
+          if (impact === null && speed < 0) {
+            impact = prevSpeed; // ぶつかる直前の速さ
+            rebound = -speed; // 跳ね返った直後の速さ
+          }
+          if (impact !== null) highest = Math.min(highest, y);
+          prevSpeed = speed;
+
+          if (Math.abs(t * 2 - Math.round(t * 2)) < 0.02 && t <= 2.05) {
+            lines.push(`  ${t.toFixed(1)} 秒      ${y.toFixed(2)} m`);
+          }
+        }
+
+        lines.push('');
+        lines.push(`  床にぶつかる速さ : ${impact.toFixed(2)} m/s`);
+        lines.push(`  跳ね返った速さ   : ${rebound.toFixed(2)} m/s`);
+        lines.push(`  跳ね返った高さ   : ${(19.6 - highest).toFixed(2)} m`);
+        lines.push('');
+        lines.push('  ※ 画面には何も描いていません。数だけです。');
+
+        output.textContent = lines.join('\n');
+      }
+    </script>
+  </body>
+</html>

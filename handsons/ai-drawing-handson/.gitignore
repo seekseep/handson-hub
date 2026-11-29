@@ -1,0 +1,21 @@
+node_modules/
+.DS_Store
+
+# 環境変数・秘密情報（OpenAI の API キーなどを書いたファイルはコミットしない）
+.env
+.env.*
+
+# secrets
+*.pem
+*.key
+
+# Astro / site
+site/dist/
+site/.astro/
+site/src/content/docs/
+
+# 生成物: 各レクチャーのプロジェクト ZIP（build-downloads.mjs）
+site/public/downloads/
+
+# Claude Code の個人設定（権限の許可リストなど）
+.claude/settings.local.json

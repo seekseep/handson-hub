@@ -1,0 +1,17 @@
+---
+// AdSense の広告ユニット。ADSENSE_CLIENT が空なら何も出さない。
+import { ADSENSE_CLIENT } from '../config.mjs';
+interface Props { slot?: string; }
+const { slot } = Astro.props;
+---
+{ADSENSE_CLIENT && slot && (
+  <div class="hub-ad" aria-label="広告">
+    <span class="hub-ad-label">スポンサーリンク</span>
+    <ins class="adsbygoogle" style="display:block" data-ad-client={ADSENSE_CLIENT} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+)}
+<style>
+  .hub-ad { margin: 2rem 0 0; min-height: 100px; }
+  .hub-ad-label { display: block; font-size: 0.75rem; color: var(--sl-color-gray-3, #888); margin-bottom: 0.25rem; }
+</style>

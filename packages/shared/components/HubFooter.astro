@@ -1,0 +1,20 @@
+---
+// Starlight の Footer の差し替え。元の Footer（編集リンク・前後のページ）はそのまま出し、
+// その上に広告枠、下にまとめサイトのトップへの導線を足す。
+import Default from '@astrojs/starlight/components/Footer.astro';
+import AdUnit from './AdUnit.astro';
+import { ADSENSE_SLOT_FOOTER, HUB_NAME } from '../config.mjs';
+---
+<AdUnit slot={ADSENSE_SLOT_FOOTER} />
+<Default />
+<nav class="hub-footer" aria-label="まとめサイト">
+  <a href="/">{HUB_NAME}</a>
+  <span aria-hidden="true">·</span>
+  <a href="/#handsons">ほかのハンズオンを見る</a>
+  <span aria-hidden="true">·</span>
+  <a href="/privacy/">プライバシーポリシー</a>
+</nav>
+<style>
+  .hub-footer { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 2rem 0 1rem; font-size: var(--sl-text-sm); color: var(--sl-color-gray-3); }
+  .hub-footer a { color: var(--sl-color-gray-2); }
+</style>

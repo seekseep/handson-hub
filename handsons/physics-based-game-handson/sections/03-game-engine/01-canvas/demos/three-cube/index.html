@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Three.js で立方体を回す</title>
+    <style>
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        background: #fdf6e3;
+        font-family: system-ui, sans-serif;
+      }
+
+      canvas {
+        display: block;
+      }
+
+      #error {
+        display: none;
+        padding: 1rem;
+        color: #b03a2e;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <p id="error">Three.js の読み込みに失敗しました（ネットワークを確認してください）。</p>
+
+    <script type="module">
+      const SIZE = 320;
+
+      try {
+        const THREE = await import(
+          'https://cdnjs.cloudflare.com/ajax/libs/three.js/0.180.0/three.module.min.js'
+        );
+
+        // 「舞台（シーン）」「カメラ」「描く人（レンダラー）」の 3 点セットを用意する。
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+        camera.position.z = 3;
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(SIZE, SIZE);
+        renderer.setClearColor(0xfdf6e3);
+        document.body.appendChild(renderer.domElement);
+
+        // 立方体を 1 個置いて、光を当てる。
+        const cube = new THREE.Mesh(
+          new THREE.BoxGeometry(1.4, 1.4, 1.4),
+          new THREE.MeshStandardMaterial({ color: 0xe74c3c }),
+        );
+        scene.add(cube);
+        scene.add(new THREE.AmbientLight(0xffffff, 1.2));
+        const light = new THREE.DirectionalLight(0xffffff, 2);
+        light.position.set(2, 3, 4);
+        scene.add(light);
+
+        // 毎コマ少しずつ回して描き直す（Canvas のアニメーションと同じ考え方）。
+        function animate() {
+          cube.rotation.x += 0.01;
+          cube.rotation.y += 0.012;
+          renderer.render(scene, camera);
+          requestAnimationFrame(animate);
+        }
+
+        animate();
+      } catch (e) {
+        console.error(e);
+        document.querySelector('#error').style.display = 'block';
+      }
+    </script>
+  </body>
+</html>

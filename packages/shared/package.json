@@ -1,0 +1,16 @@
+{
+  "name": "@handson-hub/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "まとめサイト共通の設定（ドメイン・広告・各ハンズオンのヘッダー/フッター）",
+  "exports": {
+    ".": "./hub.mjs",
+    "./config": "./config.mjs",
+    "./components/*": "./components/*"
+  },
+  "peerDependencies": {
+    "@astrojs/starlight": "*",
+    "astro": "*"
+  }
+}

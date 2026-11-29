@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic','Segoe UI',sans-serif">
+<defs><marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#475569"/></marker><marker id="aRsub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#94a3b8"/></marker></defs>
+<rect x="0" y="0" width="640" height="360" fill="#ffffff"/>
+<text x="320" y="44" text-anchor="middle" font-size="26" fill="#0f172a" font-weight="700">箱を用意する</text>
+<rect x="300" y="168" width="22" height="118" rx="4" fill="#fee2e2" stroke="#ef4444" stroke-width="3.5"/>
+<rect x="452" y="168" width="22" height="118" rx="4" fill="#dcfce7" stroke="#22c55e" stroke-width="3.5"/>
+<rect x="300" y="286" width="174" height="22" rx="4" fill="#dbeafe" stroke="#3b82f6" stroke-width="3.5"/>
+<svg x="361" y="90" width="52" height="52" viewBox="0 0 36 36"><circle fill="#31373D" cx="18" cy="18" r="18"/></svg>
+<line x1="387" y1="148" x2="387" y2="244" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#aR)"/>
+<text x="387.0" y="186.0" text-anchor="middle" font-size="17" fill="#0f172a" font-weight="600">落下</text>
+<text x="150" y="210" text-anchor="middle" font-size="21" fill="#0f172a" font-weight="700">壁＋床</text>
+<text x="150" y="240" text-anchor="middle" font-size="21" fill="#0f172a" font-weight="700">＝箱</text>
+<text x="320" y="338" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">見た目だけ・まだ当たり判定なし（すり抜ける）</text>
+</svg>

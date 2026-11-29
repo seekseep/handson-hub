@@ -1,0 +1,14 @@
+{
+  // Cloudflare Workers（静的アセット）で dist/ をそのまま配信する。
+  // デプロイ: Workers Builds（GitHub 連携）で build command に `pnpm run build`、deploy command に `npx wrangler deploy`。
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "handson-hub",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+  // ドメインを取ったら routes にカスタムドメインを足す:
+  // "routes": [{ "pattern": "example.com", "custom_domain": true }]
+}

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="290" viewBox="0 0 900 290" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic','Segoe UI',sans-serif">
+<defs><marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#475569"/></marker><marker id="aRsub" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#94a3b8"/></marker></defs>
+<rect x="0" y="0" width="900" height="290" fill="#ffffff"/>
+<text x="450" y="52" text-anchor="middle" font-size="32.5" fill="#0f172a" font-weight="700">ドラッグした跡が、線になる</text>
+<rect x="90" y="90" width="420" height="160" rx="16" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3.5"/>
+<path d="M 140 210 C 190 120, 250 120, 290 170 S 380 230, 420 140" fill="none" stroke="#3b82f6" stroke-width="6" stroke-linecap="round"/>
+<svg x="420.0" y="128.0" width="48.0" height="48.0" viewBox="0 0 36 36"><path fill="#99AAB5" d="M20 2.047V2c0-1.104-.896-2-2-2s-2 .896-2 2v.047C7.737 2.422 6 5.127 6 7v17c0 6.627 5.373 12 12 12s12-5.373 12-12V7c0-1.873-1.737-4.578-10-4.953z"/><path fill="#292F33" d="M22 9.199v-7c-.622-.066-1.288-.116-2-.151V9c0 1.104-.896 2-2 2s-2-.896-2-2V2.048c-.712.034-1.378.085-2 .151v7C7.459 9.89 6 12.29 6 14v2c0-1.725 1.482-4.153 8.169-4.819C14.646 12.228 16.171 13 18 13c1.83 0 3.355-.772 3.831-1.819C28.518 11.847 30 14.275 30 16v-2c0-1.71-1.459-4.11-8-4.801z"/></svg>
+<rect x="600" y="92" width="220" height="44" rx="16" fill="#dcfce7" stroke="#22c55e" stroke-width="3.5"/>
+<text x="710" y="121" text-anchor="middle" font-size="16.25" fill="#15803d" font-weight="400" font-family="'SFMono-Regular','Consolas','Noto Sans Mono','Courier New',monospace">mousedown 描きはじめ</text>
+<rect x="600" y="148" width="220" height="44" rx="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="3.5"/>
+<text x="710" y="177" text-anchor="middle" font-size="16.25" fill="#1d4ed8" font-weight="400" font-family="'SFMono-Regular','Consolas','Noto Sans Mono','Courier New',monospace">mousemove 線をのばす</text>
+<rect x="600" y="204" width="220" height="44" rx="16" fill="#ffedd5" stroke="#f97316" stroke-width="3.5"/>
+<text x="710" y="233" text-anchor="middle" font-size="16.25" fill="#c2410c" font-weight="400" font-family="'SFMono-Regular','Consolas','Noto Sans Mono','Courier New',monospace">mouseup 描きおわり</text>
+<text x="300" y="276" text-anchor="middle" font-size="16.25" fill="#475569" font-weight="400">押している間だけ描く</text>
+</svg>

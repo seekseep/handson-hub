@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Phaser なら計算がそのまま絵になる</title>
+    <style>
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        background: #fdf6e3;
+        font-family: system-ui, sans-serif;
+      }
+
+      canvas {
+        display: block;
+      }
+
+      #error {
+        display: none;
+        padding: 1rem;
+        color: #b03a2e;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <p id="error">
+      Phaser の読み込みに失敗しました（ネットワークを確認してください）。
+    </p>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.90.0/phaser.min.js"></script>
+    <script>
+      if (typeof Phaser === 'undefined') {
+        document.querySelector('#error').style.display = 'block';
+      } else {
+        function create() {
+          // 床（固定物体）
+          this.add.rectangle(130, 429, 260, 22, 0x8d6e63);
+          this.matter.add.rectangle(130, 429, 260, 22, { isStatic: true });
+
+          // フルーツ（見た目 ＋ 物理の体）
+          const fruit = this.add.circle(130, 26, 12, 0xe74c3c);
+          this.matter.add.gameObject(fruit, {
+            shape: { type: 'circle', radius: 12 },
+            restitution: 0.5,
+            frictionAir: 0,
+          });
+
+          // 5 秒ごとに、また上から落とし直す
+          this.time.addEvent({
+            delay: 5000,
+            loop: true,
+            callback: () => {
+              fruit.setPosition(130, 26);
+              fruit.setVelocity(0, 0);
+            },
+          });
+        }
+
+        new Phaser.Game({
+          type: Phaser.AUTO,
+          width: 260,
+          height: 440,
+          backgroundColor: '#fdf6e3',
+          physics: {
+            default: 'matter',
+            matter: { gravity: { y: 0.196 } }, // 9.8 m/s² 相当
+          },
+          scene: { create },
+        });
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic','Segoe UI',sans-serif">
+<defs><marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#475569"/></marker><marker id="aRsub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#94a3b8"/></marker></defs>
+<rect x="0" y="0" width="640" height="360" fill="#ffffff"/>
+<text x="320" y="44" text-anchor="middle" font-size="26" fill="#0f172a" font-weight="700">合体すると大きくなる</text>
+<svg x="70" y="150" width="60" height="60" viewBox="0 0 36 36"><circle fill="#31373D" cx="18" cy="18" r="18"/></svg>
+<text x="100" y="232" text-anchor="middle" font-size="17" fill="#475569" font-weight="600">小</text>
+<text x="175" y="190" text-anchor="middle" font-size="21" fill="#0f172a" font-weight="700">+</text>
+<svg x="210" y="150" width="60" height="60" viewBox="0 0 36 36"><circle fill="#31373D" cx="18" cy="18" r="18"/></svg>
+<text x="240" y="232" text-anchor="middle" font-size="17" fill="#475569" font-weight="600">小</text>
+<line x1="300" y1="180" x2="400" y2="180" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#aR)"/>
+<text x="350.0" y="170.0" text-anchor="middle" font-size="17" fill="#0f172a" font-weight="600">合体</text>
+<svg x="430" y="120" width="120" height="120" viewBox="0 0 36 36"><circle fill="#31373D" cx="18" cy="18" r="18"/></svg>
+<text x="490" y="262" text-anchor="middle" font-size="21" fill="#0f172a" font-weight="700">大</text>
+<text x="320" y="320" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">同じ大きさ同士 → ひと回り大きく育つ</text>
+</svg>

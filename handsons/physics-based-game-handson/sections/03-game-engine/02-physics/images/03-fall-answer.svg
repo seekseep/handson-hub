@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="660" viewBox="0 0 820 660" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic','Segoe UI',sans-serif">
+<defs><marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#475569"/></marker><marker id="aRsub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#94a3b8"/></marker></defs>
+<rect x="0" y="0" width="820" height="660" fill="#ffffff"/>
+<rect x="40" y="30" width="120" height="52" rx="12" fill="#dcfce7" stroke="#22c55e" stroke-width="3.5"/>
+<text x="100" y="64" text-anchor="middle" font-size="21" fill="#15803d" font-weight="700">正解</text>
+<text x="470" y="64" text-anchor="middle" font-size="26" fill="#0f172a" font-weight="700">2 秒後は 19.6 m 下</text>
+<circle cx="170" cy="130.0" r="8" fill="#ef4444"/>
+<text x="194" y="137.0" text-anchor="start" font-size="15" fill="#475569" font-weight="400">0.0 秒   0 m</text>
+<line x1="170" y1="130.0" x2="170" y2="156.95" stroke="#ef4444" stroke-width="2" opacity="0.35"/>
+<circle cx="170" cy="156.95" r="6" fill="#ef4444"/>
+<text x="194" y="163.95" text-anchor="start" font-size="15" fill="#475569" font-weight="400">0.5 秒   1.225 m</text>
+<line x1="170" y1="156.95" x2="170" y2="237.8" stroke="#ef4444" stroke-width="2" opacity="0.35"/>
+<circle cx="170" cy="237.8" r="6" fill="#ef4444"/>
+<text x="194" y="244.8" text-anchor="start" font-size="15" fill="#475569" font-weight="400">1.0 秒   4.9 m</text>
+<line x1="170" y1="237.8" x2="170" y2="372.55" stroke="#ef4444" stroke-width="2" opacity="0.35"/>
+<circle cx="170" cy="372.55" r="6" fill="#ef4444"/>
+<text x="194" y="379.55" text-anchor="start" font-size="15" fill="#475569" font-weight="400">1.5 秒   11.025 m</text>
+<line x1="170" y1="372.55" x2="170" y2="561.2" stroke="#ef4444" stroke-width="2" opacity="0.35"/>
+<circle cx="170" cy="561.2" r="8" fill="#ef4444"/>
+<text x="194" y="568.2" text-anchor="start" font-size="15" fill="#475569" font-weight="400">2.0 秒   19.6 m</text>
+<rect x="80" y="575.2" width="300" height="16" rx="4" fill="#8d6e63"/>
+<text x="230" y="619.2" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">0.5 秒ごとの間隔が広がる ＝ 加速している</text>
+<rect x="450" y="120" width="330" height="250" rx="16" fill="#dbeafe" stroke="#3b82f6" stroke-width="3.5"/>
+<text x="615" y="168" text-anchor="middle" font-size="21" fill="#1d4ed8" font-weight="700">使う式</text>
+<text x="615" y="216" text-anchor="middle" font-size="26" fill="#0f172a" font-weight="700" font-family="'SFMono-Regular','Consolas','Noto Sans Mono','Courier New',monospace">y = ½ × g × t²</text>
+<text x="615" y="266" text-anchor="middle" font-size="15" fill="#475569" font-weight="400" font-family="'SFMono-Regular','Consolas','Noto Sans Mono','Courier New',monospace">= ½ × 9.8 × 2²</text>
+<text x="615" y="300" text-anchor="middle" font-size="21" fill="#1d4ed8" font-weight="700" font-family="'SFMono-Regular','Consolas','Noto Sans Mono','Courier New',monospace">= 19.6 m</text>
+<text x="615" y="344" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">落ちた距離</text>
+<rect x="450" y="396" width="330" height="180" rx="16" fill="#ede9fe" stroke="#8b5cf6" stroke-width="3.5"/>
+<text x="615" y="444" text-anchor="middle" font-size="21" fill="#6d28d9" font-weight="700">そのときの速さ</text>
+<text x="615" y="492" text-anchor="middle" font-size="26" fill="#0f172a" font-weight="700" font-family="'SFMono-Regular','Consolas','Noto Sans Mono','Courier New',monospace">v = g × t</text>
+<text x="615" y="536" text-anchor="middle" font-size="15" fill="#475569" font-weight="400" font-family="'SFMono-Regular','Consolas','Noto Sans Mono','Courier New',monospace">= 9.8 × 2 = 19.6 m/s</text>
+<text x="615" y="620" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">毎コマの位置も、同じ式に t を入れるだけで出せる</text>
+</svg>

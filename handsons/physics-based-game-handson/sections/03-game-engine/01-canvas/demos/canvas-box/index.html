@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Canvas で四角を描く</title>
+    <style>
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        background: #fdf6e3;
+      }
+
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="board" width="200" height="200"></canvas>
+
+    <script>
+      const canvas = document.querySelector('#board');
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#e74c3c';
+      ctx.fillRect(40, 40, 120, 120);
+    </script>
+  </body>
+</html>

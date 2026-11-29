@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic','Segoe UI',sans-serif">
+<defs><marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#475569"/></marker><marker id="aRsub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#94a3b8"/></marker></defs>
+<rect x="0" y="0" width="640" height="360" fill="#ffffff"/>
+<text x="320" y="44" text-anchor="middle" font-size="26" fill="#0f172a" font-weight="700">ボールが箱にぶつかって止まる</text>
+<rect x="198" y="182" width="20" height="116" rx="16" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3.5"/>
+<rect x="422" y="182" width="20" height="116" rx="16" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3.5"/>
+<rect x="198" y="286" width="244" height="18" rx="16" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3.5"/>
+<line x1="320" y1="152" x2="320" y2="226" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#aR)"/>
+<text x="320.0" y="179.0" text-anchor="middle" font-size="17" fill="#0f172a" font-weight="600">落ちる</text>
+<svg x="282" y="230" width="76" height="76" viewBox="0 0 36 36"><path fill="#BB1A34" d="M22 0l-4 8.028-5-5.018v7.024L3 8.028l8 8.028-11 6.02h12L6 34.118l12-8.028 11 10.035-3-14.049h10l-8-6.021 8-9.031-12 3.01L22 0z"/><path fill="#FCAB40" d="M22.914 12.924l1.86-.467L30 11.146l-3.381 3.816-1.319 1.49 1.59 1.195 2.925 2.202h-5.918l.473 2.218 1.551 7.26-5.845-5.332-1.056-.964-1.188.795-5.24 3.506 2.406-4.828 1.322-2.655H9.564l3.759-2.059 2.145-1.172-1.727-1.735-3.044-3.053 3.221.646 2.186.439V8.686l1.45 1.455 1.794 1.799 1.133-2.276 1.273-2.556"/><path fill="#F5F8FA" d="M21.512 14.301l.767-.193 2.158-.541-1.396 1.576-.545.615.656.493 1.208.909h-2.443l.195.916.641 2.997-2.413-2.201-.437-.398-.49.328-2.163 1.448.993-1.994.546-1.096H16l1.553-.85.885-.484-.713-.716-1.257-1.261 1.329.267.903.181v-1.745l.599.6.74.743.468-.939.525-1.056"/></svg>
+<svg x="292" y="86" width="56" height="56" viewBox="0 0 36 36"><circle fill="#31373D" cx="18" cy="18" r="18"/></svg>
+<text x="486" y="270" text-anchor="start" font-size="17" fill="#475569" font-weight="600">床で止まる</text>
+<text x="320" y="334" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">isStatic の壁と床が受け止める</text>
+</svg>

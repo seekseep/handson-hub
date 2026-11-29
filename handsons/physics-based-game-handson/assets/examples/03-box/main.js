@@ -1,0 +1,41 @@
+new Phaser.Game({
+  type: Phaser.AUTO,
+  width: 400,
+  height: 600,
+  backgroundColor: '#fdf6e3',
+  physics: {
+    default: 'matter',
+    matter: { gravity: { y: 1 } },
+  },
+  scene: {
+    create: function () {
+      const box = {
+        left: 60,
+        right: 340,
+        top: 150,
+        bottom: 540,
+        wall: 12
+      };
+
+      const g = this.add.graphics();
+      g.fillStyle("#e74c3c", 1);
+      g.fillRect(box.left - box.wall, box.top, box.wall, box.bottom - box.top);
+
+      g.fillStyle("#2ecc71", 1);
+      g.fillRect(box.right, box.top, box.wall, box.bottom - box.top);
+
+      g.fillStyle("#3498db", 1);
+      g.fillRect(box.left - box.wall, box.bottom, box.right - box.left + box.wall * 2, box.wall);
+
+      const radius = 25
+      const ball = this.add.circle(200, 80, radius, "#333333");
+
+      this.matter.add.gameObject(ball, {
+        shape: {
+          type: 'circle',
+          radius: radius
+        },
+      });
+    }
+  },
+});

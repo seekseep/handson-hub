@@ -1,0 +1,9 @@
+node_modules
+dist
+src/content/docs
+site/src/content/docs
+site/public/preview
+site/public/downloads
+**/*.png
+**/*.wav
+**/*.txt

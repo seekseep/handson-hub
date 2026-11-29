@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>バウンドまで座標をベタ書きした落下</title>
+    <style>
+      body {
+        margin: 0;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        background: #fdf6e3;
+        font-family: system-ui, sans-serif;
+      }
+
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="board" width="260" height="440"></canvas>
+
+    <script>
+      // 落ちる 2 秒ぶん（21 個）＋ 跳ね返って戻ってくる 2 秒ぶん（20 個）。
+      // 全部、手計算した「落ちた距離（m）」を書き写しただけ。
+      const Y_METERS = [
+        // 落下（1/2 × 9.8 × t²）
+        0, 0.05, 0.2, 0.44, 0.78, 1.23, 1.76, 2.4, 3.14, 3.97, 4.9, 5.93, 7.06,
+        8.28, 9.6, 11.03, 12.54, 14.16, 15.88, 17.69, 19.6,
+        // バウンド（9.8 m/s で上がって、また落ちてくる）
+        18.67, 17.84, 17.1, 16.46, 15.93, 15.48, 15.14, 14.9, 14.75, 14.7,
+        14.75, 14.9, 15.14, 15.48, 15.93, 16.46, 17.1, 17.84, 18.67, 19.6,
+      ];
+
+      const PX_PER_METER = 20;
+      const TOP = 14;
+      const RADIUS = 12;
+
+      const canvas = document.querySelector('#board');
+      const ctx = canvas.getContext('2d');
+
+      let i = 0;
+
+      function draw() {
+        const meters = Y_METERS[i];
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#8d6e63';
+        ctx.fillRect(0, 418, canvas.width, 22);
+
+        // ここまでに通った位置を薄く残して、軌跡が見えるようにする
+        ctx.fillStyle = 'rgba(231, 76, 60, 0.18)';
+        for (let k = 0; k <= i; k++) {
+          ctx.beginPath();
+          ctx.arc(130, TOP + Y_METERS[k] * PX_PER_METER, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#e74c3c';
+        ctx.beginPath();
+        ctx.arc(130, TOP + meters * PX_PER_METER, RADIUS, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#5b4636';
+        ctx.font = '16px system-ui, sans-serif';
+        ctx.fillText(
+          `${(i / 10).toFixed(1)} 秒   ${meters.toFixed(2)} m`,
+          12,
+          28,
+        );
+
+        i = (i + 1) % Y_METERS.length;
+      }
+
+      draw();
+      setInterval(draw, 100);
+    </script>
+  </body>
+</html>

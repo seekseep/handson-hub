@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="495" viewBox="0 0 840 495" font-family="'Hiragino Sans','Noto Sans JP','Yu Gothic','Segoe UI',sans-serif">
+<defs><marker id="aR" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#475569"/></marker><marker id="aRsub" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 z" fill="#94a3b8"/></marker></defs>
+<rect x="0" y="0" width="840" height="495" fill="#ffffff"/>
+<text x="40" y="46" text-anchor="start" font-size="21" fill="#0f172a" font-weight="700">① this.matter.add.gameObject(ball, { shape }) でくっつける</text>
+<ellipse cx="150" cy="150" rx="52" ry="52" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3.5"/>
+<svg x="124" y="124" width="52" height="52" viewBox="0 0 36 36"><circle fill="#31373D" cx="18" cy="18" r="18"/></svg>
+<text x="150" y="240" text-anchor="middle" font-size="17" fill="#475569" font-weight="600">見た目の円</text>
+<text x="150" y="262" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">circle</text>
+<text x="300" y="158" text-anchor="middle" font-size="26" fill="#0f172a" font-weight="700">＋</text>
+<ellipse cx="450" cy="150" rx="52" ry="52" fill="#dbeafe" stroke="#3b82f6" stroke-width="3.5" stroke-dasharray="7 6"/>
+<text x="450" y="158" text-anchor="middle" font-size="17" fill="#1d4ed8" font-weight="600">shape</text>
+<text x="450" y="240" text-anchor="middle" font-size="17" fill="#475569" font-weight="600">物理の体（当たり判定）</text>
+<text x="450" y="262" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">type: 'circle', radius</text>
+<line x1="520" y1="150" x2="655" y2="150" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#aR)"/>
+<text x="587.5" y="140.0" text-anchor="middle" font-size="17" fill="#0f172a" font-weight="600">くっつく</text>
+<ellipse cx="740" cy="150" rx="52" ry="52" fill="#f1f5f9" stroke="#94a3b8" stroke-width="3.5"/>
+<ellipse cx="740" cy="150" rx="52" ry="52" fill="#dbeafe" stroke="#3b82f6" stroke-width="3.5" stroke-dasharray="7 6"/>
+<svg x="714" y="124" width="52" height="52" viewBox="0 0 36 36"><circle fill="#31373D" cx="18" cy="18" r="18"/></svg>
+<text x="740" y="240" text-anchor="middle" font-size="17" fill="#475569" font-weight="600">物理ボディ付きの</text>
+<text x="740" y="262" text-anchor="middle" font-size="17" fill="#475569" font-weight="600">ボール</text>
+<text x="40" y="345" text-anchor="start" font-size="21" fill="#0f172a" font-weight="700">② 以降は毎フレーム、位置が自動で更新される</text>
+<svg x="170" y="350" width="80" height="80" viewBox="0 0 36 36"><path fill="#66757F" d="M34 15h-3.362c-.324-1.369-.864-2.651-1.582-3.814l2.379-2.379c.781-.781.781-2.048 0-2.829l-1.414-1.414c-.781-.781-2.047-.781-2.828 0l-2.379 2.379C23.65 6.225 22.369 5.686 21 5.362V2c0-1.104-.896-2-2-2h-2c-1.104 0-2 .896-2 2v3.362c-1.369.324-2.651.864-3.814 1.582L8.808 4.565c-.781-.781-2.048-.781-2.828 0L4.565 5.979c-.781.781-.781 2.048-.001 2.829l2.379 2.379C6.225 12.35 5.686 13.632 5.362 15H2c-1.104 0-2 .896-2 2v2c0 1.104.896 2 2 2h3.362c.324 1.368.864 2.65 1.582 3.813l-2.379 2.379c-.78.78-.78 2.048.001 2.829l1.414 1.414c.78.78 2.047.78 2.828 0l2.379-2.379c1.163.719 2.445 1.258 3.814 1.582V34c0 1.104.896 2 2 2h2c1.104 0 2-.896 2-2v-3.362c1.368-.324 2.65-.864 3.813-1.582l2.379 2.379c.781.781 2.047.781 2.828 0l1.414-1.414c.781-.781.781-2.048 0-2.829l-2.379-2.379c.719-1.163 1.258-2.445 1.582-3.814H34c1.104 0 2-.896 2-2v-2C36 15.896 35.104 15 34 15zM18 26c-4.418 0-8-3.582-8-8s3.582-8 8-8 8 3.582 8 8-3.582 8-8 8z"/></svg>
+<text x="210" y="450" text-anchor="middle" font-size="21" fill="#0f172a" font-weight="700">Matter</text>
+<text x="210" y="474" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">位置を計算する</text>
+<svg x="590" y="350" width="80" height="80" viewBox="0 0 36 36"><path fill="#31373D" d="M2.13 14.856l-.004-.002S.075 27.271.075 29.061c0 1.824 1.343 3.302 3 3.302.68 0 1.3-.258 1.803-.678l10.166-8.938L2.13 14.856zm31.69 0l.004-.002s2.051 12.417 2.051 14.207c0 1.824-1.343 3.302-3 3.302-.68 0-1.3-.258-1.803-.678l-10.166-8.938 12.914-7.891z"/><g fill="#14171A"><circle cx="25.975" cy="15.551" r="8.5"/><circle cx="9.975" cy="15.551" r="8.5"/><path d="M9.975 7.051h16v16.87h-16z"/></g><circle fill="#14171A" cx="13.075" cy="23.301" r="5"/><circle fill="#14171A" cx="22.875" cy="23.301" r="5"/><circle fill="#67757F" cx="22.875" cy="23.301" r="3"/><circle fill="#67757F" cx="13.075" cy="23.301" r="3"/><circle fill="#FFCC4D" cx="25.735" cy="11.133" r="1.603"/><circle fill="#77B255" cx="25.735" cy="17.607" r="1.603"/><circle fill="#50A5E6" cx="22.498" cy="14.37" r="1.603"/><circle fill="#DD2E44" cx="28.972" cy="14.37" r="1.603"/><path d="M11.148 12.514v-2.168c0-.279-.226-.505-.505-.505H9.085c-.279 0-.505.226-.505.505v2.168l1.284 1.285 1.284-1.285zm-2.569 3.63v2.168c0 .279.226.505.505.505h1.558c.279 0 .505-.226.505-.505v-2.168l-1.284-1.285-1.284 1.285zm5.269-3.1H11.68l-1.285 1.285 1.285 1.285h2.168c.279 0 .505-.227.505-.505V13.55c0-.279-.226-.506-.505-.506zm-5.799 0H5.88c-.279 0-.505.227-.505.505v1.558c0 .279.226.505.505.505h2.168l1.285-1.285-1.284-1.283z" fill="#8899A6"/></svg>
+<text x="630" y="450" text-anchor="middle" font-size="21" fill="#0f172a" font-weight="700">Phaser</text>
+<text x="630" y="474" text-anchor="middle" font-size="13" fill="#475569" font-weight="400">その位置に円を描く</text>
+<line x1="300" y1="386" x2="540" y2="386" stroke="#475569" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#aR)"/>
+<text x="420.0" y="376.0" text-anchor="middle" font-size="17" fill="#0f172a" font-weight="600">座標を渡す</text>
+<line x1="540" y1="413" x2="300" y2="413" stroke="#94a3b8" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#aRsub)"/>
+<text x="420.0" y="403.0" text-anchor="middle" font-size="17" fill="#475569" font-weight="600">毎フレーム繰り返し</text>
+</svg>

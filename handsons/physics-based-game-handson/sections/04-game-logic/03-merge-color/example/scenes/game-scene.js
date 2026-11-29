@@ -1,0 +1,140 @@
+// ゲーム本編
+
+const COLORS = [
+  0xd7263d,
+  0xff7096,
+  0x8e44ad,
+  0xe67e22,
+  0x2e86de,
+  0x27ae60,
+  0xf1c40f,
+];
+
+class GameScene extends Phaser.Scene {
+  constructor() {
+    super('Game');
+  }
+
+  create() {
+    const box = {
+      left: 60,
+      right: 340,
+      top: 150,
+      bottom: 540,
+      wall: 12
+    };
+    const baseRadius = 20;
+
+    this.lineY = 190;
+    this.balls = [];
+    this.pendingRemoval = new Set();
+    this.pendingMerge = [];
+    this.isOver = false;
+
+    const g = this.add.graphics();
+    g.fillStyle(0xe74c3c, 1);
+    g.fillRect(box.left - box.wall, box.top, box.wall, box.bottom - box.top);
+
+    g.fillStyle(0x2ecc71, 1);
+    g.fillRect(box.right, box.top, box.wall, box.bottom - box.top);
+
+    g.fillStyle(0x3498db, 1);
+    g.fillRect(box.left - box.wall, box.bottom, box.right - box.left + box.wall * 2, box.wall);
+
+    g.lineStyle(2, 0xc0392b, 0.8);
+    g.beginPath();
+    g.moveTo(box.left, this.lineY);
+    g.lineTo(box.right, this.lineY);
+    g.strokePath();
+
+    const wallH = box.bottom - box.top;
+    const wallCY = (box.top + box.bottom) / 2;
+    this.matter.add.rectangle(box.left - box.wall / 2, wallCY, box.wall, wallH, { isStatic: true });
+    this.matter.add.rectangle(box.right + box.wall / 2, wallCY, box.wall, wallH, { isStatic: true });
+    const floorW = box.right - box.left + box.wall * 2;
+    this.matter.add.rectangle((box.left + box.right) / 2, box.bottom + box.wall / 2, floorW, box.wall, { isStatic: true });
+
+    this.input.on('pointerdown', (pointer) => {
+      if (this.isOver) return;
+
+      const dropY = 100;
+
+      // 箱の内側からはみ出さないよう X を制限する
+      const x = Phaser.Math.Clamp(pointer.x, box.left + baseRadius, box.right - baseRadius);
+
+      const ball = this.spawnBall(x, dropY, 0);
+      this.balls.push(ball);
+    });
+
+    this.matter.world.on('collisionstart', (event) => {
+      for (const pair of event.pairs) {
+        const ballA = pair.bodyA.gameObject;
+        const ballB = pair.bodyB.gameObject;
+        if (!ballA || !ballB) continue;
+        if (this.pendingRemoval.has(ballA) || this.pendingRemoval.has(ballB)) continue;
+
+        this.pendingRemoval.add(ballA);
+        this.pendingRemoval.add(ballB);
+        this.pendingMerge.push({
+          x: (ballA.x + ballB.x) / 2,
+          y: (ballA.y + ballB.y) / 2,
+          grade: ballA.grade + 1,
+        });
+      }
+    });
+  }
+
+  spawnBall(x, y, grade) {
+    const radius = 20 + grade * 10;
+    const color = COLORS[Phaser.Math.Clamp(grade, 0, COLORS.length - 1)];
+
+    const ball = this.add.circle(x, y, radius, color);
+    ball.grade = grade;
+    ball.radius = radius; // 線の判定などで使うので半径を持たせておく
+    this.matter.add.gameObject(ball, {
+      shape: {
+        type: 'circle',
+        radius: radius
+      },
+      restitution: 0.2, // 跳ね返りの強さ（0=跳ねない 〜 1=よく跳ねる）
+    });
+    return ball;
+  }
+
+  update(time, delta) {
+    if (this.pendingRemoval.size > 0) {
+      for (const ball of this.pendingRemoval) {
+        Phaser.Utils.Array.Remove(this.balls, ball);
+        ball.destroy();
+      }
+      this.pendingRemoval.clear();
+    }
+
+    if (this.pendingMerge.length > 0) {
+      for (const m of this.pendingMerge) {
+        const ball = this.spawnBall(m.x, m.y, m.grade);
+        this.balls.push(ball);
+      }
+      this.pendingMerge.length = 0;
+    }
+
+    if (this.isOver) return;
+
+    // 落下中は速いので、止まって線を超え続けたときだけゲームオーバー（誤検出を防ぐ）
+    for (const ball of this.balls) {
+      if (!ball.body) continue;
+      const isSlow = ball.body.speed < 1;
+      const top = ball.y - ball.radius;
+      if (!isSlow || top >= this.lineY) {
+        ball.overLineTime = 0;
+        continue;
+      }
+      ball.overLineTime = (ball.overLineTime ?? 0) + delta;
+      if (ball.overLineTime > 1000) {
+        this.isOver = true;
+        this.scene.start('GameOver');
+        return;
+      }
+    }
+  }
+}
