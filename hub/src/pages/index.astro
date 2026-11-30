@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import AdUnit from '@handson-hub/shared/components/AdUnit.astro';
-import { HUB_NAME, ADSENSE_SLOT_FOOTER } from '@handson-hub/shared/config';
+import { HUB_NAME } from '@handson-hub/shared/config';
 import { handsons, CATEGORIES } from '../lib/handsons.mjs';
 
 const description =
@@ -51,7 +50,6 @@ const jsonLd = {
         </li>
       ))}
     </ul>
-    <AdUnit slot={ADSENSE_SLOT_FOOTER} />
   </section>
 
   <section class="wrap how">

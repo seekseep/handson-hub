@@ -1,23 +1,18 @@
 // 各ハンズオンの astro.config.mjs から読む、まとめサイト共通の差し込み。
 // scripts/import-handson.mjs が取り込み時に import と呼び出しを書き足す。
 import { HUB_SITE, ADSENSE_CLIENT, GA_MEASUREMENT_ID } from './config.mjs';
+import { adHeadTags } from './ads.mjs';
 
 export { HUB_SITE };
 
-/** Starlight の head に足すタグ（AdSense・GA4）。 */
-export function hubHead(_slug) {
+/** Starlight の head に足すタグ（AdSense・GA4）。広告は公開から 7 日たったハンズオンだけ（ads.mjs）。 */
+export function hubHead(slug) {
   const tags = [];
   if (ADSENSE_CLIENT) {
+    // サイトの所有確認用。広告そのものは出さない
     tags.push({ tag: 'meta', attrs: { name: 'google-adsense-account', content: ADSENSE_CLIENT } });
-    tags.push({
-      tag: 'script',
-      attrs: {
-        async: true,
-        src: `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`,
-        crossorigin: 'anonymous',
-      },
-    });
   }
+  tags.push(...adHeadTags(slug));
   if (GA_MEASUREMENT_ID) {
     tags.push({ tag: 'script', attrs: { async: true, src: `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}` } });
     tags.push({

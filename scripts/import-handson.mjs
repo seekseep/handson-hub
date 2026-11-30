@@ -93,6 +93,8 @@ for (const arg of process.argv.slice(2)) {
     slug: name,
     title: prev.title ?? title,
     description: prev.description ?? description,
+    // 公開日。ここから AD_DELAY_DAYS（7 日）たつと広告が出る。取り込んだ日を仮に入れるので、必要なら手で直す
+    publishedAt: prev.publishedAt ?? new Date().toISOString().slice(0, 10),
     source: `https://github.com/seekseep/${name}`,
     importedCommit: commit,
     importedAt: new Date().toISOString().slice(0, 10),

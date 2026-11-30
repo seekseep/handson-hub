@@ -1,14 +1,21 @@
 ---
-// AdSense の広告ユニット。ADSENSE_CLIENT が空なら何も出さない。
+// AdSense の広告ユニット（記事下）。ADSENSE_CLIENT とスロット ID があるときだけ枠を置き、
+// head で広告が解禁されたページ（window.__hubAds）でだけ埋める。解禁前は枠ごと消す。
 import { ADSENSE_CLIENT } from '../config.mjs';
 interface Props { slot?: string; }
 const { slot } = Astro.props;
 ---
 {ADSENSE_CLIENT && slot && (
-  <div class="hub-ad" aria-label="広告">
+  <div class="hub-ad" aria-label="広告" hidden>
     <span class="hub-ad-label">スポンサーリンク</span>
     <ins class="adsbygoogle" style="display:block" data-ad-client={ADSENSE_CLIENT} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins>
-    <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    <script is:inline>
+      (function (box) {
+        if (!window.__hubAds) { box.remove(); return; }
+        box.hidden = false;
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      })(document.currentScript.parentElement);
+    </script>
   </div>
 )}
 <style>
