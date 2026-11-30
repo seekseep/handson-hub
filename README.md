@@ -51,12 +51,25 @@ node scripts/import-handson.mjs ../path/to/new-handson
 `handsons/<slug>/` にコピーし、`astro.config.mjs` に共通の差し込み（`site`・`head`・`components`）を足し、`hub/src/data/handsons.json` に追記する。
 追記されたエントリの `category`（`ai` / `web` / `backend` / `security` / `infra` / `game` / `office`）は手で入れる。
 
-## デプロイ（Cloudflare Workers Builds）
+## デプロイ（当分は手元から手動）
 
-Cloudflare ダッシュボードの Workers & Pages → Create → Import a repository でこのリポジトリをつなぐ。
+初回だけ Cloudflare にログインする:
 
-- Build command: `pnpm run build`
-- Deploy command: `npx wrangler deploy`
-- 環境変数: 上の表（少なくとも `HUB_SITE`）
+```sh
+pnpm install
+pnpm exec wrangler login
+```
 
-カスタムドメインは `wrangler.jsonc` の `routes` に足すか、ダッシュボードの Settings → Domains & Routes で足す。
+デプロイするたびに（環境変数は `.env` などに入れて読み込んでおく）:
+
+```sh
+export HUB_SITE=https://<取ったドメイン>
+export ADSENSE_CLIENT=ca-pub-...      # AdSense の審査に通ってから
+pnpm run deploy                       # = pnpm run build && wrangler deploy
+```
+
+最初のデプロイで `handson-hub.<アカウント>.workers.dev` に出る。カスタムドメインは、
+Cloudflare で取ったあと `wrangler.jsonc` の `routes` のコメントを外してドメインを入れ、もう一度デプロイする。
+
+あとで自動にするときは、Cloudflare の Workers Builds でこのリポジトリをつなぎ、
+Build command に `pnpm run build`、Deploy command に `npx wrangler deploy` を入れる。
