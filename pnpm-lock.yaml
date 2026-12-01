@@ -12,7 +12,7 @@ importers:
         specifier: ^4.0.0
         version: 4.169.0(@types/node@26.6.11)
 
-  handsons/ai-adoption-handson/site:
+  .build/ai-adoption-handson/site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: ^7.3.10
@@ -34,7 +34,7 @@ importers:
         version: 4.0.0(supports-color@10.2.2)
       sharp:
         specifier: ^0.35.5
-        version: 0.35.5(@types/node@26.6.11)
+        version: 0.35.6(@types/node@26.6.11)
     devDependencies:
       archiver:
         specifier: ^8.0.0
@@ -52,7 +52,7 @@ importers:
         specifier: ^3.10.2
         version: 3.10.2
 
-  handsons/ai-drawing-handson/site:
+  .build/ai-drawing-handson/site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: ^7.3.10
@@ -92,7 +92,7 @@ importers:
         specifier: ^3.10.2
         version: 3.10.2
 
-  handsons/ai-webapp-security-handson-2026/site:
+  .build/ai-webapp-security-handson-2026/site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: ^7.3.10
@@ -132,7 +132,7 @@ importers:
         specifier: ^3.10.2
         version: 3.10.2
 
-  handsons/cloudflare-introduction-handson/site:
+  .build/cloudflare-introduction-handson/site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: ^7.3.10
@@ -154,7 +154,7 @@ importers:
         version: 4.0.0(supports-color@10.2.2)
       sharp:
         specifier: ^0.35.5
-        version: 0.35.5(@types/node@26.6.11)
+        version: 0.35.6(@types/node@26.6.11)
     devDependencies:
       archiver:
         specifier: ^8.0.0
@@ -172,7 +172,7 @@ importers:
         specifier: ^3.10.2
         version: 3.10.2
 
-  handsons/cognito-entra-id-emulation-handson/site:
+  .build/cognito-entra-id-emulation-handson/site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: ^7.3.10
@@ -194,7 +194,7 @@ importers:
         version: 4.0.0(supports-color@10.2.2)
       sharp:
         specifier: ^0.35.5
-        version: 0.35.5(@types/node@26.6.11)
+        version: 0.35.6(@types/node@26.6.11)
     devDependencies:
       archiver:
         specifier: ^8.0.0
@@ -212,7 +212,7 @@ importers:
         specifier: ^3.10.2
         version: 3.10.2
 
-  handsons/excel-and-vba-handson/site:
+  .build/excel-and-vba-handson/site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: ^7.3.10
@@ -237,7 +237,7 @@ importers:
         version: 4.0.0(supports-color@10.2.2)
       sharp:
         specifier: ^0.35.5
-        version: 0.35.5(@types/node@26.6.11)
+        version: 0.35.6(@types/node@26.6.11)
     devDependencies:
       archiver:
         specifier: ^8.0.0
@@ -252,7 +252,7 @@ importers:
         specifier: ^0.7.3
         version: 0.7.3
 
-  handsons/nestjs-cognito-auth-handson/site:
+  .build/nestjs-cognito-auth-handson/site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: ^7.3.9
@@ -274,7 +274,7 @@ importers:
         version: 4.0.0(supports-color@10.2.2)
       sharp:
         specifier: ^0.35.5
-        version: 0.35.5(@types/node@26.6.11)
+        version: 0.35.6(@types/node@26.6.11)
     devDependencies:
       archiver:
         specifier: ^8.0.0
@@ -283,7 +283,7 @@ importers:
         specifier: ^9.0.0
         version: 9.0.0
 
-  handsons/nestjs-rest-api-handson/site:
+  .build/nestjs-rest-api-handson/site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: ^7.3.9
@@ -305,7 +305,7 @@ importers:
         version: 4.0.0(supports-color@10.2.2)
       sharp:
         specifier: ^0.35.5
-        version: 0.35.5(@types/node@26.6.11)
+        version: 0.35.6(@types/node@26.6.11)
     devDependencies:
       archiver:
         specifier: ^8.0.0
@@ -314,7 +314,7 @@ importers:
         specifier: ^9.0.0
         version: 9.0.0
 
-  handsons/nestjs-testing-handson/site:
+  .build/nestjs-testing-handson/site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: ^7.3.9
@@ -336,7 +336,7 @@ importers:
         version: 4.0.0(supports-color@10.2.2)
       sharp:
         specifier: ^0.35.5
-        version: 0.35.5(@types/node@26.6.11)
+        version: 0.35.6(@types/node@26.6.11)
     devDependencies:
       archiver:
         specifier: ^8.0.0
@@ -345,7 +345,7 @@ importers:
         specifier: ^9.0.0
         version: 9.0.0
 
-  handsons/openapi-design-doc-handson/site:
+  .build/openapi-design-doc-handson/site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: ^7.3.10
@@ -367,7 +367,7 @@ importers:
         version: 4.0.0(supports-color@10.2.2)
       sharp:
         specifier: ^0.35.5
-        version: 0.35.5(@types/node@26.6.11)
+        version: 0.35.6(@types/node@26.6.11)
     devDependencies:
       archiver:
         specifier: ^8.0.0
@@ -385,7 +385,7 @@ importers:
         specifier: ^3.10.2
         version: 3.10.2
 
-  handsons/physics-based-game-handson/site:
+  .build/physics-based-game-handson/site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: ^7.3.10
@@ -407,7 +407,7 @@ importers:
         version: 4.0.0(supports-color@10.2.2)
       sharp:
         specifier: ^0.35.5
-        version: 0.35.5(@types/node@26.6.11)
+        version: 0.35.6(@types/node@26.6.11)
     devDependencies:
       archiver:
         specifier: ^8.0.0
@@ -425,7 +425,7 @@ importers:
         specifier: ^3.10.2
         version: 3.10.2
 
-  handsons/slingshot-game-handson/site:
+  .build/slingshot-game-handson/site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: ^7.3.10
@@ -465,7 +465,7 @@ importers:
         specifier: ^3.10.2
         version: 3.10.2
 
-  handsons/url-generator-handson/site:
+  .build/url-generator-handson/site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: ^7.3.10
@@ -487,7 +487,7 @@ importers:
         version: 4.0.0(supports-color@10.2.2)
       sharp:
         specifier: ^0.35.5
-        version: 0.35.5(@types/node@26.6.11)
+        version: 0.35.6(@types/node@26.6.11)
     devDependencies:
       archiver:
         specifier: ^8.0.0
@@ -505,7 +505,7 @@ importers:
         specifier: ^3.10.2
         version: 3.10.2
 
-  handsons/web-rtc-handson/site:
+  .build/web-rtc-handson/site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: ^7.3.10
@@ -545,7 +545,7 @@ importers:
         specifier: ^3.10.2
         version: 3.10.2
 
-  handsons/webapp-handson-2025/site:
+  .build/webapp-handson-2025/site:
     dependencies:
       '@astrojs/markdown-remark':
         specifier: ^7.3.10
@@ -567,7 +567,7 @@ importers:
         version: 4.0.0(supports-color@10.2.2)
       sharp:
         specifier: ^0.35.5
-        version: 0.35.5(@types/node@26.6.11)
+        version: 0.35.6(@types/node@26.6.11)
     devDependencies:
       archiver:
         specifier: ^8.0.0
@@ -5113,7 +5113,7 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       '@astrojs/markdown-remark': 7.3.10(supports-color@10.2.2)
-      sharp: 0.35.5(@types/node@26.6.11)
+      sharp: 0.35.6(@types/node@26.6.11)
     transitivePeerDependencies:
       - '@azure/app-configuration'
       - '@azure/cosmos'

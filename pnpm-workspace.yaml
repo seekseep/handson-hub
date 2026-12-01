@@ -1,7 +1,8 @@
 packages:
   - hub
   - packages/*
-  - handsons/*/site
+  # 各ハンズオンは handsons/<slug>（サブモジュール）を scripts/prepare.mjs が .build/<slug> に写したもの
+  - .build/*/site
 
 # esbuild・sharp（画像の最適化）・workerd（wrangler）は postinstall でバイナリを配置するため、
 # ビルドスクリプトの実行を許可する（pnpm 11 の書式）。

@@ -1,9 +1,0 @@
-# 既定はテキストとして改行を LF にそろえる（::diff / ::tree / 配布 ZIP が作業ツリーのファイルを読むため、
-# Windows で CRLF に変わると前の節との差分が全行になる）
-* text=auto eol=lf
-
-# バイナリ（改行変換すると壊れるもの）
-*.png  binary
-*.gif  binary
-*.jpg  binary
-*.zip  binary

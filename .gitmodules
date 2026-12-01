@@ -1,0 +1,81 @@
+[submodule "handsons/ai-adoption-handson"]
+	path = handsons/ai-adoption-handson
+	url = https://github.com/seekseep/ai-adoption-handson
+[submodule "handsons/ai-drawing-handson"]
+	path = handsons/ai-drawing-handson
+	url = https://github.com/seekseep/ai-drawing-handson
+[submodule "handsons/ai-webapp-security-handson-2026"]
+	path = handsons/ai-webapp-security-handson-2026
+	url = https://github.com/seekseep/ai-webapp-security-handson-2026
+[submodule "handsons/cloudflare-introduction-handson"]
+	path = handsons/cloudflare-introduction-handson
+	url = https://github.com/seekseep/cloudflare-introduction-handson
+[submodule "handsons/cognito-entra-id-emulation-handson"]
+	path = handsons/cognito-entra-id-emulation-handson
+	url = https://github.com/seekseep/cognito-entra-id-emulation-handson
+[submodule "handsons/excel-and-vba-handson"]
+	path = handsons/excel-and-vba-handson
+	url = https://github.com/seekseep/excel-and-vba-handson
+[submodule "handsons/nestjs-cognito-auth-handson"]
+	path = handsons/nestjs-cognito-auth-handson
+	url = https://github.com/seekseep/nestjs-cognito-auth-handson
+[submodule "handsons/nestjs-rest-api-handson"]
+	path = handsons/nestjs-rest-api-handson
+	url = https://github.com/seekseep/nestjs-rest-api-handson
+[submodule "handsons/nestjs-testing-handson"]
+	path = handsons/nestjs-testing-handson
+	url = https://github.com/seekseep/nestjs-testing-handson
+[submodule "handsons/openapi-design-doc-handson"]
+	path = handsons/openapi-design-doc-handson
+	url = https://github.com/seekseep/openapi-design-doc-handson
+[submodule "handsons/physics-based-game-handson"]
+	path = handsons/physics-based-game-handson
+	url = https://github.com/seekseep/physics-based-game-handson
+[submodule "handsons/slingshot-game-handson"]
+	path = handsons/slingshot-game-handson
+	url = https://github.com/seekseep/slingshot-game-handson
+[submodule "handsons/url-generator-handson"]
+	path = handsons/url-generator-handson
+	url = https://github.com/seekseep/url-generator-handson
+[submodule "handsons/web-rtc-handson"]
+	path = handsons/web-rtc-handson
+	url = https://github.com/seekseep/web-rtc-handson
+[submodule "handsons/webapp-handson-2025"]
+	path = handsons/webapp-handson-2025
+	url = https://github.com/seekseep/webapp-handson-2025
+[submodule "handsons/auto-ordering-vba-handson"]
+	path = handsons/auto-ordering-vba-handson
+	url = https://github.com/seekseep/auto-ordering-vba-handson
+[submodule "handsons/budget-purchase-vba-handson"]
+	path = handsons/budget-purchase-vba-handson
+	url = https://github.com/seekseep/budget-purchase-vba-handson
+[submodule "handsons/customer-dedup-vba-handson"]
+	path = handsons/customer-dedup-vba-handson
+	url = https://github.com/seekseep/customer-dedup-vba-handson
+[submodule "handsons/delivery-route-vba-handson"]
+	path = handsons/delivery-route-vba-handson
+	url = https://github.com/seekseep/delivery-route-vba-handson
+[submodule "handsons/expense-check-vba-handson"]
+	path = handsons/expense-check-vba-handson
+	url = https://github.com/seekseep/expense-check-vba-handson
+[submodule "handsons/invoice-output-vba-handson"]
+	path = handsons/invoice-output-vba-handson
+	url = https://github.com/seekseep/invoice-output-vba-handson
+[submodule "handsons/meeting-rooms-vba-handson"]
+	path = handsons/meeting-rooms-vba-handson
+	url = https://github.com/seekseep/meeting-rooms-vba-handson
+[submodule "handsons/payment-matching-vba-handson"]
+	path = handsons/payment-matching-vba-handson
+	url = https://github.com/seekseep/payment-matching-vba-handson
+[submodule "handsons/sales-forecast-vba-handson"]
+	path = handsons/sales-forecast-vba-handson
+	url = https://github.com/seekseep/sales-forecast-vba-handson
+[submodule "handsons/shift-scheduling-vba-handson"]
+	path = handsons/shift-scheduling-vba-handson
+	url = https://github.com/seekseep/shift-scheduling-vba-handson
+[submodule "handsons/team-split-vba-handson"]
+	path = handsons/team-split-vba-handson
+	url = https://github.com/seekseep/team-split-vba-handson
+[submodule "handsons/timetable-vba-handson"]
+	path = handsons/timetable-vba-handson
+	url = https://github.com/seekseep/timetable-vba-handson

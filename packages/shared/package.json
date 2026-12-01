@@ -7,7 +7,9 @@
   "exports": {
     ".": "./hub.mjs",
     "./config": "./config.mjs",
-    "./components/*": "./components/*"
+    "./components/*": "./components/*",
+    "./catalog": "./catalog.mjs",
+    "./handson.schema.json": "./handson.schema.json"
   },
   "peerDependencies": {
     "@astrojs/starlight": "*",

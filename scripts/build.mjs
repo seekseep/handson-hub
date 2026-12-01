@@ -3,7 +3,8 @@
  * まとめサイト全体をビルドして dist/ にまとめる。
  *
  *   dist/                 ← hub（トップページ・一覧・プライバシーポリシーなど）
- *   dist/<slug>/          ← handsons/<slug>/site のビルド結果（base が /<slug> なのでそのまま置ける）
+ *   dist/<slug>/          ← handsons/<slug>（サブモジュール）を .build/<slug> に写して設定を当て、ビルドした結果
+ *                           （base が /<slug> なのでそのまま置ける。写し方は scripts/prepare.mjs）
  *   dist/sitemap-index.xml← 各ハンズオンと hub の sitemap をまとめたもの
  *
  *   node scripts/build.mjs            # 全部
@@ -14,13 +15,16 @@ import { join, resolve, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { HUB_SITE } from '../packages/shared/config.mjs';
+import { targets } from './prepare.mjs';
+import { loadCatalog, isPublic } from '../packages/shared/catalog.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
-const handsons = JSON.parse(readFileSync(join(ROOT, 'hub/src/data/handsons.json'), 'utf8'));
+const handsons = loadCatalog(ROOT);
 
 const only = process.argv.slice(2);
-const targets = handsons.filter((h) => !only.length || only.includes(h.slug));
+const { ok: buildTargets, skipped } = targets(only);
+for (const [slug, why] of skipped) console.log(`[build] ${slug}: とばす（${why}）`);
 
 function run(cwd, args) {
   execFileSync('pnpm', args, { cwd, stdio: 'inherit', env: process.env });
@@ -29,9 +33,13 @@ function run(cwd, args) {
 if (!only.length) rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST, { recursive: true });
 
-// 1. 各ハンズオン（prebuild で sync-lectures / build-downloads / build-previews が走る）
-for (const h of targets) {
-  const site = join(ROOT, 'handsons', h.slug, 'site');
+// 1. サブモジュールを .build/ に写して設定を当て、依存を入れる
+execFileSync('node', ['scripts/prepare.mjs', ...buildTargets.map((h) => h.slug)], { cwd: ROOT, stdio: 'inherit' });
+run(ROOT, ['install']);
+
+// 2. 各ハンズオン（prebuild で sync-lectures / build-downloads / build-previews が走る）
+for (const h of buildTargets) {
+  const site = join(ROOT, '.build', h.slug, 'site');
   console.log(`\n=== ${h.slug}`);
   run(site, ['run', 'build']);
   const out = join(DIST, h.slug);
@@ -39,15 +47,16 @@ for (const h of targets) {
   cpSync(join(site, 'dist'), out, { recursive: true });
 }
 
-// 2. hub（トップページ）。dist/ 直下に重ねる
+// 3. hub（トップページ）。dist/ 直下に重ねる
 console.log('\n=== hub');
 run(join(ROOT, 'hub'), ['run', 'build']);
 cpSync(join(ROOT, 'hub/dist'), DIST, { recursive: true });
 
-// 3. sitemap-index.xml を作り直す（hub の sitemap + 各ハンズオンの sitemap-index）
+// 4. sitemap-index.xml を作り直す（hub の sitemap + 各ハンズオンの sitemap-index）
 const sitemaps = [];
 if (existsSync(join(DIST, 'sitemap-0.xml'))) sitemaps.push(`${HUB_SITE}/sitemap-0.xml`);
-for (const h of handsons) {
+// 公開のハンズオンだけ（限定公開のものは検索エンジンに載せない）
+for (const h of handsons.filter(isPublic)) {
   if (existsSync(join(DIST, h.slug, 'sitemap-index.xml'))) {
     const xml = readFileSync(join(DIST, h.slug, 'sitemap-index.xml'), 'utf8');
     for (const m of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) sitemaps.push(m[1]);

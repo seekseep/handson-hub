@@ -1,8 +1,8 @@
-// 一覧に出すハンズオンの情報。src/data/handsons.json（取り込み時に作る）に、
+// 一覧に出すハンズオンの情報。各リポジトリの handson.json（@handson-hub/shared/catalog）に、
 // 各ハンズオンの astro.config.mjs のサイドバーから章の一覧を足して返す。
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import data from '../data/handsons.json';
+import { loadCatalog, isPublic } from '@handson-hub/shared/catalog';
 
 // ビルドは hub/ で走るので、リポジトリのルートはその 1 つ上
 const ROOT = join(process.cwd(), '..');
@@ -40,7 +40,10 @@ function chapters(slug) {
   return out;
 }
 
-export const handsons = data.map((h) => ({
+// 一覧に出すのは公開のハンズオンで、サイトがある（サブモジュールに site/ がある）ものだけ
+export const handsons = loadCatalog(ROOT)
+  .filter((h) => isPublic(h) && h.hasSite)
+  .map((h) => ({
   ...h,
   href: `/${h.slug}/`,
   categoryInfo: CATEGORIES[h.category] ?? { label: 'その他', color: '#6b7280' },

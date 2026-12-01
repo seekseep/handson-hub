@@ -1,15 +1,17 @@
 // 広告を出すかどうかの判定。広告を出すのは各ハンズオンのページだけで、
-// そのハンズオンの publishedAt（hub/src/data/handsons.json）から AD_DELAY_DAYS 日たってから。
-import { readFileSync } from 'node:fs';
+// そのハンズオンの publishedAt（各リポジトリの handson.json）から AD_DELAY_DAYS 日たってから。
 import { ADSENSE_CLIENT, AD_DELAY_DAYS } from './config.mjs';
 
 const DAY = 24 * 60 * 60 * 1000;
-const handsons = JSON.parse(readFileSync(new URL('../../hub/src/data/handsons.json', import.meta.url), 'utf8'));
+import { loadCatalog, isPublic } from './catalog.mjs';
+const handsons = loadCatalog();
 
 /** 広告を出し始める時刻（ミリ秒、JST の 0 時）。公開日が無ければ null（広告なし）。 */
 export function adStartTime(slug) {
-  const published = handsons.find((h) => h.slug === slug)?.publishedAt;
-  if (!published) return null;
+  const h = handsons.find((h) => h.slug === slug);
+  // 広告は公開のハンズオンだけ（限定メンバー・限定公開には出さない）
+  if (!h || !isPublic(h) || !h.publishedAt) return null;
+  const published = h.publishedAt;
   return new Date(`${published}T00:00:00+09:00`).getTime() + AD_DELAY_DAYS * DAY;
 }
 

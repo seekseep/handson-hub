@@ -1,0 +1,281 @@
+{
+  "ai-adoption-handson": {
+    "title": "AI エージェント業務活用ハンズオン",
+    "description": "Codex で座席表とシフト表を作りながら、AI エージェントの使い方と安全な線引きを身につける",
+    "category": "ai",
+    "tags": [],
+    "publishedAt": "2026-09-29",
+    "visibility": "public",
+    "status": "published"
+  },
+  "ai-drawing-handson": {
+    "title": "AIお絵描きハンズオン",
+    "description": "HTML・CSS・JavaScript と Canvas でお絵描きアプリを作り、OpenAI API で絵を採点する",
+    "category": "ai",
+    "tags": [],
+    "publishedAt": "2025-12-08",
+    "visibility": "public",
+    "status": "published"
+  },
+  "ai-webapp-security-handson-2026": {
+    "title": "AI Webapp Security ハンズオン 2026",
+    "description": "Web アプリケーションのセキュリティとパフォーマンスを手を動かして学ぶハンズオン教材",
+    "category": "security",
+    "tags": [],
+    "publishedAt": "2026-04-30",
+    "visibility": "public",
+    "status": "published"
+  },
+  "cloudflare-introduction-handson": {
+    "title": "Cloudflare 公開・運用ハンズオン",
+    "description": "Cloudflareの無料プランでアプリを公開・運用する流れと、公開時のセキュリティの要点を手を動かして学ぶ",
+    "category": "infra",
+    "tags": [],
+    "publishedAt": "2026-06-22",
+    "visibility": "public",
+    "status": "published"
+  },
+  "cognito-entra-id-emulation-handson": {
+    "title": "Podman + Floci で Cognito 認証を練習する",
+    "description": "Cognito・外部 IdP・Entra ID の認証を、Podman 上のエミュレータで手を動かして学ぶ",
+    "category": "security",
+    "tags": [],
+    "publishedAt": "2026-11-16",
+    "visibility": "public",
+    "status": "published"
+  },
+  "excel-and-vba-handson": {
+    "title": "はじめての VBA ハンズオン",
+    "description": "Excel 作業を自動化しよう",
+    "category": "office",
+    "tags": [],
+    "publishedAt": "2026-10-20",
+    "visibility": "public",
+    "status": "published"
+  },
+  "nestjs-cognito-auth-handson": {
+    "title": "NestJS と Amazon Cognito で認証と認可",
+    "description": "メモの REST API（NestJS）に、Amazon Cognito のサインインと、トークンの検証（認証）・持ち主とグループでの判定（認可）を足していくハンズオン",
+    "category": "security",
+    "tags": [],
+    "publishedAt": "2026-11-20",
+    "visibility": "public",
+    "status": "published"
+  },
+  "nestjs-rest-api-handson": {
+    "title": "NestJS で作る REST API ハンズオン",
+    "description": "OpenAPI で設計してから NestJS と SQLite でメモの REST API を実装し、NestJS の形に整理する。Node.js と VS Code だけで進める",
+    "category": "backend",
+    "tags": [],
+    "publishedAt": "2026-11-18",
+    "visibility": "public",
+    "status": "published"
+  },
+  "nestjs-testing-handson": {
+    "title": "NestJS のテスト ハンズオン",
+    "description": "NestJS で作ったメモの API に、単体テスト（Vitest）・結合テスト（Vitest と supertest）・E2E テスト（Playwright）を書きながら学ぶ",
+    "category": "backend",
+    "tags": [],
+    "publishedAt": "2026-11-20",
+    "visibility": "public",
+    "status": "published"
+  },
+  "openapi-design-doc-handson": {
+    "title": "OpenAPI から詳細設計書を作るハンズオン",
+    "description": "OpenAPI（YAML）1 つから、Excel の詳細設計書と TypeScript の型を作る",
+    "category": "backend",
+    "tags": [],
+    "publishedAt": "2026-11-13",
+    "visibility": "public",
+    "status": "published"
+  },
+  "physics-based-game-handson": {
+    "title": "スイカゲーム風ハンズオン",
+    "description": "Phaser 3 + Matter.js で物理パズルを段階的に作る",
+    "category": "game",
+    "tags": [],
+    "publishedAt": "2026-07-28",
+    "visibility": "public",
+    "status": "published"
+  },
+  "slingshot-game-handson": {
+    "title": "パチンコ物理ゲーム ハンズオン",
+    "description": "Phaser 3 + Matter.js でパチンコ物理ゲームを段階的に作る",
+    "category": "game",
+    "tags": [],
+    "publishedAt": "2026-07-29",
+    "visibility": "public",
+    "status": "published"
+  },
+  "url-generator-handson": {
+    "title": "URL生成ページを作るハンズオン",
+    "description": "HTML と JavaScript だけで、入力欄から検索URLを組み立てるページを作る",
+    "category": "web",
+    "tags": [],
+    "publishedAt": "2026-10-06",
+    "visibility": "public",
+    "status": "published"
+  },
+  "web-rtc-handson": {
+    "title": "リアルタイムお絵かきハンズオン",
+    "description": "PeerJS でブラウザ同士を直接つなぎ、2 つの端末でいっしょに絵を描くツールを作る",
+    "category": "web",
+    "tags": [],
+    "publishedAt": "2026-09-03",
+    "visibility": "public",
+    "status": "published"
+  },
+  "webapp-handson-2025": {
+    "title": "Webアプリ開発の基本を学ぶハンズオン",
+    "description": "React と Express を使って Web アプリ開発の基本を学ぶ",
+    "category": "web",
+    "tags": [],
+    "publishedAt": "2025-02-16",
+    "visibility": "public",
+    "status": "published"
+  },
+  "auto-ordering-vba-handson": {
+    "title": "自動発注 VBA ハンズオン",
+    "description": "ドラッグストアの在庫と自動発注を題材に、Excel VBA の基礎から AI が書いた発注量の計算のコードの組み込みまでを 3 時間で学ぶハンズオン",
+    "category": "office",
+    "tags": [
+      "vba",
+      "excel"
+    ],
+    "publishedAt": null,
+    "visibility": "members",
+    "status": "draft"
+  },
+  "budget-purchase-vba-handson": {
+    "title": "予算内の購入計画 VBA ハンズオン",
+    "description": "予算内の仕入れを題材に、Excel VBA の基礎から AI が書いた予算内の品目選びのコードの組み込みまでを 3 時間で学ぶハンズオン",
+    "category": "office",
+    "tags": [
+      "vba",
+      "excel"
+    ],
+    "publishedAt": null,
+    "visibility": "members",
+    "status": "draft"
+  },
+  "customer-dedup-vba-handson": {
+    "title": "顧客名寄せ VBA ハンズオン",
+    "description": "顧客名簿の名寄せを題材に、Excel VBA の基礎から AI が書いた名寄せのコードの組み込みまでを 3 時間で学ぶハンズオン",
+    "category": "office",
+    "tags": [
+      "vba",
+      "excel"
+    ],
+    "publishedAt": null,
+    "visibility": "members",
+    "status": "draft"
+  },
+  "delivery-route-vba-handson": {
+    "title": "配送ルート VBA ハンズオン",
+    "description": "配送ルートづくりを題材に、Excel VBA の基礎から AI が書いた近い順にたどるルート作成のコードの組み込みまでを 3 時間で学ぶハンズオン",
+    "category": "office",
+    "tags": [
+      "vba",
+      "excel"
+    ],
+    "publishedAt": null,
+    "visibility": "members",
+    "status": "draft"
+  },
+  "expense-check-vba-handson": {
+    "title": "経費チェック VBA ハンズオン",
+    "description": "経費精算のチェックを題材に、Excel VBA の基礎から AI が書いた申請チェックのコードの組み込みまでを 3 時間で学ぶハンズオン",
+    "category": "office",
+    "tags": [
+      "vba",
+      "excel"
+    ],
+    "publishedAt": null,
+    "visibility": "members",
+    "status": "draft"
+  },
+  "invoice-output-vba-handson": {
+    "title": "請求書出力 VBA ハンズオン",
+    "description": "請求書の一括出力を題材に、Excel VBA の基礎から AI が書いた請求書シートづくりのコードの組み込みまでを 3 時間で学ぶハンズオン",
+    "category": "office",
+    "tags": [
+      "vba",
+      "excel"
+    ],
+    "publishedAt": null,
+    "visibility": "members",
+    "status": "draft"
+  },
+  "meeting-rooms-vba-handson": {
+    "title": "会議室割り当て VBA ハンズオン",
+    "description": "会議室の予約調整を題材に、Excel VBA の基礎から AI が書いた会議室の割り当てのコードの組み込みまでを 3 時間で学ぶハンズオン",
+    "category": "office",
+    "tags": [
+      "vba",
+      "excel"
+    ],
+    "publishedAt": null,
+    "visibility": "members",
+    "status": "draft"
+  },
+  "payment-matching-vba-handson": {
+    "title": "入金消込 VBA ハンズオン",
+    "description": "コーヒー豆の卸の入金消込を題材に、Excel VBA の基礎から AI が書いた入金と請求の突き合わせのコードの組み込みまでを 3 時間で学ぶハンズオン",
+    "category": "office",
+    "tags": [
+      "vba",
+      "excel"
+    ],
+    "publishedAt": null,
+    "visibility": "members",
+    "status": "draft"
+  },
+  "sales-forecast-vba-handson": {
+    "title": "売上予測 VBA ハンズオン",
+    "description": "売上予測を題材に、Excel VBA の基礎から AI が書いた曜日ごとの平均による売上予測のコードの組み込みまでを 3 時間で学ぶハンズオン",
+    "category": "office",
+    "tags": [
+      "vba",
+      "excel"
+    ],
+    "publishedAt": null,
+    "visibility": "members",
+    "status": "draft"
+  },
+  "shift-scheduling-vba-handson": {
+    "title": "シフト作成 VBA ハンズオン",
+    "description": "飲食店のシフト表づくりを題材に、Excel VBA の基礎から AI が書いたシフト作成のコードの組み込みまでを 3 時間で学ぶハンズオン",
+    "category": "office",
+    "tags": [
+      "vba",
+      "excel"
+    ],
+    "publishedAt": null,
+    "visibility": "members",
+    "status": "draft"
+  },
+  "team-split-vba-handson": {
+    "title": "チーム分け VBA ハンズオン",
+    "description": "研修の班分けを題材に、Excel VBA の基礎から AI が書いた班分けのコードの組み込みまでを 3 時間で学ぶハンズオン",
+    "category": "office",
+    "tags": [
+      "vba",
+      "excel"
+    ],
+    "publishedAt": null,
+    "visibility": "members",
+    "status": "draft"
+  },
+  "timetable-vba-handson": {
+    "title": "時間割作成 VBA ハンズオン",
+    "description": "学習塾の時間割づくりを題材に、Excel VBA の基礎から AI が書いた時間割の割り当てのコードの組み込みまでを 3 時間で学ぶハンズオン",
+    "category": "office",
+    "tags": [
+      "vba",
+      "excel"
+    ],
+    "publishedAt": null,
+    "visibility": "members",
+    "status": "draft"
+  }
+}
