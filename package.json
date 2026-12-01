@@ -6,8 +6,7 @@
     "build": "node scripts/build.mjs",
     "build:hub": "pnpm --filter hub build",
     "dev": "pnpm --filter hub dev",
-    "deploy": "pnpm run build && wrangler deploy",
-    "write-handson-json": "node scripts/write-handson-json.mjs"
+    "deploy": "pnpm run build && wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

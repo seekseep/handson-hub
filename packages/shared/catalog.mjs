@@ -4,7 +4,6 @@
 //   - 各ハンズオンの情報     = そのリポジトリの直下の handson.json（正本）
 //   - 本文・章・講義         = そのリポジトリの sections/ と site/
 //
-// handson.json がまだ無いリポジトリは catalog/fallback.json の値を使う（各リポジトリに置き終わったら消す）。
 // 項目は packages/shared/handson.schema.json。
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -25,20 +24,19 @@ export function submoduleSlugs(root = ROOT) {
   return [...readFileSync(file, 'utf8').matchAll(/path\s*=\s*handsons\/([^\s]+)/g)].map((m) => m[1]);
 }
 
-/** 全ハンズオンの情報。source は 'repo'（handson.json）か 'fallback' */
+/** 全ハンズオンの情報。handson.json が無いものは members・draft 扱い（サイトに出さない） */
 export function loadCatalog(root = ROOT) {
-  const fallback = readJson(join(root, 'catalog/fallback.json')) ?? {};
   return submoduleSlugs(root).map((slug) => {
     const dir = join(root, 'handsons', slug);
     const own = readJson(join(dir, 'handson.json'));
-    const meta = { ...DEFAULTS, ...(own ?? fallback[slug] ?? {}) };
+    const meta = { ...DEFAULTS, ...(own ?? {}) };
     delete meta.$schema;
     return {
       slug,
       ...meta,
       title: meta.title ?? slug,
       repo: `https://github.com/seekseep/${slug}`,
-      metaSource: own ? 'repo' : fallback[slug] ? 'fallback' : 'none',
+      hasMeta: Boolean(own),
       fetched: existsSync(join(dir, 'README.md')) || existsSync(join(dir, 'site')),
       hasSite: existsSync(join(dir, 'site/astro.config.mjs')),
     };

@@ -11,13 +11,12 @@ GitHub をコンテンツの DB として使う。各ハンズオンは別のリ
 | 本文・章・講義・画像 | 各リポジトリの `sections/` と `site/` |
 | 一覧ページ・共通の設定（ドメイン・広告・GA）・差し込むフッター | このリポジトリの `hub/`・`packages/shared/` |
 
-`handson.json` がまだ無いリポジトリは `catalog/fallback.json` の値を使う。`pnpm run write-handson-json` で各サブモジュールに書き出せるので、各リポジトリでコミット・push したら fallback から消す。
+`handson.json` が無いリポジトリは限定・下書き扱いになり、サイトに出ない。
 
 ```
 handson-hub/
 ├── .gitmodules                 # ハンズオンの一覧（サブモジュール）
 ├── handsons/<slug>/            # 各ハンズオンのリポジトリ（中身は書き換えない）
-├── catalog/fallback.json       # handson.json を置くまでの仮の情報
 ├── packages/shared/            # catalog.mjs（一覧を読む）・広告・共通フッター・handson.schema.json
 ├── hub/                        # トップページ（Astro）
 ├── scripts/prepare.mjs         # handsons/<slug> を .build/<slug> に写して設定を当てる
@@ -68,7 +67,7 @@ VBA シリーズなど private のリポジトリもサブモジュールに入�
 git submodule add https://github.com/seekseep/<slug> handsons/<slug>
 ```
 
-そのリポジトリの直下に `handson.json` を置く（例は `catalog/fallback.json` の 1 件分）。
+そのリポジトリの直下に `handson.json` を置く（項目は `packages/shared/handson.schema.json`、例は他のハンズオンのもの）。
 
 ## 設定（環境変数）
 
