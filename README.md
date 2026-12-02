@@ -21,6 +21,7 @@ handson-hub/
 ├── hub/                        # トップページ（Astro）
 ├── scripts/prepare.mjs         # handsons/<slug> を .build/<slug> に写して設定を当てる
 ├── scripts/build.mjs           # 全部ビルドして dist/ にまとめる
+├── worker/                     # 前に立つ Worker（Google ログイン・公開範囲の判定・管理画面）と D1 の表
 └── wrangler.jsonc              # Cloudflare Workers（静的アセット）
 ```
 
@@ -28,7 +29,7 @@ handson-hub/
 各ハンズオンは `/<slug>/` で配信する（元の GitHub Pages と同じパス）。
 
 公開範囲（`visibility`）が `public` で `status` が `published` のものだけをビルドする。
-`members`（権限を付けたユーザーだけ）・`unlisted`（限定公開 URL）は、ログインで見せる仕組み（Worker）ができるまで `INCLUDE_PRIVATE=1` のときだけビルドする。
+`members`（権限を付けたユーザーだけ）・`unlisted`（限定公開 URL）もビルドし、見られる人の判定は Worker（`worker/`）がページを返す前に行う（下の「ログインと公開範囲」）。`draft` は `INCLUDE_DRAFT=1` のときだけビルドする（管理者だけが見られる）。
 `site/` がまだ無いリポジトリ（VBA シリーズなど）はとばす。
 
 ## 使い方
@@ -81,6 +82,52 @@ git submodule add https://github.com/seekseep/<slug> handsons/<slug>
 | `ADSENSE_SLOT_FOOTER` | 記事下・一覧下の広告ユニットのスロット ID。空なら自動広告だけ |
 | `GA_MEASUREMENT_ID` | GA4 の測定 ID（`G-...`）。空なら出さない |
 | `AD_DELAY_DAYS` | 公開から何日たったら広告を出すか（既定: 7） |
+
+## ログインと公開範囲
+
+dist/ の前に Worker（`worker/src/index.ts`）が立ち、すべてのリクエストを先に受ける（`wrangler.jsonc` の `run_worker_first`）。
+ログインは [Better Auth](https://www.better-auth.com/) を Worker で動かし、Google アカウントだけ。データは Cloudflare D1（`worker/migrations/`）。
+
+| 公開範囲（handson.json の `visibility`） | 見られる人 |
+| --- | --- |
+| `public` | 誰でも。Worker は D1 を読まずにそのまま返す（速さ・SEO・広告は今までどおり） |
+| `members` | 管理画面で閲覧権限を付けたメールアドレスで Google ログインした人・限定公開 URL を開いた人 |
+| `unlisted` | 同上（一覧・sitemap に出さず、URL で配る想定） |
+| `status: draft` | 管理者だけ（ほかの人には 404） |
+
+- 登録はだれでもできる（Google でログインするだけ）。見られる範囲は上の表で絞る
+- 閲覧権限はメールアドレスに付ける。まだ登録していない人にも先に付けておける（その Google アカウントでログインした時点で見られる）
+- 限定公開 URL（`/s/<token>`）は期限つき。既定 30 日、発行するときに 7 日・90 日・無期限も選べる。開いた人はログインしなくても見られる。取り消すとすぐ見られなくなる
+- 限定のページには `X-Robots-Tag: noindex` を付け、広告・sitemap・トップの一覧には出さない
+- 管理画面は `/admin/`（`ADMIN_EMAILS` のメールでログインした人だけ）。ハンズオンごとに権限の付け外し・URL の発行と取り消し・登録ユーザーの一覧
+- アカウントの画面（ログイン・ログアウト）は `/login/`、ログイン中のユーザーは `/api/me`（JSON）
+
+### 初回の準備（1 回だけ）
+
+1. D1 を作る: `pnpm exec wrangler d1 create handson-hub` → 出てきた `database_id` を `wrangler.jsonc` に書く
+2. 表を作る: `pnpm run db:migrate`
+3. Google Cloud Console で OAuth クライアント（ウェブ アプリケーション）を作る。承認済みのリダイレクト URI は `<公開 URL>/api/auth/callback/google`
+4. `wrangler.jsonc` の `vars.HUB_SITE` を公開 URL にする
+5. シークレットを入れる:
+
+   ```sh
+   pnpm exec wrangler secret put BETTER_AUTH_SECRET   # openssl rand -base64 32 で作った値
+   pnpm exec wrangler secret put GOOGLE_CLIENT_ID
+   pnpm exec wrangler secret put GOOGLE_CLIENT_SECRET
+   pnpm exec wrangler secret put ADMIN_EMAILS         # 管理者のメール（カンマ区切り）
+   ```
+
+### 手元で Worker を動かす
+
+`.dev.vars` に `HUB_SITE=http://localhost:8787` と上のシークレットを書き、
+
+```sh
+pnpm exec wrangler d1 migrations apply handson-hub --local
+pnpm run build        # dist/ と worker/generated/catalog.json を作る（Worker だけなら node scripts/worker-catalog.mjs）
+pnpm run dev:worker   # http://localhost:8787
+```
+
+Google ログインを手元で試すときは、OAuth クライアントのリダイレクト URI に `http://localhost:8787/api/auth/callback/google` も足す。
 
 ## 広告を出すページ
 

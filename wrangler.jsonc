@@ -1,14 +1,34 @@
 {
-  // Cloudflare Workers（静的アセット）で dist/ をそのまま配信する。
-  // デプロイ: Workers Builds（GitHub 連携）で build command に `pnpm run build`、deploy command に `npx wrangler deploy`。
+  // Cloudflare Workers。dist/（静的なページ）を配信し、前に立つ Worker（worker/）がログインと公開範囲を受け持つ。
+  // デプロイ: pnpm run deploy（build で worker/generated/catalog.json も書き出してから wrangler deploy）
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "handson-hub",
+  "main": "worker/src/index.ts",
   "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // 限定のハンズオンを Worker で判定するため、静的なページより先に Worker を通す。
+    // 公開のページは Worker がそのまま dist/ から返す（D1 も読まない）
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      // 作成: npx wrangler d1 create handson-hub → 出てきた database_id をここに書く
+      "database_name": "handson-hub",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "worker/migrations"
+    }
+  ],
+  "vars": {
+    // 公開 URL。ドメインを取ったら直す（packages/shared/config.mjs の HUB_SITE と同じにする）
+    "HUB_SITE": "https://handson-hub.seekseep.workers.dev"
   }
+  // シークレット（wrangler secret put <名前>）: BETTER_AUTH_SECRET・GOOGLE_CLIENT_ID・GOOGLE_CLIENT_SECRET・ADMIN_EMAILS
   // ドメインを取ったら routes にカスタムドメインを足す:
   // "routes": [{ "pattern": "example.com", "custom_domain": true }]
 }

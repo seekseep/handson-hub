@@ -8,3 +8,6 @@ dist/
 
 # ビルド用に写したハンズオン（scripts/prepare.mjs が作る）
 .build/
+
+# Worker に同梱する公開範囲（scripts/worker-catalog.mjs が作る）
+worker/generated/
