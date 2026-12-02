@@ -25,7 +25,7 @@ form.inline{display:inline}.row{display:flex;flex-wrap:wrap;gap:.5rem;align-item
 .tag{display:inline-block;font-size:.75rem;padding:0 .5rem;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 code{font-size:.85rem;word-break:break-all}.notice{padding:.6rem 1rem;border-radius:8px;background:color-mix(in srgb,var(--accent) 12%,transparent);margin-bottom:16px}
 </style></head><body>
-<header><div class="wrap"><a class="brand" href="/">ハンズオン教材まとめ</a><nav><a href="/me/">マイページ</a></nav></div></header>
+<header><div class="wrap"><a class="brand" href="/">ハンズ音頭</a><nav><a href="/me/">マイページ</a></nav></div></header>
 <main><div class="wrap">${body}</div></main></body></html>`;
   return new Response(html, {
     status,

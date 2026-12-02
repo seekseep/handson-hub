@@ -1,8 +1,8 @@
-// 一覧に出すハンズオンの情報。各リポジトリの handson.json（@handson-hub/shared/catalog）に、
+// 一覧に出すハンズオンの情報。各リポジトリの handson.json（@handsondo/shared/catalog）に、
 // 各ハンズオンの astro.config.mjs のサイドバーから章の一覧を足して返す。
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadCatalog, isPublic } from '@handson-hub/shared/catalog';
+import { loadCatalog, isPublic } from '@handsondo/shared/catalog';
 
 // ビルドは hub/ で走るので、リポジトリのルートはその 1 つ上
 const ROOT = join(process.cwd(), '..');

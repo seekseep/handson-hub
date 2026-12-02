@@ -2,7 +2,7 @@
   // Cloudflare Workers。dist/（静的なページ）を配信し、前に立つ Worker（worker/）がログインと公開範囲を受け持つ。
   // デプロイ: pnpm run deploy（build で worker/generated/catalog.json も書き出してから wrangler deploy）
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "handson-hub",
+  "name": "handsondo",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -18,17 +18,17 @@
   "d1_databases": [
     {
       "binding": "DB",
-      // 作成: npx wrangler d1 create handson-hub → 出てきた database_id をここに書く
-      "database_name": "handson-hub",
+      // 作成: npx wrangler d1 create handsondo → 出てきた database_id をここに書く
+      "database_name": "handsondo",
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "worker/migrations"
     }
   ],
   "vars": {
-    // 公開 URL。ドメインを取ったら直す（packages/shared/config.mjs の HUB_SITE と同じにする）
-    "HUB_SITE": "https://handson-hub.seekseep.workers.dev"
-  }
+    // 公開 URL（packages/shared/config.mjs の HUB_SITE と同じにする）
+    "HUB_SITE": "https://handsondo.dev"
+  },
   // シークレット（wrangler secret put <名前>）: BETTER_AUTH_SECRET・GOOGLE_CLIENT_ID・GOOGLE_CLIENT_SECRET・ADMIN_EMAILS
-  // ドメインを取ったら routes にカスタムドメインを足す:
-  // "routes": [{ "pattern": "example.com", "custom_domain": true }]
+  // 本番のドメイン（Cloudflare で取得済み）
+  "routes": [{ "pattern": "handsondo.dev", "custom_domain": true }]
 }

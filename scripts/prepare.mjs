@@ -8,7 +8,7 @@
  *
  * やること（.build/<slug>/ の側で）:
  *   - site/astro.config.mjs: site をまとめサイトのドメインに、head に共通タグ、Footer・SocialIcons を差し替え
- *   - site/package.json: name を handson-<slug> に、@handson-hub/shared を依存に足す
+ *   - site/package.json: name を handson-<slug> に、@handsondo/shared を依存に足す
  *   - site/pnpm-lock.yaml・pnpm-workspace.yaml を消す（ルートの pnpm workspace で入れる）
  *
  * ビルド対象 = サブモジュール（.gitmodules）にあり、site/astro.config.mjs があり、公開範囲が出せるもの。
@@ -40,7 +40,7 @@ function shouldCopy(src, repoRoot) {
 }
 
 export function patchConfig(src, slug) {
-  const imp = "import { HUB_SITE, hubHead, hubComponents } from '@handson-hub/shared';\n";
+  const imp = "import { HUB_SITE, hubHead, hubComponents } from '@handsondo/shared';\n";
   src = src.replace(/(import starlight from '@astrojs\/starlight';\n)/, `$1${imp}`);
   src = src.replace(/site: '[^']*',/, 'site: HUB_SITE,');
   // head: [ の先頭にまとめサイト共通のタグ（AdSense・GA）を足す。head が無ければ作る
@@ -87,7 +87,7 @@ function prepare(slug) {
   const pkgFile = join(to, 'site/package.json');
   const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'));
   pkg.name = `handson-${slug}`;
-  pkg.dependencies = { ...pkg.dependencies, '@handson-hub/shared': 'workspace:*' };
+  pkg.dependencies = { ...pkg.dependencies, '@handsondo/shared': 'workspace:*' };
   delete pkg.packageManager;
   writeFileSync(pkgFile, JSON.stringify(pkg, null, 2) + '\n');
   rmSync(join(to, 'site/pnpm-lock.yaml'), { force: true });

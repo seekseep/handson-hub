@@ -1,5 +1,5 @@
 ---
-import { HUB_NAME, ADSENSE_CLIENT, GA_MEASUREMENT_ID } from '@handson-hub/shared/config';
+import { HUB_NAME, ADSENSE_CLIENT, GA_MEASUREMENT_ID } from '@handsondo/shared/config';
 interface Props { title?: string; description: string; jsonLd?: object; }
 const { title, description, jsonLd } = Astro.props;
 const fullTitle = title ? `${title} | ${HUB_NAME}` : HUB_NAME;

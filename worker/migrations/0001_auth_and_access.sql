@@ -1,5 +1,5 @@
 -- ログイン（Better Auth の標準の表）と、公開範囲の権限・限定公開 URL。
--- 適用: npx wrangler d1 migrations apply handson-hub --remote
+-- 適用: npx wrangler d1 migrations apply handsondo --remote
 
 -- Better Auth: ログインした人
 CREATE TABLE "user" (

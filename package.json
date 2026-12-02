@@ -1,5 +1,5 @@
 {
-  "name": "handson-hub",
+  "name": "handsondo",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "dev": "pnpm --filter hub dev",
     "deploy": "pnpm run build && wrangler deploy",
     "dev:worker": "node scripts/worker-catalog.mjs && wrangler dev",
-    "db:migrate": "wrangler d1 migrations apply handson-hub --remote"
+    "db:migrate": "wrangler d1 migrations apply handsondo --remote"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

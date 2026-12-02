@@ -1,4 +1,4 @@
-# handson-hub
+# handsondo（ハンズ音頭）
 
 seekseep のハンズオン教材をまとめて配信するサイト。Cloudflare Workers（静的アセット）で公開する。
 
@@ -14,7 +14,7 @@ GitHub をコンテンツの DB として使う。各ハンズオンは別のリ
 `handson.json` が無いリポジトリは限定・下書き扱いになり、サイトに出ない。
 
 ```
-handson-hub/
+handsondo/
 ├── .gitmodules                 # ハンズオンの一覧（サブモジュール）
 ├── handsons/<slug>/            # 各ハンズオンのリポジトリ（中身は書き換えない）
 ├── packages/shared/            # catalog.mjs（一覧を読む）・広告・共通フッター・handson.schema.json
@@ -35,7 +35,7 @@ handson-hub/
 ## 使い方
 
 ```sh
-git clone --recurse-submodules https://github.com/seekseep/handson-hub
+git clone --recurse-submodules https://github.com/seekseep/handsondo
 # clone 済みなら: git submodule update --init
 pnpm install
 pnpm run build          # 全ハンズオン + hub をビルドして dist/ にまとめる（2 分ほど）
@@ -77,7 +77,7 @@ git submodule add https://github.com/seekseep/<slug> handsons/<slug>
 | 変数 | 内容 |
 | --- | --- |
 | `HUB_SITE` | 公開 URL（例: `https://example.com`）。canonical・sitemap・OGP に使う |
-| `HUB_NAME` | サイト名（既定: ハンズオン教材まとめ） |
+| `HUB_NAME` | サイト名（既定: ハンズ音頭） |
 | `ADSENSE_CLIENT` | AdSense のパブリッシャー ID（`ca-pub-...`）。空のあいだは広告タグと ads.txt を出さない |
 | `ADSENSE_SLOT_FOOTER` | 記事下・一覧下の広告ユニットのスロット ID。空なら自動広告だけ |
 | `GA_MEASUREMENT_ID` | GA4 の測定 ID（`G-...`）。空なら出さない |
@@ -116,10 +116,10 @@ dist/ の前に Worker（`worker/src/index.ts`）が立ち、すべてのリク�
 
 ### 初回の準備（1 回だけ）
 
-1. D1 を作る: `pnpm exec wrangler d1 create handson-hub` → 出てきた `database_id` を `wrangler.jsonc` に書く
+1. D1 を作る: `pnpm exec wrangler d1 create handsondo` → 出てきた `database_id` を `wrangler.jsonc` に書く
 2. 表を作る: `pnpm run db:migrate`
-3. Google Cloud Console で OAuth クライアント（ウェブ アプリケーション）を作る。承認済みのリダイレクト URI は `<公開 URL>/api/auth/callback/google`
-4. `wrangler.jsonc` の `vars.HUB_SITE` を公開 URL にする
+3. Google Cloud Console で本番用の OAuth クライアント（ウェブ アプリケーション）を作る。承認済みのリダイレクト URI は `https://handsondo.dev/api/auth/callback/google`。同意画面は「本番環境」に公開する
+4. `wrangler.jsonc` の `vars.HUB_SITE` が `https://handsondo.dev` になっていることを確かめる
 5. シークレットを入れる:
 
    ```sh
@@ -134,7 +134,7 @@ dist/ の前に Worker（`worker/src/index.ts`）が立ち、すべてのリク�
 `.dev.vars.example` を `.dev.vars` にコピーして、開発用の OAuth クライアントの値などを入れ、
 
 ```sh
-pnpm exec wrangler d1 migrations apply handson-hub --local
+pnpm exec wrangler d1 migrations apply handsondo --local
 pnpm run build        # dist/ と worker/generated/catalog.json を作る（Worker だけなら node scripts/worker-catalog.mjs）
 pnpm run dev:worker   # http://localhost:8787
 ```
@@ -161,13 +161,12 @@ pnpm exec wrangler login
 デプロイするたびに（環境変数は `.env` などに入れて読み込んでおく）:
 
 ```sh
-export HUB_SITE=https://<取ったドメイン>
+export HUB_SITE=https://handsondo.dev   # 既定値と同じなので省略してよい
 export ADSENSE_CLIENT=ca-pub-...      # AdSense の審査に通ってから
 pnpm run deploy                       # = pnpm run build && wrangler deploy
 ```
 
-最初のデプロイで `handson-hub.<アカウント>.workers.dev` に出る。カスタムドメインは、
-Cloudflare で取ったあと `wrangler.jsonc` の `routes` のコメントを外してドメインを入れ、もう一度デプロイする。
+本番のドメインは `handsondo.dev`（Cloudflare で取得済み）。`wrangler.jsonc` の `routes` に入れてあるので、デプロイでそのドメインに出る。
 
 あとで自動にするときは、Cloudflare の Workers Builds でこのリポジトリをつなぎ、
 Build command に `pnpm run build`、Deploy command に `npx wrangler deploy` を入れる。

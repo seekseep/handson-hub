@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
-    "@handson-hub/shared": "workspace:*",
+    "@handsondo/shared": "workspace:*",
     "astro": "^7.4.13"
   }
 }

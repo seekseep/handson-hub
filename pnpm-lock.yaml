@@ -17,7 +17,7 @@ importers:
       '@astrojs/sitemap':
         specifier: ^3.7.6
         version: 3.7.6
-      '@handson-hub/shared':
+      '@handsondo/shared':
         specifier: workspace:*
         version: link:../packages/shared
       astro:
