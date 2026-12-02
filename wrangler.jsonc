@@ -3,6 +3,8 @@
   // デプロイ: pnpm run deploy（build で worker/generated/catalog.json も書き出してから wrangler deploy）
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "handsondo",
+  // Cloudflare のアカウント（seekseep）
+  "account_id": "f7236e4957289b4ef6c59a6c2c489ff2",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -20,7 +22,7 @@
       "binding": "DB",
       // 作成: npx wrangler d1 create handsondo → 出てきた database_id をここに書く
       "database_name": "handsondo",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "0e7d5f5b-71a5-4821-b3b2-cda8dd469448",
       "migrations_dir": "worker/migrations"
     }
   ],
