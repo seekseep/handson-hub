@@ -28,7 +28,12 @@
     // 公開 URL（packages/shared/config.mjs の HUB_SITE と同じにする）
     "HUB_SITE": "https://handsondo.dev"
   },
-  // シークレット（wrangler secret put <名前>）: BETTER_AUTH_SECRET・GOOGLE_CLIENT_ID・GOOGLE_CLIENT_SECRET・ADMIN_EMAILS
+  // シークレット。値は dotenvx で暗号化した .env.development（手元）・.env.production（本番）に置く。
+  // 手元: pnpm run dev:worker（dotenvx run で環境変数に入れて wrangler dev がここに挙げた名前だけ読む）
+  // 本番: pnpm run secrets:push（Cloudflare に wrangler secret bulk で入れる）
+  "secrets": {
+    "required": ["BETTER_AUTH_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "ADMIN_EMAILS"]
+  },
   // 本番のドメイン（Cloudflare で取得済み）
   "routes": [{ "pattern": "handsondo.dev", "custom_domain": true }]
 }

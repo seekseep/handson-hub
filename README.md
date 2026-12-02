@@ -120,18 +120,32 @@ dist/ の前に Worker（`worker/src/index.ts`）が立ち、すべてのリク�
 2. 表を作る: `pnpm run db:migrate`
 3. Google Cloud Console で本番用の OAuth クライアント（ウェブ アプリケーション）を作る。承認済みのリダイレクト URI は `https://handsondo.dev/api/auth/callback/google`。同意画面は「本番環境」に公開する
 4. `wrangler.jsonc` の `vars.HUB_SITE` が `https://handsondo.dev` になっていることを確かめる
-5. シークレットを入れる:
+5. シークレットを入れる（下の「シークレット（dotenvx）」の `.env.production` を作ってから）: `pnpm run secrets:push`
 
-   ```sh
-   pnpm exec wrangler secret put BETTER_AUTH_SECRET   # openssl rand -base64 32 で作った値
-   pnpm exec wrangler secret put GOOGLE_CLIENT_ID
-   pnpm exec wrangler secret put GOOGLE_CLIENT_SECRET
-   pnpm exec wrangler secret put ADMIN_EMAILS         # 管理者のメール（カンマ区切り）
-   ```
+### シークレット（dotenvx）
+
+シークレットは [dotenvx](https://dotenvx.com/) で暗号化した `.env.development`（手元）と `.env.production`（本番）に置き、リポジトリに commit する。
+復号する秘密鍵は `.env.keys` に入り、こちらは **commit しない**（.gitignore 済み）。失くすと復号できなくなるので、パスワードマネージャーなどに控えておく。別の PC で使うときは `.env.keys` をその PC にコピーする。
+
+| 名前 | 内容 |
+| --- | --- |
+| `HUB_SITE` | `.env.development` だけ `http://localhost:8787`（本番は wrangler.jsonc の値） |
+| `BETTER_AUTH_SECRET` | `openssl rand -base64 32` で作る。手元と本番で別の値 |
+| `GOOGLE_CLIENT_ID`・`GOOGLE_CLIENT_SECRET` | 開発用・本番用の OAuth クライアント（開発用のリダイレクト URI は `http://localhost:8787/api/auth/callback/google`、本番用は `https://handsondo.dev/api/auth/callback/google`） |
+| `ADMIN_EMAILS` | 管理者のメール（カンマ区切り） |
+| `ADSENSE_CLIENT`・`GA_MEASUREMENT_ID` など | `.env.production` に。ビルドのときに読む（`pnpm run deploy` が dotenvx 経由でビルドする） |
+
+```sh
+pnpm exec dotenvx set GOOGLE_CLIENT_ID 'xxxx.apps.googleusercontent.com' -f .env.development   # 足す・変える（暗号化して書く）
+pnpm exec dotenvx get -f .env.development                                                      # 中身を見る（.env.keys が要る）
+pnpm run secrets:push                                                                          # .env.production の値を Cloudflare に入れる
+```
+
+手元の `wrangler dev` は `dotenvx run` で環境変数に入れた値を、`wrangler.jsonc` の `secrets.required` に挙げた名前だけ読む（`.dev.vars` は使わない）。
 
 ### 手元で Worker を動かす
 
-`.dev.vars.example` を `.dev.vars` にコピーして、開発用の OAuth クライアントの値などを入れ、
+`.env.development` と `.env.keys` があれば、
 
 ```sh
 pnpm exec wrangler d1 migrations apply handsondo --local
@@ -139,7 +153,7 @@ pnpm run build        # dist/ と worker/generated/catalog.json を作る（Work
 pnpm run dev:worker   # http://localhost:8787
 ```
 
-OAuth クライアントは開発用と本番用の 2 つに分ける。開発用のリダイレクト URI は `http://localhost:8787/api/auth/callback/google`、本番用は `<公開 URL>/api/auth/callback/google`。開発用の値は `.dev.vars`、本番用の値は `wrangler secret put` に入れる（D1 も手元はローカル、本番は Cloudflare のものに自然に分かれる）。
+OAuth クライアントは開発用と本番用の 2 つに分ける。開発用のリダイレクト URI は `http://localhost:8787/api/auth/callback/google`、本番用は `<公開 URL>/api/auth/callback/google`。開発用の値は `.env.development`、本番用の値は `.env.production` に入れる（どちらも dotenvx で暗号化）（D1 も手元はローカル、本番は Cloudflare のものに自然に分かれる）。
 
 ## 広告を出すページ
 
@@ -158,12 +172,10 @@ pnpm install
 pnpm exec wrangler login
 ```
 
-デプロイするたびに（環境変数は `.env` などに入れて読み込んでおく）:
+デプロイするたびに:
 
 ```sh
-export HUB_SITE=https://handsondo.dev   # 既定値と同じなので省略してよい
-export ADSENSE_CLIENT=ca-pub-...      # AdSense の審査に通ってから
-pnpm run deploy                       # = pnpm run build && wrangler deploy
+pnpm run deploy   # = .env.production の値でビルドして wrangler deploy（ADSENSE_CLIENT などは .env.production に）
 ```
 
 本番のドメインは `handsondo.dev`（Cloudflare で取得済み）。`wrangler.jsonc` の `routes` に入れてあるので、デプロイでそのドメインに出る。

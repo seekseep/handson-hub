@@ -6,11 +6,13 @@
     "build": "node scripts/build.mjs",
     "build:hub": "pnpm --filter hub build",
     "dev": "pnpm --filter hub dev",
-    "deploy": "pnpm run build && wrangler deploy",
-    "dev:worker": "node scripts/worker-catalog.mjs && wrangler dev",
-    "db:migrate": "wrangler d1 migrations apply handsondo --remote"
+    "deploy": "dotenvx run -f .env.production -- pnpm run build && wrangler deploy",
+    "dev:worker": "node scripts/worker-catalog.mjs && dotenvx run -f .env.development -- wrangler dev",
+    "db:migrate": "wrangler d1 migrations apply handsondo --remote",
+    "secrets:push": "dotenvx run -f .env.production -- node scripts/push-secrets.mjs"
   },
   "devDependencies": {
+    "@dotenvx/dotenvx": "^1.75.1",
     "wrangler": "^4.0.0"
   },
   "packageManager": "pnpm@11.21.0"
