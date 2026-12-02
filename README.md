@@ -131,7 +131,7 @@ dist/ の前に Worker（`worker/src/index.ts`）が立ち、すべてのリク�
 
 ### 手元で Worker を動かす
 
-`.dev.vars` に `HUB_SITE=http://localhost:8787` と上のシークレットを書き、
+`.dev.vars.example` を `.dev.vars` にコピーして、開発用の OAuth クライアントの値などを入れ、
 
 ```sh
 pnpm exec wrangler d1 migrations apply handson-hub --local
@@ -139,7 +139,7 @@ pnpm run build        # dist/ と worker/generated/catalog.json を作る（Work
 pnpm run dev:worker   # http://localhost:8787
 ```
 
-Google ログインを手元で試すときは、OAuth クライアントのリダイレクト URI に `http://localhost:8787/api/auth/callback/google` も足す。
+OAuth クライアントは開発用と本番用の 2 つに分ける。開発用のリダイレクト URI は `http://localhost:8787/api/auth/callback/google`、本番用は `<公開 URL>/api/auth/callback/google`。開発用の値は `.dev.vars`、本番用の値は `wrangler secret put` に入れる（D1 も手元はローカル、本番は Cloudflare のものに自然に分かれる）。
 
 ## 広告を出すページ
 

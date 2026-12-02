@@ -1,0 +1,10 @@
+# 手元で Worker を動かすとき（pnpm run dev:worker）の設定。.dev.vars にコピーして値を入れる（.dev.vars は git に入れない）。
+# 本番の値は wrangler secret put で入れる（README の「初回の準備」）。
+HUB_SITE=http://localhost:8787
+# openssl rand -base64 32 で作る。本番とは別の値にする
+BETTER_AUTH_SECRET=
+# 開発用の OAuth クライアント（リダイレクト URI: http://localhost:8787/api/auth/callback/google）
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# 管理者のメール（カンマ区切り）
+ADMIN_EMAILS=
