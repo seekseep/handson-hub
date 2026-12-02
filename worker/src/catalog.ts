@@ -8,6 +8,8 @@ export interface Entry {
   title: string;
   visibility: Visibility;
   status: 'draft' | 'published';
+  /** ページのパス（/<slug>/.../）→ タイトル。ビルドした dist/ から */
+  pages: Record<string, string>;
 }
 
 export const catalog = data as Record<string, Entry>;

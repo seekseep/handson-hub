@@ -4,12 +4,15 @@
 //   - /s/<token>         限定公開 URL
 //   - /admin/            管理画面（権限付与・URL 発行）
 //   - /api/me            ログイン中のユーザー（ページ側の表示用）
+//   - /api/progress・/api/notes  見たページの記録・メモ（hub/public/_hub/learn.js から）
+//   - /me/               マイページ
 //   - /<slug>/...        限定のハンズオンは、見られる人にだけ静的なページを返す
 //   - それ以外           dist/ の静的なページをそのまま返す（公開のハンズオン・トップページ）
 import { copyCookies, createAuth, currentUser, isAdmin } from './auth';
 import { entryOf, isPublic } from './catalog';
 import { decide, hasGrant } from './access';
 import { handleAdmin } from './admin';
+import { handleLearnApi, myPage } from './learn';
 import type { Env } from './env';
 import { esc, page, redirect, safeNext } from './html';
 import { hasShareCookie, openLink } from './share';
@@ -21,7 +24,7 @@ export default {
 
     // 公開のハンズオン・トップページは、ログインを確かめずにそのまま返す（速さと SEO は今と同じ）
     const entry = entryOf(path);
-    const special = path.startsWith('/api/') || path === '/login' || path.startsWith('/login/') || path.startsWith('/s/') || path === '/logout' || path === '/admin' || path.startsWith('/admin/');
+    const special = path.startsWith('/api/') || path === '/login' || path.startsWith('/login/') || path.startsWith('/s/') || path === '/logout' || path === '/me' || path.startsWith('/me/') || path === '/admin' || path.startsWith('/admin/');
     if (!special && (!entry || isPublic(entry))) return env.ASSETS.fetch(req);
 
     const auth = createAuth(env);
@@ -35,6 +38,13 @@ export default {
         { user: user && { name: user.name, email: user.email, image: user.image ?? null }, admin },
         { headers: { 'Cache-Control': 'no-store' } },
       );
+    }
+
+    if (path === '/api/progress' || path === '/api/notes') return handleLearnApi(req, env, url, user);
+
+    if (path === '/me' || path === '/me/') {
+      if (!user) return redirect(`/login/?next=${encodeURIComponent('/me/')}`);
+      return myPage(env, user, admin);
     }
 
     if (path === '/login' || path === '/login/') return loginPage(url, user, admin);
@@ -116,7 +126,7 @@ function loginPage(url: URL, user: { name: string; email: string } | null, admin
       'アカウント',
       `<h1>アカウント</h1>
       <div class="card"><p>${esc(user.name)}（${esc(user.email)}）でログインしています。</p>
-      <div class="row">${next !== '/' ? `<a class="btn primary" href="${esc(next)}">元のページへ戻る</a>` : ''}${admin ? '<a class="btn" href="/admin/">管理画面</a>' : ''}${logoutForm('ログアウト')}</div></div>`,
+      <div class="row">${next !== '/' ? `<a class="btn primary" href="${esc(next)}">元のページへ戻る</a>` : ''}<a class="btn" href="/me/">マイページ</a>${admin ? '<a class="btn" href="/admin/">管理画面</a>' : ''}${logoutForm('ログアウト')}</div></div>`,
     );
   }
   return page(
@@ -124,7 +134,7 @@ function loginPage(url: URL, user: { name: string; email: string } | null, admin
     `<h1>ログイン</h1>
     ${url.searchParams.get('error') ? '<p class="notice">ログインできませんでした。もう一度お試しください。</p>' : ''}
     <div class="card">
-      <p>Google のアカウントでログインできます。ログインすると、限定公開のハンズオン（閲覧権限をもらったもの）を見られます。</p>
+      <p>Google のアカウントでログインできます。ログインすると、見たページと進み具合が記録され、ページごとにメモを残せます。マイページから続きを開けます。閲覧権限をもらった限定公開のハンズオンも見られます。</p>
       <p><a class="btn primary" href="/login/google?next=${encodeURIComponent(next)}">Google でログイン</a></p>
       <p class="muted">登録はだれでもできます。パスワードは使いません。</p>
     </div>`,
