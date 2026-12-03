@@ -1,15 +1,109 @@
 ---
 import Base from '../layouts/Base.astro';
-import { HUB_NAME } from '@handson-hub/shared/config';
+import { HUB_NAME, OPERATOR_NAME, OPERATOR_URL, TURNSTILE_SITE_KEY } from '@handsondo/shared/config';
 ---
-<Base title="このサイトについて" description={`${HUB_NAME}の運営者と、教材の使い方について。`}>
+<Base title="このサイトについて" description={`${HUB_NAME}の運営者と、教材の使い方・お問い合わせについて。`}>
   <article class="prose">
     <h1>このサイトについて</h1>
     <p>{HUB_NAME}は、勉強会や研修で使ってきたハンズオン教材を、だれでも無料で読めるようにまとめたサイトです。</p>
     <p>各ハンズオンは、準備・章ごとのレクチャー・完成形のサンプルコードでできています。手順どおりに進めれば、最後に動くものができあがります。</p>
     <h2>運営者</h2>
-    <p>seekseep（<a href="https://github.com/seekseep">GitHub</a>）</p>
-    <h2>お問い合わせ</h2>
-    <p>教材の誤りやご質問は、GitHub からご連絡ください。</p>
+    <p><a href={OPERATOR_URL}>{OPERATOR_NAME}</a></p>
+    <h2 id="contact">お問い合わせ</h2>
+    <p>{OPERATOR_NAME}では、社員研修や個別の技術的な指導を行っています。興味のある方はお気軽にお問い合わせください。教材の誤りやご質問も受け付けています。</p>
+    {TURNSTILE_SITE_KEY ? (
+      <form id="contact-form" class="contact" novalidate data-sitekey={TURNSTILE_SITE_KEY}>
+        <label><span>お名前 <span class="req">*</span></span><input name="name" type="text" autocomplete="name" maxlength="100" required /></label>
+        <label><span>メールアドレス <span class="req">*</span></span><input name="email" type="email" autocomplete="email" maxlength="200" required /></label>
+        <label><span>会社名・組織名 <span class="opt">（任意）</span></span><input name="company" type="text" autocomplete="organization" maxlength="200" /></label>
+        <label><span>お問い合わせ内容 <span class="req">*</span></span><textarea name="message" rows="6" maxlength="5000" required></textarea></label>
+        <div class="turnstile"></div>
+        <div class="actions"><button type="submit">送信する</button><p class="status" role="status" aria-live="polite"></p></div>
+      </form>
+      <div id="contact-thanks" class="thanks" hidden>
+        <p><strong>お問い合わせを受け付けました。</strong></p>
+        <p>内容を確認のうえ、ご入力いただいたメールアドレスへご連絡します。</p>
+      </div>
+    ) : (
+      <p><a class="button" href={`${OPERATOR_URL}/#contact`}>{OPERATOR_NAME}のお問い合わせフォームへ</a></p>
+    )}
   </article>
 </Base>
+
+{TURNSTILE_SITE_KEY && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>}
+{TURNSTILE_SITE_KEY && (
+  <script is:inline>
+    // 横山企画のサイト（yokoyamakikaku.work）のフォームと同じ流れ: Turnstile のトークンを付けて /api/contact に JSON で送る
+    (() => {
+      const form = document.getElementById('contact-form');
+      if (!form) return;
+      const status = form.querySelector('.status');
+      const button = form.querySelector('button');
+      const box = form.querySelector('.turnstile');
+      let token = '';
+      let widget = null;
+      const render = () => {
+        if (!window.turnstile) return setTimeout(render, 200);
+        widget = window.turnstile.render(box, {
+          sitekey: form.dataset.sitekey,
+          callback: (t) => (token = t),
+          'expired-callback': () => (token = ''),
+          'error-callback': () => (token = ''),
+        });
+      };
+      render();
+      const reset = () => { token = ''; if (widget !== null) window.turnstile.reset(widget); };
+      const messages = {
+        turnstile_failed: 'スパム対策チェックに失敗しました。再度お試しください。',
+        invalid_input: '入力内容に問題があります。各項目をご確認ください。',
+      };
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        status.textContent = '';
+        const data = Object.fromEntries(new FormData(form));
+        const name = String(data.name || '').trim();
+        const email = String(data.email || '').trim();
+        const message = String(data.message || '').trim();
+        if (!name) return (status.textContent = 'お名前を入力してください。');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return (status.textContent = 'メールアドレスの形式が正しくありません。');
+        if (!message) return (status.textContent = 'お問い合わせ内容を入力してください。');
+        if (!token) return (status.textContent = 'スパム対策チェックを完了してください。');
+        button.disabled = true;
+        try {
+          const res = await fetch('/api/contact', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ name, email, company: String(data.company || '').trim(), message, turnstileToken: token }),
+          });
+          const out = await res.json().catch(() => ({}));
+          if (res.ok && out.ok) {
+            form.hidden = true;
+            document.getElementById('contact-thanks').hidden = false;
+            return;
+          }
+          status.textContent = messages[out.error] || '送信に失敗しました。時間をおいて再度お試しください。';
+          reset();
+        } catch {
+          status.textContent = '通信に失敗しました。時間をおいて再度お試しください。';
+          reset();
+        } finally {
+          button.disabled = false;
+        }
+      });
+    })();
+  </script>
+)}
+
+<style>
+  .contact { display: flex; flex-direction: column; gap: 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.25rem; }
+  .contact label { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.95rem; font-weight: 600; }
+  .contact input, .contact textarea { font: inherit; font-weight: 400; padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); width: 100%; }
+  .contact textarea { resize: vertical; }
+  .req { color: #c2410c; }
+  .opt { color: var(--muted); font-weight: 400; font-size: 0.85rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+  .actions button, .button { display: inline-block; font: inherit; padding: 0.55rem 1.4rem; border-radius: 8px; border: 0; background: var(--accent); color: #fff; text-decoration: none; cursor: pointer; }
+  .actions button:disabled { opacity: 0.6; cursor: not-allowed; }
+  .status { margin: 0; color: #dc2626; font-size: 0.9rem; }
+  .thanks { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.25rem; }
+</style>

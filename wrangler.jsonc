@@ -1,14 +1,43 @@
 {
-  // Cloudflare Workers（静的アセット）で dist/ をそのまま配信する。
-  // デプロイ: Workers Builds（GitHub 連携）で build command に `pnpm run build`、deploy command に `npx wrangler deploy`。
+  // Cloudflare Workers。dist/（静的なページ）を配信し、前に立つ Worker（worker/）がログインと公開範囲を受け持つ。
+  // デプロイ: pnpm run deploy（build で worker/generated/catalog.json も書き出してから wrangler deploy）
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "handson-hub",
+  "name": "handsondo",
+  // Cloudflare のアカウント（seekseep）
+  "account_id": "f7236e4957289b4ef6c59a6c2c489ff2",
+  "main": "worker/src/index.ts",
   "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
-  }
-  // ドメインを取ったら routes にカスタムドメインを足す:
-  // "routes": [{ "pattern": "example.com", "custom_domain": true }]
+    "not_found_handling": "404-page",
+    // 限定のハンズオンを Worker で判定するため、静的なページより先に Worker を通す。
+    // 公開のページは Worker がそのまま dist/ から返す（D1 も読まない）
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      // 作成: npx wrangler d1 create handsondo → 出てきた database_id をここに書く
+      "database_name": "handsondo",
+      "database_id": "0e7d5f5b-71a5-4821-b3b2-cda8dd469448",
+      "migrations_dir": "worker/migrations"
+    }
+  ],
+  "vars": {
+    // 公開 URL（packages/shared/config.mjs の HUB_SITE と同じにする）
+    "HUB_SITE": "https://handsondo.dev",
+    // 管理アプリ（admin/）の URL。ログイン後に戻ってよい先・管理画面へのリンクに使う
+    "ADMIN_SITE": "https://admin.handsondo.dev"
+  },
+  // シークレット。値は dotenvx で暗号化した .env.development（手元）・.env.production（本番）に置く。
+  // 手元: pnpm run dev:worker（dotenvx run で環境変数に入れて wrangler dev がここに挙げた名前だけ読む）
+  // 本番: pnpm run secrets:push（Cloudflare に wrangler secret bulk で入れる）
+  "secrets": {
+    "required": ["BETTER_AUTH_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "ADMIN_EMAILS"]
+  },
+  // 本番のドメイン（Cloudflare で取得済み）
+  "routes": [{ "pattern": "handsondo.dev", "custom_domain": true }]
 }

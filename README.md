@@ -1,4 +1,4 @@
-# handson-hub
+# handsondo（ハンズ音頭）
 
 seekseep のハンズオン教材をまとめて配信するサイト。Cloudflare Workers（静的アセット）で公開する。
 
@@ -15,7 +15,7 @@ GitHub をコンテンツの DB として使う。各ハンズオンは別のリ
 `handson.json` が無いリポジトリは限定・下書き扱いになり、サイトに出ない。
 
 ```
-handson-hub/
+handsondo/
 ├── .gitmodules                 # ハンズオンの一覧（サブモジュール）
 ├── handsons/<slug>/            # 各ハンズオンのリポジトリ（中身は書き換えない）
 ├── thumbnails/<slug>.jpg       # サムネイルの既定（1200x675）。handson.json の thumbnail があればそちらを使う
@@ -23,6 +23,9 @@ handson-hub/
 ├── hub/                        # トップページ（Astro）
 ├── scripts/prepare.mjs         # handsons/<slug> を .build/<slug> に写して設定を当てる
 ├── scripts/build.mjs           # 全部ビルドして dist/ にまとめる
+├── worker/                     # 前に立つ Worker（Google ログイン・公開範囲の判定・学習の記録）と D1 の表
+├── admin/                      # 管理アプリ（admin.handsondo.dev、React + HeroUI / HeroUI Pro、別の Worker・同じ D1）
+├── packages/auth/              # ログイン（Better Auth）の設定。worker/ と admin/ で共有
 └── wrangler.jsonc              # Cloudflare Workers（静的アセット）
 ```
 
@@ -30,13 +33,13 @@ handson-hub/
 各ハンズオンは `/<slug>/` で配信する（元の GitHub Pages と同じパス）。
 
 公開範囲（`visibility`）が `public` で `status` が `published` のものだけをビルドする。
-`members`（権限を付けたユーザーだけ）・`unlisted`（限定公開 URL）は、ログインで見せる仕組み（Worker）ができるまで `INCLUDE_PRIVATE=1` のときだけビルドする。
+`members`（権限を付けたユーザーだけ）・`unlisted`（限定公開 URL）もビルドし、見られる人の判定は Worker（`worker/`）がページを返す前に行う（下の「ログインと公開範囲」）。`draft` は `INCLUDE_DRAFT=1` のときだけビルドする（管理者だけが見られる）。
 `site/` がまだ無いリポジトリ（VBA シリーズなど）はとばす。
 
 ## 使い方
 
 ```sh
-git clone --recurse-submodules https://github.com/seekseep/handson-hub
+git clone --recurse-submodules https://github.com/seekseep/handsondo
 # clone 済みなら: git submodule update --init
 pnpm install
 pnpm run build          # 全ハンズオン + hub をビルドして dist/ にまとめる（2 分ほど）
@@ -86,18 +89,141 @@ git submodule add https://github.com/seekseep/<slug> handsons/<slug>
 | 変数 | 内容 |
 | --- | --- |
 | `HUB_SITE` | 公開 URL（例: `https://example.com`）。canonical・sitemap・OGP に使う |
-| `HUB_NAME` | サイト名（既定: ハンズオン教材まとめ） |
+| `HUB_NAME` | サイト名（既定: ハンズ音頭） |
 | `ADSENSE_CLIENT` | AdSense のパブリッシャー ID（`ca-pub-...`）。空のあいだは広告タグと ads.txt を出さない |
 | `ADSENSE_SLOT_FOOTER` | 記事下・一覧下の広告ユニットのスロット ID。空なら自動広告だけ |
 | `GA_MEASUREMENT_ID` | GA4 の測定 ID（`G-...`）。空なら出さない |
-| `AD_DELAY_DAYS` | 公開から何日たったら広告を出すか（既定: 7） |
+| `AD_DELAY_MONTHS` | 公開から何か月たったら広告を出すか（既定: 1） |
+
+## ログインと公開範囲
+
+dist/ の前に Worker（`worker/src/index.ts`）が立ち、すべてのリクエストを先に受ける（`wrangler.jsonc` の `run_worker_first`）。
+ログインは [Better Auth](https://www.better-auth.com/) を Worker で動かし、Google アカウントだけ。データは Cloudflare D1（`worker/migrations/`）。
+
+| 公開範囲（handson.json の `visibility`） | 見られる人 |
+| --- | --- |
+| `public` | 誰でも。Worker は D1 を読まずにそのまま返す（速さ・SEO・広告は今までどおり） |
+| `members` | 管理画面で閲覧権限を付けたメールアドレスで Google ログインした人・限定公開 URL を開いた人 |
+| `unlisted` | 同上（一覧・sitemap に出さず、URL で配る想定） |
+| `status: draft` | 管理者だけ（ほかの人には 404） |
+
+- 登録はだれでもできる（Google でログインするだけ）。見られる範囲は上の表で絞る
+- 閲覧権限はメールアドレスに付ける。まだ登録していない人にも先に付けておける（その Google アカウントでログインした時点で見られる）
+- 限定公開 URL（`/s/<token>`）は期限つき。既定 30 日、発行するときに 7 日・90 日・無期限も選べる。開いた人はログインしなくても見られる。取り消すとすぐ見られなくなる
+- 限定のページには `X-Robots-Tag: noindex` を付け、広告・sitemap・トップの一覧には出さない
+- 管理画面は別のアプリ（下の「管理アプリ」）。`/admin/` に来たら管理アプリへ送る
+- アカウントの画面（ログイン・ログアウト）は `/login/`、ログイン中のユーザーは `/api/me`（JSON）
+
+### 管理アプリ（admin/）
+
+学習者サイトとは別の Worker（`handsondo-admin`）で、`https://admin.handsondo.dev` に出す。D1 は学習者サイトと同じ `handsondo` を使う（表の定義は `worker/migrations` だけが持つ）。
+
+- 画面は React + HeroUI と HeroUI Pro（`admin/src/`）、API は `admin/worker/index.ts`（`/api/*`）。枠は Pro の AppLayout・Sidebar・Navbar、ダッシュボードは KPI、一覧は DataGrid
+- 開けるのは `ADMIN_EMAILS` のメールでログインした人だけ。ログインは学習者サイトの `/login/` で行い、管理アプリは cookie を読むだけ（Google の OAuth クライアントは学習者サイトの 1 つのまま）
+- 本番は cookie を `handsondo.dev` 全体（サブドメインも）に付けるので、ログインが admin.handsondo.dev にも効く（`packages/auth` の `sharedCookieDomain`）
+- ダッシュボード（登録ユーザー・学習中の人・メモ・有効な URL）、ハンズオンごとの閲覧権限の付け外し・限定公開 URL の発行と取り消し・学習者、ユーザーの一覧と検索
+
+HeroUI Pro（`@heroui-pro/react`）は有料ライセンスのパッケージで、`pnpm install` のときに postinstall が HeroUI のサーバーから本体をダウンロードする。そのため入れる前に認証が要る（トークンはリポジトリに置かない）:
+
+- 手元の機械: 一度だけ `npx heroui-pro login`（ブラウザで GitHub ログイン。資格は OS のキーチェーンに入る）→ `pnpm install`。確認は `npx heroui-pro status`
+- CI・別の機械で対話できないとき: [HeroUI のダッシュボード](https://heroui.pro/dashboard) で CI/CD トークンを作り、環境変数 `HEROUI_AUTH_TOKEN` に入れてから `pnpm install`
+- postinstall を動かすため `pnpm-workspace.yaml` の `allowBuilds` に `@heroui-pro/react`（と CLI がキーチェーンを読む `@zowe/secrets-for-zowe-sdk`）を入れてある。ログインせずに入れると中身が空のままになり、`admin` の build が失敗する
+
+手元では学習者サイト（ログイン用）と一緒に動かす。D1 は同じローカルの置き場（`.wrangler/state`）を使う:
+
+```sh
+pnpm run dev:worker   # http://localhost:8787（ログインはこちら）
+pnpm run dev:admin    # http://localhost:5174
+```
+
+デプロイ（初回は Cloudflare に Worker `handsondo-admin` とカスタムドメイン admin.handsondo.dev ができる）:
+
+```sh
+pnpm run secrets:push   # 管理アプリにも BETTER_AUTH_SECRET・ADMIN_EMAILS を入れる
+pnpm run deploy:admin
+```
+
+### 学習機能
+
+各ハンズオンのページに `hub/public/_hub/learn.js` を差し込む（`packages/shared/hub.mjs`）。ページの HTML はだれにでも同じで、ログインしている人にだけブラウザで表示を足す。
+
+- ページを開くたびに `POST /api/progress` を 1 回呼び、見たページと最後に見たページを D1 に記録する（ハンズオンのトップを開いただけでは「続きから」の行き先は変えない）
+- サイドバーの見たページに ✓、ハンズオンのトップに進み具合と「前回の続き」
+- ページの下にメモ欄（本人だけ、入力が止まって 1 秒で `PUT /api/notes`）。ログインしていない人には「ログインするとメモを残せる」案内
+- 全ページを見たら自動で完了にする
+- マイページ `/me/`: 学習中のハンズオン（最近見た順・進み具合・続きから）と、書いたメモの一覧
+- 全ページ数とページのタイトルは、ビルドした `dist/<slug>/` から `worker/generated/catalog.json` に書き出す
+- ページは `/<slug>/...` のパスで識別する。ページの場所を変えると記録とメモが切れるので、変えるときは D1 の `page_views`・`enrollments`・`notes` のパスを UPDATE でつなぎ直す
+
+### 初回の準備（1 回だけ）
+
+1. D1 を作る: `pnpm exec wrangler d1 create handsondo` → 出てきた `database_id` を `wrangler.jsonc` に書く
+2. 表を作る: `pnpm run db:migrate`
+3. Google Cloud Console で本番用の OAuth クライアント（ウェブ アプリケーション）を作る。承認済みのリダイレクト URI は `https://handsondo.dev/api/auth/callback/google`。同意画面は「本番環境」に公開する
+4. `wrangler.jsonc` の `vars.HUB_SITE` が `https://handsondo.dev` になっていることを確かめる
+5. シークレットを入れる（下の「シークレット（dotenvx）」の `.env.production` を作ってから）: `pnpm run secrets:push`
+
+### シークレット（dotenvx）
+
+シークレットは [dotenvx](https://dotenvx.com/) で暗号化した `.env.development`（手元）と `.env.production`（本番）に置き、リポジトリに commit する。
+復号する秘密鍵は 1Password（Personal 保管庫の「dotenvx (028 89C)」が開発用、「dotenvx (036 1CD)」が本番用。タグ `dotenvx`）に置き、`dotenvx run` のたびに 1Password CLI（`op`）で読む。ファイルの `.env.keys` は使わない（作ったときも **commit しない**。.gitignore 済み）。
+
+使う PC の準備（1 回だけ）:
+
+1. 1Password 8 を入れてサインインし、設定 → 開発者 →「1Password CLI と連携」をオンにする
+2. `brew install --cask 1password-cli`
+3. dotenvx は「どの 1Password の項目が鍵か」を PC ごとに覚えるので、新しい PC では一度だけ鍵を `.env.keys` に書いて 1Password に移し直す:
+
+   ```sh
+   printf 'DOTENV_PRIVATE_KEY_DEVELOPMENT=%s\nDOTENV_PRIVATE_KEY_PRODUCTION=%s\n' \
+     "$(op item get 'dotenvx (028 89C)' --vault Personal --fields password --reveal)" \
+     "$(op item get 'dotenvx (036 1CD)' --vault Personal --fields password --reveal)" > .env.keys
+   pnpm exec dotenvx 1password up -f .env.development   # .env.keys から消え、1Password に新しい項目ができる
+   pnpm exec dotenvx 1password up -f .env.production
+   ```
+
+   1Password に同じ鍵の項目が増えるが、どれを残しても復号できる（古いほうは消してよい。ただしその項目を覚えている PC では使えなくなる）。
+
+鍵を新しく作ったとき（`dotenvx set` で新しい env ファイルを作ったときなど）は、`pnpm exec dotenvx 1password up -f <ファイル>` で `.env.keys` から 1Password に移す。
+
+| 名前 | 内容 |
+| --- | --- |
+| `HUB_SITE` | `.env.development` だけ `http://localhost:8787`（本番は wrangler.jsonc の値） |
+| `ADMIN_SITE` | `.env.development` だけ `http://localhost:5174`（本番は wrangler.jsonc・admin/wrangler.jsonc の値 `https://admin.handsondo.dev`） |
+| `BETTER_AUTH_SECRET` | `openssl rand -base64 32` で作る。手元と本番で別の値 |
+| `GOOGLE_CLIENT_ID`・`GOOGLE_CLIENT_SECRET` | 開発用・本番用の OAuth クライアント（開発用のリダイレクト URI は `http://localhost:8787/api/auth/callback/google`、本番用は `https://handsondo.dev/api/auth/callback/google`） |
+| `ADMIN_EMAILS` | 管理者のメール（カンマ区切り）。管理アプリを開ける人・下書きを見られる人 |
+| `TURNSTILE_SITE_KEY` | お問い合わせフォームの Cloudflare Turnstile のサイトキー（公開してよい値）。`.env.production` に入れてビルドする。空のあいだはフォームを出さず、横山企画のサイトのお問い合わせへ案内する |
+| `TURNSTILE_SECRET_KEY`・`RESEND_API_KEY` | お問い合わせ（`/api/contact`）用の任意のシークレット。横山企画のサイト（yokoyamakikaku.work）と同じく、Turnstile で確かめて Resend で info@yokoyamakikaku.work に送る。Turnstile のウィジェットのホスト名に `handsondo.dev` を入れる。`.env.production` に入っていれば `pnpm run secrets:push` が入れる |
+| `ADSENSE_CLIENT`・`GA_MEASUREMENT_ID` など | `.env.production` に。ビルドのときに読む（`pnpm run deploy` が dotenvx 経由でビルドする） |
+
+```sh
+pnpm exec dotenvx set GOOGLE_CLIENT_ID 'xxxx.apps.googleusercontent.com' -f .env.development   # 足す・変える（暗号化して書く）
+pnpm exec dotenvx get -f .env.development                                                      # 中身を見る（1Password の解除が要る）
+pnpm run secrets:push                                                                          # .env.production の値を Cloudflare に入れる
+```
+
+手元の `wrangler dev` は `dotenvx run` で環境変数に入れた値を、`wrangler.jsonc` の `secrets.required` に挙げた名前だけ読む（`.dev.vars` は使わない）。
+
+### 手元で Worker を動かす
+
+`.env.development` があり、1Password で鍵を読める状態なら（上の「使う PC の準備」）、
+
+```sh
+pnpm exec wrangler d1 migrations apply handsondo --local
+pnpm run build        # dist/ と worker/generated/catalog.json を作る（Worker だけなら node scripts/worker-catalog.mjs）
+pnpm run dev:worker   # http://localhost:8787
+```
+
+OAuth クライアントは開発用と本番用の 2 つに分ける。開発用のリダイレクト URI は `http://localhost:8787/api/auth/callback/google`、本番用は `<公開 URL>/api/auth/callback/google`。開発用の値は `.env.development`、本番用の値は `.env.production` に入れる（どちらも dotenvx で暗号化）（D1 も手元はローカル、本番は Cloudflare のものに自然に分かれる）。
 
 ## 広告を出すページ
 
 - 広告を出すのは **各ハンズオンのページだけ**。トップページなど hub のページには出さない（AdSense の所有確認の meta だけ置く）
-- 各ハンズオンは `handson.json` の `publishedAt`（公開日）から **7 日たってから** 広告が出る。公開範囲が `public` のものだけ
-  - ビルドの時点で 7 日たっていれば AdSense のスクリプトをそのまま入れる
-  - まだなら、ブラウザで日付を見て 7 日たっていたら読み込む。ビルドし直さなくても、その日から広告が出る
+- 各ハンズオンは `handson.json` の `publishedAt`（公開日）から **1 か月たってから** 広告が出る。公開範囲が `public` のものだけ
+  - ビルドの時点で 1 か月たっていれば AdSense のスクリプトをそのまま入れる
+  - まだなら、ブラウザで日付を見て 1 か月たっていたら読み込む。ビルドし直さなくても、その日から広告が出る
+- **いちばん新しいハンズオン**（公開日が最新のもの）には、1 か月たっても出さない。次のハンズオンを公開してデプロイすると、前のものに出るようになる
 - 今ある 15 本の `publishedAt` は、元リポジトリの最初のコミットの日にしてある
 
 ## デプロイ（当分は手元から手動）
@@ -109,16 +235,13 @@ pnpm install
 pnpm exec wrangler login
 ```
 
-デプロイするたびに（環境変数は `.env` などに入れて読み込んでおく）:
+デプロイするたびに:
 
 ```sh
-export HUB_SITE=https://<取ったドメイン>
-export ADSENSE_CLIENT=ca-pub-...      # AdSense の審査に通ってから
-pnpm run deploy                       # = pnpm run build && wrangler deploy
+pnpm run deploy   # = .env.production の値でビルドして wrangler deploy（ADSENSE_CLIENT などは .env.production に）
 ```
 
-最初のデプロイで `handson-hub.<アカウント>.workers.dev` に出る。カスタムドメインは、
-Cloudflare で取ったあと `wrangler.jsonc` の `routes` のコメントを外してドメインを入れ、もう一度デプロイする。
+本番のドメインは `handsondo.dev`（Cloudflare で取得済み）。`wrangler.jsonc` の `routes` に入れてあるので、デプロイでそのドメインに出る。
 
 あとで自動にするときは、Cloudflare の Workers Builds でこのリポジトリをつなぎ、
 Build command に `pnpm run build`、Deploy command に `npx wrangler deploy` を入れる。

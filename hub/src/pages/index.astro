@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { HUB_NAME } from '@handson-hub/shared/config';
+import { HUB_NAME, OPERATOR_NAME, OPERATOR_URL } from '@handsondo/shared/config';
 import { handsons, CATEGORIES } from '../lib/handsons.mjs';
 
 const description =
@@ -14,14 +14,14 @@ const jsonLd = {
   itemListElement: handsons.map((h, i) => ({
     '@type': 'ListItem',
     position: i + 1,
-    item: { '@type': 'Course', name: h.title, description: h.description, url: new URL(h.href, Astro.site).href, ...(h.thumbnail ? { image: new URL(h.thumbnail, Astro.site).href } : {}), inLanguage: 'ja', isAccessibleForFree: true, provider: { '@type': 'Person', name: 'seekseep' } },
+    item: { '@type': 'Course', name: h.title, description: h.description, url: new URL(h.href, Astro.site).href, ...(h.thumbnail ? { image: new URL(h.thumbnail, Astro.site).href } : {}), inLanguage: 'ja', isAccessibleForFree: true, provider: { '@type': 'Organization', name: OPERATOR_NAME, url: OPERATOR_URL } },
   })),
 };
 ---
 <Base description={description} jsonLd={jsonLd}>
   <section class="hero">
     <div class="wrap">
-      <h1>手を動かして学ぶ<br />ハンズオン教材まとめ</h1>
+      <h1>手を動かして学ぶ<br />ハンズオン教材 ハンズ音頭</h1>
       <p>{description}</p>
       <p class="stats"><strong>{handsons.length}</strong> 本のハンズオン ・ <strong>{total}</strong> のレクチャー ・ すべて無料</p>
     </div>

@@ -4,7 +4,12 @@ dist/
 .wrangler/
 .dev.vars
 .env
+# dotenvx の秘密鍵（.env.development・.env.production を復号する鍵）。絶対に commit しない
+.env.keys
 .DS_Store
 
 # ビルド用に写したハンズオン（scripts/prepare.mjs が作る）
 .build/
+
+# Worker に同梱する公開範囲（scripts/worker-catalog.mjs が作る）
+worker/generated/

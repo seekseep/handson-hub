@@ -1,0 +1,17 @@
+{
+  "name": "worker",
+  "private": true,
+  "type": "module",
+  "description": "まとめサイトの前に立つ Worker（ログイン・公開範囲の判定・学習の記録）",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@handsondo/auth": "workspace:*",
+    "better-auth": "^1.7.29"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "typescript": "^5.9.3"
+  }
+}
