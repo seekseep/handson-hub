@@ -150,7 +150,25 @@ pnpm run deploy:admin
 ### シークレット（dotenvx）
 
 シークレットは [dotenvx](https://dotenvx.com/) で暗号化した `.env.development`（手元）と `.env.production`（本番）に置き、リポジトリに commit する。
-復号する秘密鍵は `.env.keys` に入り、こちらは **commit しない**（.gitignore 済み）。失くすと復号できなくなるので、パスワードマネージャーなどに控えておく。別の PC で使うときは `.env.keys` をその PC にコピーする。
+復号する秘密鍵は 1Password（Personal 保管庫の「dotenvx (028 89C)」が開発用、「dotenvx (036 1CD)」が本番用。タグ `dotenvx`）に置き、`dotenvx run` のたびに 1Password CLI（`op`）で読む。ファイルの `.env.keys` は使わない（作ったときも **commit しない**。.gitignore 済み）。
+
+使う PC の準備（1 回だけ）:
+
+1. 1Password 8 を入れてサインインし、設定 → 開発者 →「1Password CLI と連携」をオンにする
+2. `brew install --cask 1password-cli`
+3. dotenvx は「どの 1Password の項目が鍵か」を PC ごとに覚えるので、新しい PC では一度だけ鍵を `.env.keys` に書いて 1Password に移し直す:
+
+   ```sh
+   printf 'DOTENV_PRIVATE_KEY_DEVELOPMENT=%s\nDOTENV_PRIVATE_KEY_PRODUCTION=%s\n' \
+     "$(op read 'op://Personal/dotenvx (028 89C)/password')" \
+     "$(op read 'op://Personal/dotenvx (036 1CD)/password')" > .env.keys
+   pnpm exec dotenvx 1password up -f .env.development   # .env.keys から消え、1Password に新しい項目ができる
+   pnpm exec dotenvx 1password up -f .env.production
+   ```
+
+   1Password に同じ鍵の項目が増えるが、どれを残しても復号できる（古いほうは消してよい。ただしその項目を覚えている PC では使えなくなる）。
+
+鍵を新しく作ったとき（`dotenvx set` で新しい env ファイルを作ったときなど）は、`pnpm exec dotenvx 1password up -f <ファイル>` で `.env.keys` から 1Password に移す。
 
 | 名前 | 内容 |
 | --- | --- |
@@ -165,7 +183,7 @@ pnpm run deploy:admin
 
 ```sh
 pnpm exec dotenvx set GOOGLE_CLIENT_ID 'xxxx.apps.googleusercontent.com' -f .env.development   # 足す・変える（暗号化して書く）
-pnpm exec dotenvx get -f .env.development                                                      # 中身を見る（.env.keys が要る）
+pnpm exec dotenvx get -f .env.development                                                      # 中身を見る（1Password の解除が要る）
 pnpm run secrets:push                                                                          # .env.production の値を Cloudflare に入れる
 ```
 
@@ -173,7 +191,7 @@ pnpm run secrets:push                                                           
 
 ### 手元で Worker を動かす
 
-`.env.development` と `.env.keys` があれば、
+`.env.development` があり、1Password で鍵を読める状態なら（上の「使う PC の準備」）、
 
 ```sh
 pnpm exec wrangler d1 migrations apply handsondo --local
