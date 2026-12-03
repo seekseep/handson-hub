@@ -14,7 +14,7 @@
     "secrets:push": "dotenvx run -f .env.production -- node scripts/push-secrets.mjs"
   },
   "devDependencies": {
-    "@dotenvx/dotenvx": "^1.75.1",
+    "@dotenvx/dotenvx": "^2.38.2",
     "wrangler": "^4.0.0"
   },
   "packageManager": "pnpm@11.21.0"

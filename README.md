@@ -83,7 +83,7 @@ git submodule add https://github.com/seekseep/<slug> handsons/<slug>
 | `ADSENSE_CLIENT` | AdSense のパブリッシャー ID（`ca-pub-...`）。空のあいだは広告タグと ads.txt を出さない |
 | `ADSENSE_SLOT_FOOTER` | 記事下・一覧下の広告ユニットのスロット ID。空なら自動広告だけ |
 | `GA_MEASUREMENT_ID` | GA4 の測定 ID（`G-...`）。空なら出さない |
-| `AD_DELAY_DAYS` | 公開から何日たったら広告を出すか（既定: 7） |
+| `AD_DELAY_MONTHS` | 公開から何か月たったら広告を出すか（既定: 1） |
 
 ## ログインと公開範囲
 
@@ -156,7 +156,25 @@ pnpm run deploy:admin
 ### シークレット（dotenvx）
 
 シークレットは [dotenvx](https://dotenvx.com/) で暗号化した `.env.development`（手元）と `.env.production`（本番）に置き、リポジトリに commit する。
-復号する秘密鍵は `.env.keys` に入り、こちらは **commit しない**（.gitignore 済み）。失くすと復号できなくなるので、パスワードマネージャーなどに控えておく。別の PC で使うときは `.env.keys` をその PC にコピーする。
+復号する秘密鍵は 1Password（Personal 保管庫の「dotenvx (028 89C)」が開発用、「dotenvx (036 1CD)」が本番用。タグ `dotenvx`）に置き、`dotenvx run` のたびに 1Password CLI（`op`）で読む。ファイルの `.env.keys` は使わない（作ったときも **commit しない**。.gitignore 済み）。
+
+使う PC の準備（1 回だけ）:
+
+1. 1Password 8 を入れてサインインし、設定 → 開発者 →「1Password CLI と連携」をオンにする
+2. `brew install --cask 1password-cli`
+3. dotenvx は「どの 1Password の項目が鍵か」を PC ごとに覚えるので、新しい PC では一度だけ鍵を `.env.keys` に書いて 1Password に移し直す:
+
+   ```sh
+   printf 'DOTENV_PRIVATE_KEY_DEVELOPMENT=%s\nDOTENV_PRIVATE_KEY_PRODUCTION=%s\n' \
+     "$(op item get 'dotenvx (028 89C)' --vault Personal --fields password --reveal)" \
+     "$(op item get 'dotenvx (036 1CD)' --vault Personal --fields password --reveal)" > .env.keys
+   pnpm exec dotenvx 1password up -f .env.development   # .env.keys から消え、1Password に新しい項目ができる
+   pnpm exec dotenvx 1password up -f .env.production
+   ```
+
+   1Password に同じ鍵の項目が増えるが、どれを残しても復号できる（古いほうは消してよい。ただしその項目を覚えている PC では使えなくなる）。
+
+鍵を新しく作ったとき（`dotenvx set` で新しい env ファイルを作ったときなど）は、`pnpm exec dotenvx 1password up -f <ファイル>` で `.env.keys` から 1Password に移す。
 
 | 名前 | 内容 |
 | --- | --- |
@@ -171,7 +189,7 @@ pnpm run deploy:admin
 
 ```sh
 pnpm exec dotenvx set GOOGLE_CLIENT_ID 'xxxx.apps.googleusercontent.com' -f .env.development   # 足す・変える（暗号化して書く）
-pnpm exec dotenvx get -f .env.development                                                      # 中身を見る（.env.keys が要る）
+pnpm exec dotenvx get -f .env.development                                                      # 中身を見る（1Password の解除が要る）
 pnpm run secrets:push                                                                          # .env.production の値を Cloudflare に入れる
 ```
 
@@ -179,7 +197,7 @@ pnpm run secrets:push                                                           
 
 ### 手元で Worker を動かす
 
-`.env.development` と `.env.keys` があれば、
+`.env.development` があり、1Password で鍵を読める状態なら（上の「使う PC の準備」）、
 
 ```sh
 pnpm exec wrangler d1 migrations apply handsondo --local
@@ -192,9 +210,10 @@ OAuth クライアントは開発用と本番用の 2 つに分ける。開発�
 ## 広告を出すページ
 
 - 広告を出すのは **各ハンズオンのページだけ**。トップページなど hub のページには出さない（AdSense の所有確認の meta だけ置く）
-- 各ハンズオンは `handson.json` の `publishedAt`（公開日）から **7 日たってから** 広告が出る。公開範囲が `public` のものだけ
-  - ビルドの時点で 7 日たっていれば AdSense のスクリプトをそのまま入れる
-  - まだなら、ブラウザで日付を見て 7 日たっていたら読み込む。ビルドし直さなくても、その日から広告が出る
+- 各ハンズオンは `handson.json` の `publishedAt`（公開日）から **1 か月たってから** 広告が出る。公開範囲が `public` のものだけ
+  - ビルドの時点で 1 か月たっていれば AdSense のスクリプトをそのまま入れる
+  - まだなら、ブラウザで日付を見て 1 か月たっていたら読み込む。ビルドし直さなくても、その日から広告が出る
+- **いちばん新しいハンズオン**（公開日が最新のもの）には、1 か月たっても出さない。次のハンズオンを公開してデプロイすると、前のものに出るようになる
 - 今ある 15 本の `publishedAt` は、元リポジトリの最初のコミットの日にしてある
 
 ## デプロイ（当分は手元から手動）

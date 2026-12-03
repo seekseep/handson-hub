@@ -1,25 +1,39 @@
 // 広告を出すかどうかの判定。広告を出すのは各ハンズオンのページだけで、
-// そのハンズオンの publishedAt（各リポジトリの handson.json）から AD_DELAY_DAYS 日たってから。
-import { ADSENSE_CLIENT, AD_DELAY_DAYS } from './config.mjs';
-
-const DAY = 24 * 60 * 60 * 1000;
+// そのハンズオンの publishedAt（各リポジトリの handson.json）から AD_DELAY_MONTHS か月たってから。
+// いちばん新しいハンズオン（公開日が最新のもの）には出さない。トップページ（hub）にも出さない。
+import { ADSENSE_CLIENT, AD_DELAY_MONTHS } from './config.mjs';
 import { loadCatalog, isPublic } from './catalog.mjs';
 const handsons = loadCatalog();
 
-/** 広告を出し始める時刻（ミリ秒、JST の 0 時）。公開日が無ければ null（広告なし）。 */
-export function adStartTime(slug) {
-  const h = handsons.find((h) => h.slug === slug);
+/** 公開のハンズオンの中でいちばん新しい公開日（YYYY-MM-DD）。同じ日のものは全部「最新」。 */
+export function latestPublishedAt(list = handsons) {
+  const dates = list.filter((h) => isPublic(h) && h.publishedAt).map((h) => h.publishedAt).sort();
+  return dates.at(-1) ?? null;
+}
+
+/** YYYY-MM-DD に months か月足した日の JST 0 時（ミリ秒）。月末は次の月の末日にそろえる（1/31 → 2/28） */
+export function addMonthsJst(date, months) {
+  const [y, m, d] = date.split('-').map(Number);
+  const last = new Date(Date.UTC(y, m - 1 + months + 1, 0)).getUTCDate();
+  const t = Date.UTC(y, m - 1 + months, Math.min(d, last));
+  return t - 9 * 60 * 60 * 1000;
+}
+
+/** 広告を出し始める時刻（ミリ秒、JST の 0 時）。広告を出さないハンズオンは null。 */
+export function adStartTime(slug, list = handsons) {
+  const h = list.find((h) => h.slug === slug);
   // 広告は公開のハンズオンだけ（限定メンバー・限定公開には出さない）
   if (!h || !isPublic(h) || !h.publishedAt) return null;
-  const published = h.publishedAt;
-  return new Date(`${published}T00:00:00+09:00`).getTime() + AD_DELAY_DAYS * DAY;
+  // いちばん新しいハンズオンには出さない（次のハンズオンを公開してデプロイしたら出るようになる）
+  if (h.publishedAt === latestPublishedAt(list)) return null;
+  return addMonthsJst(h.publishedAt, AD_DELAY_MONTHS);
 }
 
 /**
  * head に入れる広告のタグ。
  * - ビルドの時点で解禁日を過ぎていれば、AdSense のスクリプトをそのまま入れる
  * - まだなら、ブラウザで今の時刻を見て解禁日を過ぎていたら読み込む小さなスクリプトを入れる
- *   （ビルドし直さなくても、7 日たった時点から広告が出る）
+ *   （ビルドし直さなくても、1 か月たった時点から広告が出る）
  * どちらも window.__hubAds = true にして、記事下の広告枠（AdUnit）が埋まるようにする。
  */
 export function adHeadTags(slug) {
