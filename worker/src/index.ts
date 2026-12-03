@@ -4,6 +4,7 @@
 //   - /s/<token>         限定公開 URL
 //   - /admin/            管理アプリ（ADMIN_SITE、admin/）へ移した。来たら向こうへ送る
 //   - /api/me            ログイン中のユーザー（ページ側の表示用）
+//   - /api/contact       お問い合わせ（Turnstile → Resend で横山企画へメール。contact.ts）
 //   - /api/progress・/api/notes  見たページの記録・メモ（hub/public/_hub/learn.js から）
 //   - /me/               マイページ
 //   - /<slug>/...        限定のハンズオンは、見られる人にだけ静的なページを返す
@@ -12,6 +13,7 @@ import { copyCookies, createAuth, currentUser, isAdmin } from './auth';
 import { entryOf, isPublic } from './catalog';
 import { decide, hasGrant } from './access';
 import { handleLearnApi, myPage } from './learn';
+import { handleContact } from './contact';
 import type { Env } from './env';
 import { esc, page, redirect, safeNext } from './html';
 import { hasShareCookie, openLink } from './share';
@@ -25,6 +27,9 @@ export default {
     const entry = entryOf(path);
     const special = path.startsWith('/api/') || path === '/login' || path.startsWith('/login/') || path.startsWith('/s/') || path === '/logout' || path === '/me' || path.startsWith('/me/') || path === '/admin' || path.startsWith('/admin/');
     if (!special && (!entry || isPublic(entry))) return env.ASSETS.fetch(req);
+
+    // お問い合わせはログインと関係ないので、D1 を読む前に返す
+    if (path === '/api/contact') return handleContact(req, env);
 
     const auth = createAuth(env);
     if (path.startsWith('/api/auth/')) return auth.handler(req);

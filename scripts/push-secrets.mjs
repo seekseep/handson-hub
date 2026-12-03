@@ -26,3 +26,10 @@ push(NAMES, []);
 console.log(`[secrets] 学習者サイト（handsondo）に ${NAMES.length} 個入れた: ${NAMES.join(', ')}`);
 push(ADMIN_NAMES, ['--config', 'admin/wrangler.jsonc']);
 console.log(`[secrets] 管理アプリ（handsondo-admin）に ${ADMIN_NAMES.length} 個入れた: ${ADMIN_NAMES.join(', ')}`);
+
+// お問い合わせフォーム用（任意）。.env.production に入っているものだけ入れる。入っていなければフォームは横山企画のサイトへ案内する
+const CONTACT_NAMES = ['TURNSTILE_SECRET_KEY', 'RESEND_API_KEY'].filter((n) => process.env[n]);
+if (CONTACT_NAMES.length) {
+  push(CONTACT_NAMES, []);
+  console.log(`[secrets] お問い合わせ用に ${CONTACT_NAMES.length} 個入れた: ${CONTACT_NAMES.join(', ')}`);
+}

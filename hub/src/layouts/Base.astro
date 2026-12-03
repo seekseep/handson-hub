@@ -1,5 +1,5 @@
 ---
-import { HUB_NAME, ADSENSE_CLIENT, GA_MEASUREMENT_ID } from '@handsondo/shared/config';
+import { HUB_NAME, ADSENSE_CLIENT, GA_MEASUREMENT_ID, OPERATOR_NAME, OPERATOR_URL } from '@handsondo/shared/config';
 interface Props { title?: string; description: string; jsonLd?: object; }
 const { title, description, jsonLd } = Astro.props;
 const fullTitle = title ? `${title} | ${HUB_NAME}` : HUB_NAME;
@@ -38,8 +38,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <main><slot /></main>
     <footer class="site-footer">
       <div class="wrap">
-        <nav><a href="/about/">このサイトについて</a><a href="/privacy/">プライバシーポリシー</a><a href="https://github.com/seekseep" rel="noopener">GitHub</a></nav>
-        <p>© {new Date().getFullYear()} seekseep</p>
+        <nav><a href="/about/">このサイトについて</a><a href="/about/#contact">お問い合わせ</a><a href="/privacy/">プライバシーポリシー</a><a href={OPERATOR_URL} rel="noopener">{OPERATOR_NAME}</a></nav>
+        <p>© {new Date().getFullYear()} {OPERATOR_NAME}</p>
       </div>
     </footer>
   </body>

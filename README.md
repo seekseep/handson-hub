@@ -159,6 +159,8 @@ pnpm run deploy:admin
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32` で作る。手元と本番で別の値 |
 | `GOOGLE_CLIENT_ID`・`GOOGLE_CLIENT_SECRET` | 開発用・本番用の OAuth クライアント（開発用のリダイレクト URI は `http://localhost:8787/api/auth/callback/google`、本番用は `https://handsondo.dev/api/auth/callback/google`） |
 | `ADMIN_EMAILS` | 管理者のメール（カンマ区切り）。管理アプリを開ける人・下書きを見られる人 |
+| `TURNSTILE_SITE_KEY` | お問い合わせフォームの Cloudflare Turnstile のサイトキー（公開してよい値）。`.env.production` に入れてビルドする。空のあいだはフォームを出さず、横山企画のサイトのお問い合わせへ案内する |
+| `TURNSTILE_SECRET_KEY`・`RESEND_API_KEY` | お問い合わせ（`/api/contact`）用の任意のシークレット。横山企画のサイト（yokoyamakikaku.work）と同じく、Turnstile で確かめて Resend で info@yokoyamakikaku.work に送る。Turnstile のウィジェットのホスト名に `handsondo.dev` を入れる。`.env.production` に入っていれば `pnpm run secrets:push` が入れる |
 | `ADSENSE_CLIENT`・`GA_MEASUREMENT_ID` など | `.env.production` に。ビルドのときに読む（`pnpm run deploy` が dotenvx 経由でビルドする） |
 
 ```sh

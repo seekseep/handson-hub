@@ -13,4 +13,7 @@ export interface Env {
   GOOGLE_CLIENT_SECRET: string;
   /** 管理者のメールアドレス（カンマ区切り）。下書きのハンズオンを見られる人。管理アプリにも同じ値を入れる */
   ADMIN_EMAILS: string;
+  /** お問い合わせ（/api/contact）。入っていなければフォームは受け付けない（任意のシークレット） */
+  TURNSTILE_SECRET_KEY?: string;
+  RESEND_API_KEY?: string;
 }
