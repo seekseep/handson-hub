@@ -5,7 +5,7 @@ import { adHeadTags } from './ads.mjs';
 
 export { HUB_SITE };
 
-/** Starlight の head に足すタグ（AdSense・GA4）。広告は公開から 7 日たったハンズオンだけ（ads.mjs）。 */
+/** Starlight の head に足すタグ（AdSense・GA4）。広告は公開から 1 か月たったハンズオンだけ、最新のものには出さない（ads.mjs）。 */
 export function hubHead(slug) {
   const tags = [];
   if (ADSENSE_CLIENT) {

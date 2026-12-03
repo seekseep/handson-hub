@@ -18,8 +18,8 @@ export const ADSENSE_SLOT_FOOTER = process.env.ADSENSE_SLOT_FOOTER || '';
 /** Google Analytics 4 の測定 ID（G-XXXXXXX）。空なら出さない。 */
 export const GA_MEASUREMENT_ID = process.env.GA_MEASUREMENT_ID || '';
 
-/** 公開から何日たったハンズオンに広告を出すか。新しいハンズオンは公開直後は広告なしで見せる。 */
-export const AD_DELAY_DAYS = Number(process.env.AD_DELAY_DAYS || 7);
+/** 公開から何か月たったハンズオンに広告を出すか。新しいハンズオンは公開からしばらく広告なしで見せる。 */
+export const AD_DELAY_MONTHS = Number(process.env.AD_DELAY_MONTHS || 1);
 
 /**
  * お問い合わせフォームの Cloudflare Turnstile のサイトキー（公開してよい値）。
