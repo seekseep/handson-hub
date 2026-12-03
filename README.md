@@ -21,7 +21,9 @@ handsondo/
 ├── hub/                        # トップページ（Astro）
 ├── scripts/prepare.mjs         # handsons/<slug> を .build/<slug> に写して設定を当てる
 ├── scripts/build.mjs           # 全部ビルドして dist/ にまとめる
-├── worker/                     # 前に立つ Worker（Google ログイン・公開範囲の判定・管理画面）と D1 の表
+├── worker/                     # 前に立つ Worker（Google ログイン・公開範囲の判定・学習の記録）と D1 の表
+├── admin/                      # 管理アプリ（admin.handsondo.dev、React + HeroUI、別の Worker・同じ D1）
+├── packages/auth/              # ログイン（Better Auth）の設定。worker/ と admin/ で共有
 └── wrangler.jsonc              # Cloudflare Workers（静的アセット）
 ```
 
@@ -99,8 +101,31 @@ dist/ の前に Worker（`worker/src/index.ts`）が立ち、すべてのリク�
 - 閲覧権限はメールアドレスに付ける。まだ登録していない人にも先に付けておける（その Google アカウントでログインした時点で見られる）
 - 限定公開 URL（`/s/<token>`）は期限つき。既定 30 日、発行するときに 7 日・90 日・無期限も選べる。開いた人はログインしなくても見られる。取り消すとすぐ見られなくなる
 - 限定のページには `X-Robots-Tag: noindex` を付け、広告・sitemap・トップの一覧には出さない
-- 管理画面は `/admin/`（`ADMIN_EMAILS` のメールでログインした人だけ）。ハンズオンごとに権限の付け外し・URL の発行と取り消し・登録ユーザーの一覧
+- 管理画面は別のアプリ（下の「管理アプリ」）。`/admin/` に来たら管理アプリへ送る
 - アカウントの画面（ログイン・ログアウト）は `/login/`、ログイン中のユーザーは `/api/me`（JSON）
+
+### 管理アプリ（admin/）
+
+学習者サイトとは別の Worker（`handsondo-admin`）で、`https://admin.handsondo.dev` に出す。D1 は学習者サイトと同じ `handsondo` を使う（表の定義は `worker/migrations` だけが持つ）。
+
+- 画面は React + HeroUI（`admin/src/`）、API は `admin/worker/index.ts`（`/api/*`）
+- 開けるのは `ADMIN_EMAILS` のメールでログインした人だけ。ログインは学習者サイトの `/login/` で行い、管理アプリは cookie を読むだけ（Google の OAuth クライアントは学習者サイトの 1 つのまま）
+- 本番は cookie を `handsondo.dev` 全体（サブドメインも）に付けるので、ログインが admin.handsondo.dev にも効く（`packages/auth` の `sharedCookieDomain`）
+- ダッシュボード（登録ユーザー・学習中の人・メモ・有効な URL）、ハンズオンごとの閲覧権限の付け外し・限定公開 URL の発行と取り消し・学習者、ユーザーの一覧と検索
+
+手元では学習者サイト（ログイン用）と一緒に動かす。D1 は同じローカルの置き場（`.wrangler/state`）を使う:
+
+```sh
+pnpm run dev:worker   # http://localhost:8787（ログインはこちら）
+pnpm run dev:admin    # http://localhost:5174
+```
+
+デプロイ（初回は Cloudflare に Worker `handsondo-admin` とカスタムドメイン admin.handsondo.dev ができる）:
+
+```sh
+pnpm run secrets:push   # 管理アプリにも BETTER_AUTH_SECRET・ADMIN_EMAILS を入れる
+pnpm run deploy:admin
+```
 
 ### 学習機能
 
@@ -130,9 +155,10 @@ dist/ の前に Worker（`worker/src/index.ts`）が立ち、すべてのリク�
 | 名前 | 内容 |
 | --- | --- |
 | `HUB_SITE` | `.env.development` だけ `http://localhost:8787`（本番は wrangler.jsonc の値） |
+| `ADMIN_SITE` | `.env.development` だけ `http://localhost:5174`（本番は wrangler.jsonc・admin/wrangler.jsonc の値 `https://admin.handsondo.dev`） |
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32` で作る。手元と本番で別の値 |
 | `GOOGLE_CLIENT_ID`・`GOOGLE_CLIENT_SECRET` | 開発用・本番用の OAuth クライアント（開発用のリダイレクト URI は `http://localhost:8787/api/auth/callback/google`、本番用は `https://handsondo.dev/api/auth/callback/google`） |
-| `ADMIN_EMAILS` | 管理者のメール（カンマ区切り） |
+| `ADMIN_EMAILS` | 管理者のメール（カンマ区切り）。管理アプリを開ける人・下書きを見られる人 |
 | `ADSENSE_CLIENT`・`GA_MEASUREMENT_ID` など | `.env.production` に。ビルドのときに読む（`pnpm run deploy` が dotenvx 経由でビルドする） |
 
 ```sh

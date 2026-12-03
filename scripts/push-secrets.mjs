@@ -5,16 +5,24 @@
  *   pnpm run secrets:push   # = dotenvx run -f .env.production -- node scripts/push-secrets.mjs
  *
  * 値は画面に出さず、wrangler secret bulk に標準入力で渡す。名前は wrangler.jsonc の secrets.required と同じ。
+ * 管理アプリ（admin/wrangler.jsonc、Worker 名 handsondo-admin）にも、そちらで使う分（ADMIN_NAMES）を入れる。
  */
 import { execFileSync } from 'node:child_process';
 
 const NAMES = ['BETTER_AUTH_SECRET', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'ADMIN_EMAILS'];
+// 管理アプリはログインの cookie を読むだけなので Google の値は要らない
+const ADMIN_NAMES = ['BETTER_AUTH_SECRET', 'ADMIN_EMAILS'];
 
 const missing = NAMES.filter((n) => !process.env[n]);
 if (missing.length) {
   console.error(`[secrets] .env.production に無い: ${missing.join(', ')}（dotenvx set <名前> <値> -f .env.production で足す）`);
   process.exit(1);
 }
-const body = JSON.stringify(Object.fromEntries(NAMES.map((n) => [n, process.env[n]])));
-execFileSync('pnpm', ['exec', 'wrangler', 'secret', 'bulk'], { input: body, stdio: ['pipe', 'inherit', 'inherit'] });
-console.log(`[secrets] ${NAMES.length} 個を Cloudflare に入れた: ${NAMES.join(', ')}`);
+const push = (names, args) => {
+  const body = JSON.stringify(Object.fromEntries(names.map((n) => [n, process.env[n]])));
+  execFileSync('pnpm', ['exec', 'wrangler', 'secret', 'bulk', ...args], { input: body, stdio: ['pipe', 'inherit', 'inherit'] });
+};
+push(NAMES, []);
+console.log(`[secrets] 学習者サイト（handsondo）に ${NAMES.length} 個入れた: ${NAMES.join(', ')}`);
+push(ADMIN_NAMES, ['--config', 'admin/wrangler.jsonc']);
+console.log(`[secrets] 管理アプリ（handsondo-admin）に ${ADMIN_NAMES.length} 個入れた: ${ADMIN_NAMES.join(', ')}`);

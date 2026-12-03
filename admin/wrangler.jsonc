@@ -1,0 +1,36 @@
+{
+  // 管理アプリ（admin.handsondo.dev）。学習者サイト（../wrangler.jsonc）とは別の Worker で、同じ D1 を使う。
+  // 手元: pnpm --filter admin dev（http://localhost:5174。ログインは学習者サイトの pnpm run dev:worker 側で行う）
+  // デプロイ: pnpm --filter admin run deploy（vite build → wrangler deploy）
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "handsondo-admin",
+  "account_id": "f7236e4957289b4ef6c59a6c2c489ff2",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    // 画面は 1 枚の React アプリ。/api/* だけ Worker、ほかは index.html を返す
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      // 学習者サイトと同じ D1。表の定義（migrations）は学習者サイトの worker/migrations が持つ
+      "database_name": "handsondo",
+      "database_id": "0e7d5f5b-71a5-4821-b3b2-cda8dd469448",
+      "migrations_dir": "../worker/migrations"
+    }
+  ],
+  "vars": {
+    "HUB_SITE": "https://handsondo.dev",
+    "ADMIN_SITE": "https://admin.handsondo.dev"
+  },
+  // 学習者サイトと同じ値（ログインの cookie を読むため BETTER_AUTH_SECRET、管理者の判定に ADMIN_EMAILS）
+  // 本番: pnpm run secrets:push（ルート）で学習者サイトと一緒に入れる
+  "secrets": {
+    "required": ["BETTER_AUTH_SECRET", "ADMIN_EMAILS"]
+  },
+  "routes": [{ "pattern": "admin.handsondo.dev", "custom_domain": true }],
+  "observability": { "enabled": true }
+}
