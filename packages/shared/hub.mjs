@@ -2,12 +2,20 @@
 // scripts/import-handson.mjs が取り込み時に import と呼び出しを書き足す。
 import { HUB_SITE, ADSENSE_CLIENT, GA_MEASUREMENT_ID } from './config.mjs';
 import { adHeadTags } from './ads.mjs';
+import { loadCatalog } from './catalog.mjs';
 
 export { HUB_SITE };
 
-/** Starlight の head に足すタグ（AdSense・GA4）。広告は公開から 7 日たったハンズオンだけ（ads.mjs）。 */
+/** Starlight の head に足すタグ（OGP 画像・AdSense・GA4）。広告は公開から 7 日たったハンズオンだけ（ads.mjs）。 */
 export function hubHead(slug) {
   const tags = [];
+  // SNS で共有したときの画像に、一覧と同じサムネイルを使う（hub が /thumbnails/ に出す）
+  const thumbnail = loadCatalog().find((h) => h.slug === slug)?.thumbnail;
+  if (thumbnail) {
+    const url = new URL(thumbnail, HUB_SITE).href;
+    tags.push({ tag: 'meta', attrs: { property: 'og:image', content: url } });
+    tags.push({ tag: 'meta', attrs: { name: 'twitter:image', content: url } });
+  }
   if (ADSENSE_CLIENT) {
     // サイトの所有確認用。広告そのものは出さない
     tags.push({ tag: 'meta', attrs: { name: 'google-adsense-account', content: ADSENSE_CLIENT } });

@@ -9,6 +9,7 @@ GitHub をコンテンツの DB として使う。各ハンズオンは別のリ
 | どのハンズオンがあるか | `.gitmodules`（`handsons/<slug>` のサブモジュール） |
 | ハンズオンの情報（タイトル・説明・カテゴリ・公開日・公開範囲） | 各リポジトリ直下の `handson.json`（項目は `packages/shared/handson.schema.json`） |
 | 本文・章・講義・画像 | 各リポジトリの `sections/` と `site/` |
+| サムネイル（一覧のカード・OGP 画像） | 各リポジトリの `handson.json` の `thumbnail`（リポジトリ内のパス）。無ければこのリポジトリの `thumbnails/<slug>.jpg` |
 | 一覧ページ・共通の設定（ドメイン・広告・GA）・差し込むフッター | このリポジトリの `hub/`・`packages/shared/` |
 
 `handson.json` が無いリポジトリは限定・下書き扱いになり、サイトに出ない。
@@ -17,6 +18,7 @@ GitHub をコンテンツの DB として使う。各ハンズオンは別のリ
 handson-hub/
 ├── .gitmodules                 # ハンズオンの一覧（サブモジュール）
 ├── handsons/<slug>/            # 各ハンズオンのリポジトリ（中身は書き換えない）
+├── thumbnails/<slug>.jpg       # サムネイルの既定（1200x675）。handson.json の thumbnail があればそちらを使う
 ├── packages/shared/            # catalog.mjs（一覧を読む）・広告・共通フッター・handson.schema.json
 ├── hub/                        # トップページ（Astro）
 ├── scripts/prepare.mjs         # handsons/<slug> を .build/<slug> に写して設定を当てる
@@ -60,6 +62,14 @@ VBA シリーズなど private のリポジトリもサブモジュールに入�
 - GitHub の fine-grained personal access token（対象: handson のリポジトリ、権限: Contents の Read-only だけ）を作る
 - ビルド環境のシークレット（例: `GH_TOKEN`）に入れ、ビルドの最初に
   `git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".insteadOf "https://github.com/"` してから `git submodule update --init`
+
+## サムネイル
+
+一覧のカードと、各ハンズオンのページの OGP 画像（`og:image`・`twitter:image`）に使う。hub が `/thumbnails/<slug>.<拡張子>` に出す。
+
+- 今ある 27 本の分は Figma の AI 画像生成で作り、`thumbnails/<slug>.jpg` に置いてある（1200x675、16:9）
+- 差し替えるときは、そのハンズオンのリポジトリに画像を置き、`handson.json` に `"thumbnail": "thumbnail.jpg"` のようにパスを書く（jpg・png・webp）。こちらが優先される
+- どちらも無ければ画像なしのカードになる
 
 ## 新しいハンズオンを足す
 
