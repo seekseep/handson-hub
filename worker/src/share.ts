@@ -1,8 +1,6 @@
-// 限定公開 URL（/s/<token>）。開くと、そのハンズオンの cookie を置いて /<slug>/ へ移る。
+// 限定公開 URL（/s/<token>）。発行・取り消しは管理アプリ（admin/）。開くと、そのハンズオンの cookie を置いて /<slug>/ へ移る。
 import type { Env } from './env';
 
-export const DEFAULT_DAYS = 30; // 期限の既定（発行するときに変えられる）
-const DAY = 24 * 60 * 60 * 1000;
 
 export interface ShareLink {
   token: string;
@@ -16,11 +14,6 @@ export interface ShareLink {
 }
 
 export const cookieName = (slug: string) => `hh_share_${slug}`;
-
-export function newToken(): string {
-  const b = crypto.getRandomValues(new Uint8Array(18));
-  return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
 
 export function isActive(link: ShareLink | null, now = Date.now()): link is ShareLink {
   if (!link || link.revoked_at) return false;
@@ -57,15 +50,6 @@ export async function openLink(env: Env, req: Request, token: string): Promise<R
       'X-Robots-Tag': 'noindex',
     },
   });
-}
-
-export async function createLink(env: Env, slug: string, label: string, days: number | null, by: string) {
-  const token = newToken();
-  const expires = days ? new Date(Date.now() + days * DAY).toISOString() : null;
-  await env.DB.prepare('INSERT INTO share_links (token, slug, label, expires_at, created_by) VALUES (?, ?, ?, ?, ?)')
-    .bind(token, slug, label || null, expires, by)
-    .run();
-  return token;
 }
 
 export function readCookie(req: Request, name: string): string | null {

@@ -1,0 +1,16 @@
+{
+  "name": "@handsondo/auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ログイン（Better Auth・Google）の設定。学習者サイトの Worker（worker/）と管理アプリ（admin/）が同じ D1・同じ cookie で使う",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "better-auth": "^1.7.29"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0"
+  }
+}

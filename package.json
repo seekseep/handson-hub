@@ -7,7 +7,9 @@
     "build:hub": "pnpm --filter hub build",
     "dev": "pnpm --filter hub dev",
     "deploy": "dotenvx run -f .env.production -- pnpm run build && wrangler deploy",
+    "deploy:admin": "pnpm --filter admin run deploy",
     "dev:worker": "node scripts/worker-catalog.mjs && dotenvx run -f .env.development -- wrangler dev",
+    "dev:admin": "pnpm --filter admin dev",
     "db:migrate": "wrangler d1 migrations apply handsondo --remote",
     "secrets:push": "dotenvx run -f .env.production -- node scripts/push-secrets.mjs"
   },

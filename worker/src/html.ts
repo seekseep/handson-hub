@@ -36,7 +36,13 @@ code{font-size:.85rem;word-break:break-all}.notice{padding:.6rem 1rem;border-rad
 export const redirect = (location: string, status = 302) =>
   new Response(null, { status, headers: { Location: location, 'Cache-Control': 'no-store' } });
 
-/** ログイン後に戻る先。同じサイトの中のパスだけ許す */
-export function safeNext(next: string | null): string {
-  return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/';
+/** ログイン後に戻る先。同じサイトの中のパスと、管理アプリ（adminSite）の URL だけ許す */
+export function safeNext(next: string | null, adminSite?: string): string {
+  if (next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')) return next;
+  if (next && adminSite) {
+    try {
+      if (new URL(next).origin === new URL(adminSite).origin) return next;
+    } catch {}
+  }
+  return '/';
 }
