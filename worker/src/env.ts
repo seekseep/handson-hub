@@ -11,4 +11,7 @@ export interface Env {
   GOOGLE_CLIENT_SECRET: string;
   /** 管理者のメールアドレス（カンマ区切り） */
   ADMIN_EMAILS: string;
+  /** お問い合わせ（/api/contact）。入っていなければフォームは受け付けない（任意のシークレット） */
+  TURNSTILE_SECRET_KEY?: string;
+  RESEND_API_KEY?: string;
 }

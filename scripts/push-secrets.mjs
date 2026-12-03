@@ -18,3 +18,11 @@ if (missing.length) {
 const body = JSON.stringify(Object.fromEntries(NAMES.map((n) => [n, process.env[n]])));
 execFileSync('pnpm', ['exec', 'wrangler', 'secret', 'bulk'], { input: body, stdio: ['pipe', 'inherit', 'inherit'] });
 console.log(`[secrets] ${NAMES.length} 個を Cloudflare に入れた: ${NAMES.join(', ')}`);
+
+// お問い合わせフォーム用（任意）。.env.production に入っているものだけ入れる。入っていなければフォームは横山企画のサイトへ案内する
+const CONTACT_NAMES = ['TURNSTILE_SECRET_KEY', 'RESEND_API_KEY'].filter((n) => process.env[n]);
+if (CONTACT_NAMES.length) {
+  const contact = JSON.stringify(Object.fromEntries(CONTACT_NAMES.map((n) => [n, process.env[n]])));
+  execFileSync('pnpm', ['exec', 'wrangler', 'secret', 'bulk'], { input: contact, stdio: ['pipe', 'inherit', 'inherit'] });
+  console.log(`[secrets] お問い合わせ用に ${CONTACT_NAMES.length} 個入れた: ${CONTACT_NAMES.join(', ')}`);
+}
