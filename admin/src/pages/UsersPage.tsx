@@ -1,7 +1,33 @@
-import { Avatar, Button, SearchField, Table } from '@heroui/react';
+import { DataGrid, type DataGridColumn } from '@heroui-pro/react/data-grid';
+import { EmptyState } from '@heroui-pro/react/empty-state';
+import { Avatar, Button, SearchField } from '@heroui/react';
 import { useEffect, useState } from 'react';
 import { Loading } from '../App';
-import { day, useApi, type UserPage } from '../api';
+import { day, useApi, type UserPage, type UserRow } from '../api';
+
+const COLUMNS: DataGridColumn<UserRow>[] = [
+  {
+    id: 'user',
+    header: 'ユーザー',
+    isRowHeader: true,
+    cell: (u) => (
+      <div className="flex items-center gap-3">
+        <Avatar size="sm">
+          {u.image ? <Avatar.Image src={u.image} alt="" /> : null}
+          <Avatar.Fallback>{u.name.slice(0, 1)}</Avatar.Fallback>
+        </Avatar>
+        <div>
+          <div>{u.name}</div>
+          <div className="text-xs text-muted">{u.email}</div>
+        </div>
+      </div>
+    ),
+  },
+  { id: 'learning', header: '学習中', accessorKey: 'learning', align: 'end', cellClassName: 'tabular-nums' },
+  { id: 'grants', header: '閲覧権限', accessorKey: 'grants', align: 'end', cellClassName: 'tabular-nums' },
+  { id: 'lastAt', header: '最後に開いた日', cell: (u) => day(u.lastAt) },
+  { id: 'createdAt', header: '登録日', cell: (u) => day(u.createdAt) },
+];
 
 export function UsersPage() {
   const [input, setInput] = useState('');
@@ -35,56 +61,35 @@ export function UsersPage() {
       {!data ? (
         <Loading error={error} />
       ) : (
-        <>
-          <Table>
-            <Table.ScrollContainer>
-              <Table.Content aria-label="ユーザー">
-                <Table.Header>
-                  <Table.Column isRowHeader>ユーザー</Table.Column>
-                  <Table.Column>学習中</Table.Column>
-                  <Table.Column>閲覧権限</Table.Column>
-                  <Table.Column>最後に開いた日</Table.Column>
-                  <Table.Column>登録日</Table.Column>
-                </Table.Header>
-                <Table.Body items={data.users.map((u) => ({ ...u, id: u.email }))} renderEmptyState={() => <p className="py-6 text-center text-sm text-muted">見つかりません。</p>}>
-                  {(u) => (
-                    <Table.Row id={u.email}>
-                      <Table.Cell>
-                        <div className="flex items-center gap-3">
-                          <Avatar size="sm">
-                            {u.image ? <Avatar.Image src={u.image} alt="" /> : null}
-                            <Avatar.Fallback>{u.name.slice(0, 1)}</Avatar.Fallback>
-                          </Avatar>
-                          <div>
-                            <div>{u.name}</div>
-                            <div className="text-xs text-muted">{u.email}</div>
-                          </div>
-                        </div>
-                      </Table.Cell>
-                      <Table.Cell className="tabular-nums">{u.learning}</Table.Cell>
-                      <Table.Cell className="tabular-nums">{u.grants}</Table.Cell>
-                      <Table.Cell>{day(u.lastAt)}</Table.Cell>
-                      <Table.Cell>{day(u.createdAt)}</Table.Cell>
-                    </Table.Row>
-                  )}
-                </Table.Body>
-              </Table.Content>
-            </Table.ScrollContainer>
-          </Table>
-          {pages > 1 ? (
-            <div className="flex items-center justify-end gap-2">
-              <Button size="sm" variant="tertiary" isDisabled={page <= 1} onPress={() => setPage(page - 1)}>
-                前へ
-              </Button>
-              <span className="text-sm text-muted">
-                {page} / {pages}
-              </span>
-              <Button size="sm" variant="tertiary" isDisabled={page >= pages} onPress={() => setPage(page + 1)}>
-                次へ
-              </Button>
-            </div>
-          ) : null}
-        </>
+        <DataGrid
+          aria-label="ユーザー"
+          data={data.users}
+          columns={COLUMNS}
+          getRowId={(u) => u.email}
+          renderEmptyState={() => (
+            <EmptyState size="sm">
+              <EmptyState.Header>
+                <EmptyState.Title>見つかりません</EmptyState.Title>
+                <EmptyState.Description>{q ? `「${q}」に合うユーザーはいません。` : 'まだだれもログインしていません。'}</EmptyState.Description>
+              </EmptyState.Header>
+            </EmptyState>
+          )}
+          footer={
+            pages > 1 ? (
+              <div className="flex w-full items-center justify-end gap-2">
+                <Button size="sm" variant="tertiary" isDisabled={page <= 1} onPress={() => setPage(page - 1)}>
+                  前へ
+                </Button>
+                <span className="text-sm text-muted">
+                  {page} / {pages}
+                </span>
+                <Button size="sm" variant="tertiary" isDisabled={page >= pages} onPress={() => setPage(page + 1)}>
+                  次へ
+                </Button>
+              </div>
+            ) : undefined
+          }
+        />
       )}
     </div>
   );
