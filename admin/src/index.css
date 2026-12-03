@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "@heroui/styles";
+/* HeroUI Pro（AppLayout・Sidebar・KPI・DataGrid など）。順番は tailwindcss → @heroui/styles → Pro */
+@import "@heroui-pro/react/css";
 
 body {
   font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;

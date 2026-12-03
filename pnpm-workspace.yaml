@@ -8,7 +8,11 @@ packages:
 
 # esbuild・sharp（画像の最適化）・workerd（wrangler）は postinstall でバイナリを配置するため、
 # ビルドスクリプトの実行を許可する（pnpm 11 の書式）。
+# @heroui-pro/react は postinstall で HeroUI Pro の本体をダウンロードする（ログインか HEROUI_AUTH_TOKEN が要る）。
+# @zowe/secrets-for-zowe-sdk は heroui-pro の CLI がログイン情報を OS のキーチェーンから読むためのもの。
 allowBuilds:
+  '@heroui-pro/react': true
+  '@zowe/secrets-for-zowe-sdk': true
   esbuild: true
   sharp: true
   workerd: true
