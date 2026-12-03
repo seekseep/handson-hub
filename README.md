@@ -160,8 +160,8 @@ pnpm run deploy:admin
 
    ```sh
    printf 'DOTENV_PRIVATE_KEY_DEVELOPMENT=%s\nDOTENV_PRIVATE_KEY_PRODUCTION=%s\n' \
-     "$(op read 'op://Personal/dotenvx (028 89C)/password')" \
-     "$(op read 'op://Personal/dotenvx (036 1CD)/password')" > .env.keys
+     "$(op item get 'dotenvx (028 89C)' --vault Personal --fields password --reveal)" \
+     "$(op item get 'dotenvx (036 1CD)' --vault Personal --fields password --reveal)" > .env.keys
    pnpm exec dotenvx 1password up -f .env.development   # .env.keys から消え、1Password に新しい項目ができる
    pnpm exec dotenvx 1password up -f .env.production
    ```
