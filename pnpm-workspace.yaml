@@ -1,5 +1,6 @@
 packages:
   - hub
+  - worker
   - packages/*
   # 各ハンズオンは handsons/<slug>（サブモジュール）を scripts/prepare.mjs が .build/<slug> に写したもの
   - .build/*/site

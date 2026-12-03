@@ -13,6 +13,8 @@ export function hubHead(slug) {
     tags.push({ tag: 'meta', attrs: { name: 'google-adsense-account', content: ADSENSE_CLIENT } });
   }
   tags.push(...adHeadTags(slug));
+  // 学習機能（見たページの記録・続きから・メモ）。ログインしている人にだけ表示を足す（hub/public/_hub/learn.js）
+  tags.push({ tag: 'script', attrs: { src: '/_hub/learn.js', defer: true } });
   if (GA_MEASUREMENT_ID) {
     tags.push({ tag: 'script', attrs: { async: true, src: `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}` } });
     tags.push({
@@ -25,6 +27,6 @@ export function hubHead(slug) {
 
 /** Starlight のコンポーネント差し替え（フッターに広告枠と一覧への導線、ヘッダーに一覧へのリンク）。 */
 export const hubComponents = {
-  Footer: '@handson-hub/shared/components/HubFooter.astro',
-  SocialIcons: '@handson-hub/shared/components/HubSocialIcons.astro',
+  Footer: '@handsondo/shared/components/HubFooter.astro',
+  SocialIcons: '@handsondo/shared/components/HubSocialIcons.astro',
 };

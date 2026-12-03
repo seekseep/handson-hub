@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { HUB_NAME } from '@handson-hub/shared/config';
+import { HUB_NAME } from '@handsondo/shared/config';
 import { handsons, CATEGORIES } from '../lib/handsons.mjs';
 
 const description =
@@ -21,7 +21,7 @@ const jsonLd = {
 <Base description={description} jsonLd={jsonLd}>
   <section class="hero">
     <div class="wrap">
-      <h1>手を動かして学ぶ<br />ハンズオン教材まとめ</h1>
+      <h1>手を動かして学ぶ<br />ハンズオン教材 ハンズ音頭</h1>
       <p>{description}</p>
       <p class="stats"><strong>{handsons.length}</strong> 本のハンズオン ・ <strong>{total}</strong> のレクチャー ・ すべて無料</p>
     </div>

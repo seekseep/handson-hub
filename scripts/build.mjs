@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { HUB_SITE } from '../packages/shared/config.mjs';
 import { targets } from './prepare.mjs';
 import { loadCatalog, isPublic } from '../packages/shared/catalog.mjs';
+import { writeWorkerCatalog } from './worker-catalog.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -68,6 +69,9 @@ writeFileSync(
     .map((u) => `  <sitemap><loc>${u}</loc></sitemap>`)
     .join('\n')}\n</sitemapindex>\n`,
 );
+
+// 5. Worker に同梱する公開範囲（限定のハンズオンは Worker が見られる人にだけ返す）
+writeWorkerCatalog();
 
 const count = readdirSync(DIST).filter((d) => handsons.some((h) => h.slug === d)).length;
 console.log(`\n[build] dist/ に hub と ${count} 本のハンズオンをまとめた（sitemap ${sitemaps.length} 件）`);
