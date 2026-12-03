@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { HUB_NAME } from '@handsondo/shared/config';
+import { HUB_NAME, OPERATOR_NAME, OPERATOR_URL } from '@handsondo/shared/config';
 import { handsons, CATEGORIES } from '../lib/handsons.mjs';
 
 const description =
@@ -14,7 +14,7 @@ const jsonLd = {
   itemListElement: handsons.map((h, i) => ({
     '@type': 'ListItem',
     position: i + 1,
-    item: { '@type': 'Course', name: h.title, description: h.description, url: new URL(h.href, Astro.site).href, inLanguage: 'ja', isAccessibleForFree: true, provider: { '@type': 'Person', name: 'seekseep' } },
+    item: { '@type': 'Course', name: h.title, description: h.description, url: new URL(h.href, Astro.site).href, inLanguage: 'ja', isAccessibleForFree: true, provider: { '@type': 'Organization', name: OPERATOR_NAME, url: OPERATOR_URL } },
   })),
 };
 ---

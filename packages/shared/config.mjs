@@ -20,3 +20,14 @@ export const GA_MEASUREMENT_ID = process.env.GA_MEASUREMENT_ID || '';
 
 /** 公開から何日たったハンズオンに広告を出すか。新しいハンズオンは公開直後は広告なしで見せる。 */
 export const AD_DELAY_DAYS = Number(process.env.AD_DELAY_DAYS || 7);
+
+/**
+ * お問い合わせフォームの Cloudflare Turnstile のサイトキー（公開してよい値）。
+ * 空のあいだはフォームを出さず、横山企画のサイトのお問い合わせ（https://yokoyamakikaku.work/#contact）へ案内する。
+ * 秘密キー（TURNSTILE_SECRET_KEY）とメール送信の RESEND_API_KEY は Worker のシークレットに入れる。
+ */
+export const TURNSTILE_SITE_KEY = process.env.TURNSTILE_SITE_KEY || '';
+
+/** 運営者 */
+export const OPERATOR_NAME = '横山企画';
+export const OPERATOR_URL = 'https://yokoyamakikaku.work';
