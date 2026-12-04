@@ -19,6 +19,14 @@ import { targets } from './prepare.mjs';
 import { loadCatalog, isPublic } from '../packages/shared/catalog.mjs';
 import { writeWorkerCatalog } from './worker-catalog.mjs';
 
+// 1Password から鍵を読めないと、dotenvx は暗号化されたままの値（encrypted:...）を環境変数に入れて先へ進む。
+// 広告の ID などが暗号文のまま本番に出ないよう、ここで止める
+const sealed = Object.keys(process.env).filter((n) => process.env[n]?.startsWith('encrypted:'));
+if (sealed.length) {
+  console.error(`[build] 復号できていない環境変数: ${sealed.join(', ')}。1Password CLI にサインインしているか（op whoami）確かめてから、もう一度実行する`);
+  process.exit(1);
+}
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
 const handsons = loadCatalog(ROOT);
