@@ -18,7 +18,8 @@ GitHub をコンテンツの DB として使う。各ハンズオンは別のリ
 handsondo/
 ├── .gitmodules                 # ハンズオンの一覧（サブモジュール）
 ├── handsons/<slug>/            # 各ハンズオンのリポジトリ（中身は書き換えない）
-├── thumbnails/<slug>.jpg       # サムネイルの既定（1200x675）。handson.json の thumbnail があればそちらを使う
+├── thumbnails/<slug>.jpg       # サムネイルの既定（1200x675、genfig の図）。handson.json の thumbnail があればそちらを使う
+├── thumbnails/src/             # サムネイルの元（genfig のビルドスクリプトと SVG）
 ├── packages/shared/            # catalog.mjs（一覧を読む）・広告・共通フッター・handson.schema.json
 ├── hub/                        # トップページ（Astro）
 ├── scripts/prepare.mjs         # handsons/<slug> を .build/<slug> に写して設定を当てる
@@ -70,7 +71,14 @@ VBA シリーズなど private のリポジトリもサブモジュールに入�
 
 一覧のカードと、各ハンズオンのページの OGP 画像（`og:image`・`twitter:image`）に使う。hub が `/thumbnails/<slug>.<拡張子>` に出す。
 
-- 今ある 27 本の分は Figma の AI 画像生成で作り、`thumbnails/<slug>.jpg` に置いてある（1200x675、16:9）
+- 今ある 27 本の分は [genfig](https://github.com/seekseep/genfig-skill) で作り、`thumbnails/<slug>.jpg` に置いてある（1200x675、16:9）。
+  元の図は `thumbnails/src/build.py`（1 本 = 絵文字 2〜3 個と矢印）で、作り直すときは:
+
+  ```sh
+  cd thumbnails/src
+  GENFIG_DIR=~/.claude/skills/genfig python3 build.py [slug ...]   # <slug>.svg を作る
+  node render.mjs [slug ...]                                       # ../<slug>.jpg に書き出す（Playwright）
+  ```
 - 差し替えるときは、そのハンズオンのリポジトリに画像を置き、`handson.json` に `"thumbnail": "thumbnail.jpg"` のようにパスを書く（jpg・png・webp）。こちらが優先される
 - どちらも無ければ画像なしのカードになる
 
