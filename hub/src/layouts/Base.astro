@@ -1,4 +1,6 @@
 ---
+import '../../../brand/tokens/tokens.css';
+import FanMark from '../components/FanMark.astro';
 import { HUB_NAME, ADSENSE_CLIENT, GA_MEASUREMENT_ID, OPERATOR_NAME, OPERATOR_URL } from '@handsondo/shared/config';
 interface Props { title?: string; description: string; jsonLd?: object; }
 const { title, description, jsonLd } = Astro.props;
@@ -14,6 +16,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={HUB_NAME} />
@@ -21,7 +24,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="ja_JP" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={new URL('/og-default.png', Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     {/* 広告はハンズオンのページだけに出す。ここは AdSense のサイト所有確認用の meta だけ */}
     {ADSENSE_CLIENT && <meta name="google-adsense-account" content={ADSENSE_CLIENT} />}
@@ -31,7 +35,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">音</span>{HUB_NAME}</a>
+        <a class="brand" href="/"><FanMark size={46} class="brand-mark" adaptive />{HUB_NAME}</a>
         <form class="search" action="/" method="get" role="search">
           <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
           <input type="search" name="q" placeholder="ハンズオンを探す" aria-label="ハンズオンを探す" />
@@ -49,27 +53,24 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   </body>
 </html>
 <style is:global>
+  /* 色と書体はブランドのトークン（brand/tokens/tokens.css、ダークモードもそちら）。ここでは役割の名前に割り当てるだけ */
   :root {
-    --bg: #ffffff; --fg: #1c1917; --muted: #57534e; --line: #e7e5e4; --card: #ffffff;
-    --accent: #dc2626; --accent-strong: #b91c1c; --accent-soft: #fee2e2; --on-accent: #ffffff;
+    --bg: var(--hd-kinari); --fg: var(--hd-sumi); --muted: var(--hd-sumi-muted); --line: var(--hd-line); --card: var(--hd-paper);
+    --accent: var(--hd-shu); --accent-strong: var(--hd-shu-strong); --accent-soft: var(--hd-shu-soft); --on-accent: #ffffff;
     color-scheme: light dark;
   }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0c0a09; --fg: #f5f5f4; --muted: #a8a29e; --line: #292524; --card: #1c1917;
-      --accent: #f87171; --accent-strong: #fca5a5; --accent-soft: #450a0a; --on-accent: #1c0606; }
-  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.7; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--hd-font); line-height: 1.7; }
   a { color: var(--accent); }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
   .site-header { border-bottom: 1px solid var(--line); background: var(--card); box-shadow: 0 2px 6px rgb(0 0 0 / 0.05); position: sticky; top: 0; z-index: 10; }
   .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 1.25rem; }
-  .brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 800; font-size: 1.15rem; color: var(--fg); text-decoration: none; white-space: nowrap; }
-  .brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: 0.95rem; }
+  .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 800; font-size: 1.2rem; letter-spacing: 0.04em; color: var(--fg); text-decoration: none; white-space: nowrap; }
+  .brand-mark { flex: none; display: block; }
   .search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: 0.5rem; padding: 0 1rem; height: 44px; border: 1px solid var(--fg); border-radius: 999px; color: var(--muted); background: var(--bg); }
   .search:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
   .search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--fg); font: inherit; outline: none; }
-  .site-header nav .btn { border: 1px solid var(--accent); color: var(--accent); font-weight: 700; padding: 0.4rem 0.9rem; border-radius: 6px; }
+  .site-header nav .btn { border: 1px solid var(--accent); color: var(--accent); font-weight: 700; padding: 0.4rem 0.9rem; border-radius: 4px; }
   @media (max-width: 760px) { .search { display: none; } }
   .site-header nav a { white-space: nowrap; }
   @media (max-width: 600px) { .site-header nav a[href='/about/'], .site-header nav a[href='/#handsons'] { display: none; } }

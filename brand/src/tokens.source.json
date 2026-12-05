@@ -1,0 +1,32 @@
+{
+  "light": {
+    "shu":        {"value": "#D9381E", "name": "朱",     "use": "ブランドの色。押してほしいボタン・新着バッジ・進み具合・ヒーローの地"},
+    "shu-strong": {"value": "#B42D17", "name": "朱（濃）", "use": "朱のホバー、白地の上の朱の文字・リンク"},
+    "shu-soft":   {"value": "#FBE3DC", "name": "朱（淡）", "use": "カテゴリのバッジの地、選択中の行の地"},
+    "sumi":       {"value": "#231815", "name": "墨",     "use": "本文、見出し、扇の骨と縁、ヒーローの箱の枠と影"},
+    "sumi-muted": {"value": "#6B5E55", "name": "薄墨",   "use": "補足の文字、作者名、キャプション"},
+    "kinari":     {"value": "#FBF7F0", "name": "生成り", "use": "ページの地"},
+    "paper":      {"value": "#FFFFFF", "name": "白",     "use": "カード・ヘッダー・ヒーローの箱、扇の白い面"},
+    "line":       {"value": "#E8DFD2", "name": "線",     "use": "区切り線、カードの枠"},
+    "kin":        {"value": "#B8902F", "name": "金",     "use": "扇の要（かなめ）だけ。文字や面には使わない"}
+  },
+  "dark": {
+    "shu":        {"value": "#F0664A"},
+    "shu-strong": {"value": "#F8977F"},
+    "shu-soft":   {"value": "#4A1A10"},
+    "sumi":       {"value": "#F5EEE6"},
+    "sumi-muted": {"value": "#B3A497"},
+    "kinari":     {"value": "#17110F"},
+    "paper":      {"value": "#221A17"},
+    "line":       {"value": "#3A2E28"},
+    "kin":        {"value": "#B8902F"}
+  },
+  "font": {
+    "family": "\"Noto Sans JP\", \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", \"Yu Gothic\", system-ui, sans-serif",
+    "weight-body": 400, "weight-ui": 700, "weight-heading": 800,
+    "size-h1": "2.4rem", "size-h2": "1.6rem", "size-h3": "1.05rem", "size-body": "1rem", "size-small": "0.85rem",
+    "line-height-heading": 1.3, "line-height-body": 1.7
+  },
+  "radius": {"box": "4px", "card": "4px", "pill": "999px"},
+  "shadow": {"box": "8px 8px 0 #231815"}
+}
