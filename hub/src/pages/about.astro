@@ -28,7 +28,6 @@ import { HUB_NAME, OPERATOR_NAME, OPERATOR_URL, TURNSTILE_SITE_KEY } from '@hand
       <form id="contact-form" class="contact" novalidate data-sitekey={TURNSTILE_SITE_KEY}>
         <label><span>お名前 <span class="req">*</span></span><input name="name" type="text" autocomplete="name" maxlength="100" required /></label>
         <label><span>メールアドレス <span class="req">*</span></span><input name="email" type="email" autocomplete="email" maxlength="200" required /></label>
-        <label><span>会社名・組織名 <span class="opt">（任意）</span></span><input name="company" type="text" autocomplete="organization" maxlength="200" /></label>
         <label><span>お問い合わせ内容 <span class="req">*</span></span><textarea name="message" rows="6" maxlength="5000" required></textarea></label>
         <div class="turnstile"></div>
         <div class="actions"><button type="submit">送信する</button><p class="status" role="status" aria-live="polite"></p></div>
@@ -86,7 +85,7 @@ import { HUB_NAME, OPERATOR_NAME, OPERATOR_URL, TURNSTILE_SITE_KEY } from '@hand
           const res = await fetch('/api/contact', {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ name, email, company: String(data.company || '').trim(), message, turnstileToken: token }),
+            body: JSON.stringify({ name, email, message, turnstileToken: token }),
           });
           const out = await res.json().catch(() => ({}));
           if (res.ok && out.ok) {
@@ -118,7 +117,6 @@ import { HUB_NAME, OPERATOR_NAME, OPERATOR_URL, TURNSTILE_SITE_KEY } from '@hand
   .contact input, .contact textarea { font: inherit; font-weight: 400; padding: 0.5rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); width: 100%; }
   .contact textarea { resize: vertical; }
   .req { color: #c2410c; }
-  .opt { color: var(--muted); font-weight: 400; font-size: 0.85rem; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
   .actions button, .button { display: inline-block; font: inherit; font-weight: 700; padding: 0.55rem 1.4rem; border-radius: var(--hd-radius-box); border: 0; background: var(--accent); color: var(--on-accent); text-decoration: none; cursor: pointer; }
   .actions button:disabled { opacity: 0.6; cursor: not-allowed; }
