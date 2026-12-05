@@ -1,0 +1,124 @@
+{
+  "$comment": "タヌキのマスコットの一覧。説明は brand/mascot/README.md。画像を足したら src/<グループ>/ に置いてここに 1 行足し、python3 brand/mascot/build.py を実行する",
+  "groups": {
+    "basic": { "dir": "01-basic", "label": "基本ポーズ" },
+    "reactions": { "dir": "02-reactions", "label": "感情・リアクション" },
+    "learning": { "dir": "03-learning", "label": "学習・技術関連" },
+    "brand": { "dir": "04-brand", "label": "ハンズ音頭固有の演出" }
+  },
+  "poses": [
+    {
+      "id": "standing",
+      "no": 1,
+      "group": "basic",
+      "file": "tanuki-01-standing.png",
+      "pose": "立ち姿（斜め前）",
+      "meaning": "基本。キャラクターの紹介",
+      "scenes": [],
+      "status": "ok"
+    },
+    {
+      "id": "front",
+      "no": 2,
+      "group": "basic",
+      "file": "tanuki-02-front.png",
+      "pose": "正面",
+      "meaning": "こちらを見ている。呼びかけ・お知らせ",
+      "scenes": ["learn-complete"],
+      "status": "ok",
+      "note": "完了の場面は 04-brand の演出がそろうまでの仮"
+    },
+    {
+      "id": "side",
+      "no": 3,
+      "group": "basic",
+      "file": "tanuki-03-side.png",
+      "pose": "横向き",
+      "meaning": "先を見ている。次へ進む",
+      "scenes": [],
+      "status": "ok"
+    },
+    {
+      "id": "walking",
+      "no": 5,
+      "group": "basic",
+      "file": "tanuki-05-walking.png",
+      "pose": "歩き出す",
+      "meaning": "一歩目。始めよう",
+      "scenes": ["me-empty"],
+      "status": "ok"
+    },
+    {
+      "id": "running",
+      "no": 6,
+      "group": "basic",
+      "file": "tanuki-06-running.png",
+      "pose": "走る",
+      "meaning": "勢いよく進む",
+      "scenes": [],
+      "status": "fix",
+      "note": "口を開けている（キャラクターの方針「口を開けない」に合わない）。作り直すまで使わない"
+    },
+    {
+      "id": "sitting",
+      "no": 7,
+      "group": "basic",
+      "file": "tanuki-07-sitting.png",
+      "pose": "おすわり",
+      "meaning": "待っている。入れない・まだ見られない",
+      "scenes": ["forbidden"],
+      "status": "ok"
+    },
+    {
+      "id": "resting",
+      "no": 8,
+      "group": "basic",
+      "file": "tanuki-08-resting.png",
+      "pose": "伏せて休む",
+      "meaning": "ひと休み。時間をおいてもう一度",
+      "scenes": ["server-error"],
+      "status": "ok"
+    },
+    {
+      "id": "curious",
+      "no": 9,
+      "group": "reactions",
+      "file": "tanuki-09-curious.png",
+      "pose": "首をかしげる",
+      "meaning": "見つからない・わからない",
+      "scenes": ["not-found", "search-empty"],
+      "status": "ok"
+    },
+    {
+      "id": "bowing",
+      "no": 15,
+      "group": "reactions",
+      "file": "tanuki-15-bowing.png",
+      "pose": "おじぎ",
+      "meaning": "ありがとう・おつかれさま",
+      "scenes": ["account-deleted", "contact-sent"],
+      "status": "ok"
+    },
+    {
+      "id": "looking-back",
+      "no": 16,
+      "group": "reactions",
+      "file": "tanuki-16-looking-back.png",
+      "pose": "振り返る",
+      "meaning": "引き返す。もう使えない・戻る",
+      "scenes": ["share-expired"],
+      "status": "ok"
+    }
+  ],
+  "scenes": {
+    "not-found": { "where": "hub/src/pages/404.astro", "label": "ページが見つかりません（404）" },
+    "search-empty": { "where": "hub/src/pages/index.astro の .empty", "label": "検索で 0 件" },
+    "me-empty": { "where": "worker/src/learn.ts myPage", "label": "マイページの「学習中」がまだ無い" },
+    "forbidden": { "where": "worker/src/index.ts forbidden", "label": "限定公開で閲覧権限が無い（403）" },
+    "share-expired": { "where": "worker/src/index.ts /s/", "label": "限定公開 URL が期限切れ・取り消し" },
+    "server-error": { "where": "worker/src/index.ts /login/google", "label": "ログインできなかった（500）" },
+    "account-deleted": { "where": "worker/src/account.ts deleteAccount", "label": "アカウントを削除した後" },
+    "contact-sent": { "where": "hub/src/pages/about.astro", "label": "お問い合わせを送った後" },
+    "learn-complete": { "where": "worker/src/learn.ts myPage・hub/public/_hub/learn.js", "label": "ハンズオンを最後まで見た（完了）" }
+  }
+}
