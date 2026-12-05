@@ -68,7 +68,7 @@
     box.append(el('h2', {}, 'メモ'));
     const ta = el('textarea', { placeholder: 'このページのメモ（自分だけが見られます）', 'aria-label': 'このページのメモ' });
     ta.value = note?.body ?? '';
-    const status = el('p', { class: 'hub-muted' }, note ? `保存済み（${note.updated_at.slice(0, 10)}）` : 'マイページで一覧できます');
+    const status = el('p', { class: 'hub-muted' }, note ? `保存済み（${note.updated_at.slice(0, 10)}）` : '');
     let timer;
     ta.addEventListener('input', () => {
       status.textContent = '入力中…';
