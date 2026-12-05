@@ -22,11 +22,17 @@ const jsonLd = {
 };
 ---
 <Base description={description} jsonLd={jsonLd}>
-  <section class="hero">
-    <div class="wrap">
-      <h1>手を動かして学ぶ<br />ハンズオン教材 ハンズ音頭</h1>
-      <p>{description}</p>
-      <p class="stats"><strong>{handsons.length}</strong> 本のハンズオン ・ <strong>{total}</strong> のレクチャー ・ すべて無料</p>
+  <section class="wrap hero">
+    <div class="hero-banner">
+      <div class="hero-art" aria-hidden="true">
+        {Object.values(CATEGORIES).map((c, i) => <span style={`--c:${c.color};--i:${i}`} />)}
+      </div>
+      <div class="hero-box">
+        <h1><span class="eyebrow">ハンズ音頭</span>手を動かして学ぶ<br />ハンズオン教材</h1>
+        <p>{description}</p>
+        <p class="stats"><strong>{handsons.length}</strong> 本のハンズオン ・ <strong>{total}</strong> のレクチャー ・ すべて無料</p>
+        <a class="hero-cta" href="#handsons">ハンズオンを探す</a>
+      </div>
     </div>
   </section>
 
@@ -87,10 +93,25 @@ const jsonLd = {
 </script>
 
 <style>
-  .hero { padding: 3.5rem 0 2.5rem; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--card), var(--bg)); }
-  .hero h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.25; margin: 0 0 1rem; }
-  .hero p { max-width: 680px; color: var(--muted); margin: 0.5rem 0; }
+  /* ヒーロー：横長の帯の上に、白い箱で見出しを載せる。帯はカテゴリの色の斜めの帯で描く */
+  .hero { margin-top: 1.5rem; }
+  .hero-banner { position: relative; min-height: 360px; border-radius: 16px; overflow: hidden; display: flex; align-items: center;
+                 background: color-mix(in srgb, #facc15 22%, var(--card)); }
+  .hero-art { position: absolute; inset: 0 0 0 38%; }
+  .hero-art span { position: absolute; top: -20%; bottom: -20%; left: calc(var(--i) * 9%); width: 7.5%; background: var(--c); opacity: 0.88; transform: skewX(-24deg); border-radius: 999px; }
+  .hero-art::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgb(255 255 255 / 0.35) 1.5px, transparent 1.5px); background-size: 18px 18px; }
+  .hero-box { position: relative; margin: 2.5rem; max-width: 520px; padding: 2rem 2.25rem; background: var(--card); border-radius: 8px; box-shadow: 0 8px 30px rgb(0 0 0 / 0.12); }
+  .hero h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.3; margin: 0 0 0.9rem; }
+  .eyebrow { display: block; font-size: 0.85rem; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.4rem; }
+  .hero p { color: var(--muted); margin: 0.5rem 0; font-size: 0.95rem; }
   .stats strong { color: var(--fg); font-size: 1.15em; }
+  .hero-cta { display: inline-block; margin-top: 1rem; padding: 0.65rem 1.25rem; border-radius: 8px; background: var(--fg); color: var(--card); font-weight: 700; text-decoration: none; }
+  .hero-cta:hover { opacity: 0.85; }
+  @media (max-width: 720px) {
+    .hero-banner { flex-direction: column; align-items: stretch; min-height: 0; }
+    .hero-art { position: relative; inset: auto; height: 140px; }
+    .hero-box { margin: -2rem 1rem 1rem; padding: 1.5rem; }
+  }
 
   .shelf { margin-top: 2.75rem; }
   .shelf h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); line-height: 1.3; margin: 0 0 1rem; display: flex; align-items: baseline; gap: 0.6rem; }
