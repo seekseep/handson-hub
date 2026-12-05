@@ -58,3 +58,23 @@ export function copyCookies(from: Response, to: Response): Response {
   for (const c of (from.headers as unknown as { getSetCookie(): string[] }).getSetCookie()) to.headers.append('Set-Cookie', c);
   return to;
 }
+
+/**
+ * 前に「handsondo.dev とサブドメイン全体」向け（Domain=handsondo.dev）で付けていたログインの cookie を消す Set-Cookie。
+ * いまは handsondo.dev だけ向けに付けているので、古いほうが同じ名前で残ると、ブラウザが両方送り、
+ * Better Auth が先に来た古いほうを読んでログインしていない扱いになる。ログインの始めとログアウトで消す。
+ * 手元（localhost）は Domain を付けていなかったので何もしない。
+ */
+export function clearOldDomainCookies(env: Pick<AuthEnv, 'HUB_SITE'>, to: Response): Response {
+  const url = new URL(env.HUB_SITE);
+  if (url.hostname === 'localhost' || !url.hostname.includes('.')) return to;
+  const secure = url.protocol === 'https:';
+  const prefix = secure ? '__Secure-' : '';
+  for (const name of ['better-auth.session_token', 'better-auth.session_data', 'better-auth.dont_remember']) {
+    to.headers.append(
+      'Set-Cookie',
+      `${prefix}${name}=; Domain=${url.hostname}; Path=/; Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax${secure ? '; Secure' : ''}`,
+    );
+  }
+  return to;
+}
