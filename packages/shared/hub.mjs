@@ -33,10 +33,11 @@ export function hubHead(slug) {
   return tags;
 }
 
-/** Starlight のコンポーネント差し替え（フッターに広告枠と一覧への導線、ヘッダーに一覧へのリンクと題名の前の扇のアイコン、検索の枠に進み具合）。 */
+/**
+ * ハンズ音頭だけで足す Starlight のコンポーネント差し替え（フッターに広告枠と一覧への導線、検索の枠に進み具合）。
+ * ヘッダー（扇・一覧・マイページ）は GitHub Pages 版と共通の @handsondo/starlight が持つ。
+ */
 export const hubComponents = {
-  SiteTitle: '@handsondo/shared/components/HubSiteTitle.astro',
   Footer: '@handsondo/shared/components/HubFooter.astro',
-  SocialIcons: '@handsondo/shared/components/HubSocialIcons.astro',
   Search: '@handsondo/shared/components/HubProgress.astro',
 };

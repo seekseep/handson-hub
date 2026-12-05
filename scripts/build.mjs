@@ -36,7 +36,8 @@ const { ok: buildTargets, skipped } = targets(only);
 for (const [slug, why] of skipped) console.log(`[build] ${slug}: とばす（${why}）`);
 
 function run(cwd, args) {
-  execFileSync('pnpm', args, { cwd, stdio: 'inherit', env: process.env });
+  // HANDSONDO_BUILD=1 で共通ヘッダー（@handsondo/starlight）がハンズ音頭版になる（無ければ GitHub Pages 版）
+  execFileSync('pnpm', args, { cwd, stdio: 'inherit', env: { ...process.env, HANDSONDO_BUILD: '1' } });
 }
 
 if (!only.length) rmSync(DIST, { recursive: true, force: true });

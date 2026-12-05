@@ -46,6 +46,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <main><slot /></main>
     <footer class="site-footer">
       <div class="wrap">
+        <p class="tagline">手を動かして、人と学ぶ。</p>
         <nav><a href="/about/">このサイトについて</a><a href="/about/#contact">お問い合わせ</a><a href="/privacy/">プライバシーポリシー</a><a href={OPERATOR_URL} rel="noopener">{OPERATOR_NAME}</a></nav>
         <p>© {new Date().getFullYear()} {OPERATOR_NAME}</p>
       </div>
@@ -77,6 +78,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   .site-header nav { flex-wrap: nowrap !important; }
   .site-header nav, .site-footer nav { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; font-size: 0.9rem; }
   .site-header nav a, .site-footer nav a { color: var(--muted); text-decoration: none; }
+  .site-footer .tagline { margin: 0 0 0.75rem; color: var(--fg); font-weight: 800; font-size: 1rem; }
   .site-footer { border-top: 1px solid var(--line); margin-top: 4rem; padding: 2rem 0; color: var(--muted); font-size: 0.85rem; }
   .badge { display: inline-flex; align-items: center; font-size: 0.75rem; font-weight: 700; line-height: 1.6; padding: 0.1rem 0.5rem; border-radius: 4px; }
   .badge.new { background: var(--accent); color: var(--on-accent); }

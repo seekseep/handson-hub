@@ -1,15 +1,18 @@
 ---
-// ヘッダー左上。ハンズオン自身の題名の前に、ハンズ音頭の扇のアイコンだけを足す（押すとまとめサイトのトップへ）。
-// 扇は brand/assets/mark-color.svg（使い方は brand/README.md）。ハンズオンごとの見た目は変えない。
+// ヘッダー左上。ハンズオン自身の題名の前に、ハンズ音頭の扇のアイコンを足す（Pages 版・ハンズ音頭版で同じ）。
+// 押すとハンズ音頭のトップへ（ハンズ音頭版は同じサイトの /、Pages 版は handsondo.dev）。
+// 扇は handsondo の brand/assets/mark-*.svg の写し（使い方は brand/README.md）。ハンズオンごとの見た目は変えない。
 import Default from '@astrojs/starlight/components/SiteTitle.astro';
-import color from '../../../brand/assets/mark-color.svg?raw';
-import reverse from '../../../brand/assets/mark-reverse.svg?raw';
+import config from 'virtual:handsondo/config';
+import color from '../assets/mark-color.svg?raw';
+import reverse from '../assets/mark-reverse.svg?raw';
+const home = config.mode === 'hub' ? '/' : `${config.hubSite}/`;
 // 明るいテーマは標準のマーク、暗いテーマは骨と縁が白の反転版（brand/README.md のとおり）
 const icon = (svg: string) => svg.replace(/ width="\d+" height="\d+" role="img" aria-label="[^"]*"/, ' width="36" height="22" aria-hidden="true"').replace(/<title>.*?<\/title>\n?/, '');
 const fan = `<span class="hub-fan-light">${icon(color)}</span><span class="hub-fan-dark">${icon(reverse)}</span>`;
 ---
 <div class="hub-title">
-  <a class="hub-fan" href="/" aria-label="ハンズ音頭のトップへ" title="ハンズ音頭">
+  <a class="hub-fan" href={home} aria-label="ハンズ音頭のトップへ" title="ハンズ音頭">
     <Fragment set:html={fan} />
   </a>
   <Default />
