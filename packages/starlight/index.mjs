@@ -1,0 +1,81 @@
+// 各ハンズオン（Starlight）のグローバルヘッダー。GitHub Pages 版とハンズ音頭版で同じものを使う。
+//
+//   // site/astro.config.mjs
+//   import handsondo from '@handsondo/starlight';
+//   starlight({ plugins: [handsondo()], ... })
+//
+// どちらの版になるかはビルドのときの環境変数で決まる。
+//   - 何もなし（GitHub Pages など）      → 'pages'。ログインの要る機能は出さず、ハンズ音頭へ案内する
+//   - HANDSONDO_BUILD=1（ハンズ音頭のビルド）→ 'hub'。マイページ・進み具合など（中身は @handsondo/shared が足す）
+//
+// ヘッダーの差し替えは SiteTitle（扇 + 題名）と SocialIcons（一覧・マイページ／ハンズ音頭への案内 + GitHub）。
+// 検索の枠（Search）は Pages では Starlight の検索のまま。ハンズ音頭では @handsondo/shared が進み具合に替える。
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+const DEFAULT_HUB_SITE = 'https://handsondo.dev';
+const VIRTUAL_ID = 'virtual:handsondo/config';
+
+/**
+ * @param {{ hubSite?: string }} [options]
+ * @returns {import('@astrojs/starlight/types').StarlightPlugin}
+ */
+export default function handsondo(options = {}) {
+  return {
+    name: '@handsondo/starlight',
+    hooks: {
+      'config:setup'({ config, updateConfig, addIntegration, astroConfig }) {
+        const mode = process.env.HANDSONDO_BUILD === '1' ? 'hub' : 'pages';
+        const hubSite = (options.hubSite || process.env.HUB_SITE || DEFAULT_HUB_SITE).replace(/\/$/, '');
+        const base = (astroConfig.base || '/').replace(/\/$/, '');
+        const handson = readHandson(astroConfig.root);
+        // ハンズ音頭に同じページがあるか（公開・公開済みのものだけ。限定公開や下書きは、だれでも開けるわけではない）
+        const onHub = handson?.visibility === 'public' && handson?.status === 'published';
+
+        updateConfig({
+          components: {
+            ...config.components,
+            SiteTitle: '@handsondo/starlight/components/SiteTitle.astro',
+            SocialIcons: '@handsondo/starlight/components/SocialIcons.astro',
+          },
+        });
+
+        addIntegration({
+          name: '@handsondo/starlight/config',
+          hooks: {
+            'astro:config:setup'({ updateConfig: updateAstroConfig }) {
+              const settings = { mode, hubSite, base, onHub };
+              /** @type {Record<string, unknown>} */
+              const astro = {
+                vite: {
+                  plugins: [
+                    {
+                      name: 'handsondo-config',
+                      resolveId: (id) => (id === VIRTUAL_ID ? '\0' + VIRTUAL_ID : undefined),
+                      load: (id) => (id === '\0' + VIRTUAL_ID ? `export default ${JSON.stringify(settings)};` : undefined),
+                    },
+                  ],
+                },
+              };
+              // Pages 版の canonical・og:url・sitemap をハンズ音頭の URL にする（同じ中身が 2 か所にあるので、検索エンジンにはハンズ音頭を正として見せる）。
+              // パスは Pages もハンズ音頭も /<リポジトリ名>/... で同じなので、site を替えるだけでよい
+              if (mode === 'pages' && onHub) astro.site = hubSite;
+              updateAstroConfig(astro);
+            },
+          },
+        });
+      },
+    },
+  };
+}
+
+/** リポジトリ直下の handson.json（site/ の 1 つ上）。無ければ null。 */
+function readHandson(root) {
+  const file = fileURLToPath(new URL('../handson.json', root));
+  if (!existsSync(file)) return null;
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return null;
+  }
+}

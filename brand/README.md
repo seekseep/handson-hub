@@ -128,7 +128,7 @@
 
 各ハンズオンのページは、それぞれの見た目（Starlight の色）のままにし、ヘッダーの題名の前に **扇のアイコンだけ** を置く。
 
-- 実装: `packages/shared/components/HubSiteTitle.astro`（`hubComponents.SiteTitle`）
+- 実装: `packages/starlight/components/SiteTitle.astro`（共通ヘッダーのプラグイン `@handsondo/starlight`。GitHub Pages 版とハンズ音頭版で同じ。扇の SVG は `packages/starlight/assets/` に写してある）
 - 大きさ: 幅 36px。押すとまとめサイトのトップ（`/`）へ
 - 明るいテーマは `mark-color`、暗いテーマは `mark-reverse`
 - 「ハンズ音頭」の文字は付けない。ハンズオンの色をハンズ音頭の朱に塗り替えない
