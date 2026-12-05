@@ -34,9 +34,10 @@ export function hubHead(slug) {
 }
 
 /**
- * ハンズ音頭だけで足す Starlight のコンポーネント差し替え（フッターに広告枠と一覧への導線）。
+ * ハンズ音頭だけで足す Starlight のコンポーネント差し替え（フッターに広告枠と一覧への導線、検索の枠に進み具合）。
  * ヘッダー（扇・一覧・マイページ）は GitHub Pages 版と共通の @handsondo/starlight が持つ。
  */
 export const hubComponents = {
   Footer: '@handsondo/shared/components/HubFooter.astro',
+  Search: '@handsondo/shared/components/HubProgress.astro',
 };

@@ -4,6 +4,7 @@
 //   - サイドバーの見たページに ✓ を付ける
 //   - ハンズオンのトップに「続きから」と進み具合を出す
 //   - ページの下にメモ欄（本人だけが見られる。入力が止まって 1 秒で保存）
+//   - ヘッダーの検索の枠（HubProgress.astro）に進み具合。ログインしていなければログインへの案内
 (() => {
   const path = location.pathname.replace(/index\.html$/, '').replace(/([^/])$/, '$1/');
   const slug = path.split('/')[1];
@@ -48,7 +49,16 @@
   .hub-progress__resume em{flex:none;display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;font-style:normal;color:var(--sl-color-black,#fff);background:var(--hp-accent);transition:transform .2s ease}
   .hub-progress__resume:hover em{transform:translateX(3px)}
   @media (max-width:30rem){.hub-progress__main{gap:.85rem;padding:1rem}.hub-progress__ring{width:3.5rem;height:3.5rem}.hub-progress__pct{font-size:.85rem}.hub-progress__resume{padding:.7rem 1rem}}
-  @media (prefers-reduced-motion:reduce){.hub-progress *{transition:none!important}}`;
+  @media (prefers-reduced-motion:reduce){.hub-progress *{transition:none!important}}
+  .hub-hp a{display:flex;align-items:center;gap:.7rem;width:100%;max-width:26rem;box-sizing:border-box;padding:.5rem .9rem;border:1px solid var(--sl-color-gray-5,#ddd);border-radius:.5rem;background:var(--sl-color-black,#fff);color:var(--sl-color-gray-2,#444);font-size:var(--sl-text-sm,.875rem);line-height:1.2;text-decoration:none;white-space:nowrap}
+  .hub-hp a:hover{border-color:var(--sl-color-gray-4,#999);color:var(--sl-color-white,#111)}
+  .hub-hp__label{flex:none;font-weight:700;color:var(--sl-color-white,#111)}
+  .hub-hp__bar{flex:1;min-width:3rem;height:.45rem;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--sl-color-gray-5,#ddd) 80%,transparent)}
+  .hub-hp__bar span{display:block;height:100%;border-radius:inherit;background:var(--sl-color-accent,#4f46e5);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .hub-hp a[data-done] .hub-hp__bar span{background:var(--sl-color-green,#16a34a)}
+  .hub-hp__num{flex:none;font-variant-numeric:tabular-nums}
+  .hub-hp__login{color:var(--sl-color-accent-high,#312e81);font-weight:600}
+  @media (max-width:50rem){.hub-hp a{gap:.45rem;padding:.4rem .6rem}.hub-hp__label{display:none}.hub-hp__login-tail{display:none}}`;
   const style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
@@ -68,7 +78,7 @@
     box.append(el('h2', {}, 'メモ'));
     const ta = el('textarea', { placeholder: 'このページのメモ（自分だけが見られます）', 'aria-label': 'このページのメモ' });
     ta.value = note?.body ?? '';
-    const status = el('p', { class: 'hub-muted' }, note ? `保存済み（${note.updated_at.slice(0, 10)}）` : 'マイページで一覧できます');
+    const status = el('p', { class: 'hub-muted' }, note ? `保存済み（${note.updated_at.slice(0, 10)}）` : '');
     let timer;
     ta.addEventListener('input', () => {
       status.textContent = '入力中…';
@@ -172,6 +182,32 @@
     return box;
   }
 
+  // ヘッダーの検索の枠に出す進み具合（どのページでも出す。押すとハンズオンのトップへ）
+  function headerProgress(data) {
+    const slot = document.getElementById('hub-header-progress');
+    if (!slot || !data.total) return;
+    const count = Math.min(data.viewed.length, data.total);
+    const pct = Math.round((count / data.total) * 100);
+    const done = Boolean(data.completedAt) || count >= data.total;
+    const a = el('a', { href: `/${slug}/`, title: `進み具合 ${count} / ${data.total} ページ（${pct}%）` });
+    if (done) a.setAttribute('data-done', '');
+    const bar = el('span', { class: 'hub-hp__bar', 'aria-hidden': 'true' });
+    const fill = el('span', { style: 'width:0' });
+    bar.append(fill);
+    a.append(el('span', { class: 'hub-hp__label' }, done ? '✓ 完了' : '進み具合'), bar, el('span', { class: 'hub-hp__num' }, `${count} / ${data.total}`));
+    slot.replaceChildren(a);
+    // 0 から伸びるように少し遅らせて入れる（タブが裏にあって requestAnimationFrame が止まっていても入るよう setTimeout）
+    setTimeout(() => (fill.style.width = `${pct}%`), 60);
+  }
+
+  function headerLogin() {
+    const slot = document.getElementById('hub-header-progress');
+    if (!slot) return;
+    const a = el('a', { href: `/login/?next=${encodeURIComponent(path)}` });
+    a.append(el('span', { class: 'hub-hp__login' }, 'ログイン'), el('span', { class: 'hub-hp__login-tail' }, 'して進み具合を記録する'));
+    slot.replaceChildren(a);
+  }
+
   async function run() {
     let res;
     try {
@@ -181,6 +217,7 @@
     }
     const main = content();
     if (res.status === 401) {
+      headerLogin();
       main?.append(loginBox());
       return;
     }
@@ -188,6 +225,7 @@
     const data = await res.json();
 
     const viewed = new Set(data.viewed);
+    headerProgress(data);
     for (const a of sidebarLinks()) if (viewed.has(new URL(a.href).pathname)) a.setAttribute('data-hub-viewed', '');
 
     if (path === `/${slug}/` && main) {
