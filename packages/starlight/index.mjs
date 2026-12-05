@@ -10,6 +10,7 @@
 //
 // ヘッダーの差し替えは SiteTitle（サイドナビゲーションの開閉ボタン + 扇 + 題名）と SocialIcons（マイページ／ハンズ音頭への案内 + GitHub）。
 // サイドナビゲーションの一番下に「ハンズオン一覧」のボタン（Sidebar.astro）。
+// 非公開（下書き・限定）のハンズオンは、本文の上に「非公開」の帯（Banner.astro）。
 // レイアウト（本文の幅・サイドナビゲーションの開閉・テーマや OS の切り替えをアイコンだけに）は styles.css。
 // 共有したときの題名（og:title）は「ページの題名 | ハンズオンの題名」（route-middleware.mjs）。
 // 検索の枠（Search）は Pages では Starlight の検索のまま。ハンズ音頭では @handsondo/shared が進み具合に替える。
@@ -39,6 +40,8 @@ export default function handsondo(options = {}) {
         const handson = readHandson(astroConfig.root);
         // ハンズ音頭に同じページがあるか（公開・公開済みのものだけ。限定公開や下書きは、だれでも開けるわけではない）
         const onHub = handson?.visibility === 'public' && handson?.status === 'published';
+        // 非公開（下書き・限定）のハンズオンは、各ページの上に「非公開」の帯を出す（Banner.astro）。handson.json が無ければ出さない
+        const restricted = handson && !onHub ? { status: handson.status ?? 'draft', visibility: handson.visibility ?? 'members' } : null;
 
         updateConfig({
           components: {
@@ -46,6 +49,7 @@ export default function handsondo(options = {}) {
             SiteTitle: '@handsondo/starlight/components/SiteTitle.astro',
             SocialIcons: '@handsondo/starlight/components/SocialIcons.astro',
             Sidebar: '@handsondo/starlight/components/Sidebar.astro',
+            Banner: '@handsondo/starlight/components/Banner.astro',
           },
           // 本文の幅・サイドナビゲーションの開閉・ヘッダーの切り替えをアイコンだけに（styles.css）
           customCss: [...(config.customCss ?? []), '@handsondo/starlight/styles.css'],
@@ -60,7 +64,7 @@ export default function handsondo(options = {}) {
           name: '@handsondo/starlight/config',
           hooks: {
             'astro:config:setup'({ updateConfig: updateAstroConfig }) {
-              const settings = { mode, hubSite, base, onHub };
+              const settings = { mode, hubSite, base, onHub, restricted };
               /** @type {Record<string, unknown>} */
               const astro = {
                 vite: {

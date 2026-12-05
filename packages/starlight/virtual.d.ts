@@ -8,6 +8,8 @@ declare module 'virtual:handsondo/config' {
     base: string;
     /** ハンズ音頭に同じページがあるか（handson.json が public かつ published） */
     onHub: boolean;
+    /** 非公開（public かつ published 以外）のときの状態。公開なら null */
+    restricted: { status: 'draft' | 'published'; visibility: 'public' | 'members' | 'unlisted' } | null;
   };
   export default config;
 }

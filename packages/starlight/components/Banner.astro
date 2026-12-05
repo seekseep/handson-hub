@@ -1,0 +1,37 @@
+---
+// 本文の上の帯。非公開（下書き・限定）のハンズオンでは「非公開」と、だれが見られるかを出す（横山さん 2026-12-05）。
+// 見られる人は Worker が絞るので、ここは見ている人に「一覧や検索には出ない」と分かってもらうための表示。
+// ページの frontmatter に banner があれば、Starlight の帯もそのまま下に出す。
+import Default from '@astrojs/starlight/components/Banner.astro';
+import config from 'virtual:handsondo/config';
+
+const r = config.restricted;
+const WHO = {
+  members: '閲覧権限のある人だけが見られます。',
+  unlisted: '限定公開 URL を知っている人と、閲覧権限のある人だけが見られます。',
+  public: '公開の設定ですが、下書きのあいだは管理者だけが見られます。',
+};
+const label = !r ? null : r.status === 'draft' ? '非公開（下書き）' : r.visibility === 'unlisted' ? '非公開（限定公開）' : '非公開（限定メンバー）';
+const note = !r ? null : r.status === 'draft' ? '管理者だけが見られます。' : (WHO[r.visibility] ?? WHO.members);
+---
+{r && (
+  <div class="hub-restricted" role="note" data-pagefind-ignore>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+    <strong>{label}</strong>
+    <span>このハンズオンは一覧や検索には出ません。{note}</span>
+  </div>
+)}
+<Default />
+<style>
+  .hub-restricted {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.25rem 0.5rem;
+    padding: 0.5rem var(--sl-nav-pad-x);
+    background: var(--sl-color-orange-low);
+    color: var(--sl-color-orange-high);
+    border-bottom: 1px solid var(--sl-color-orange);
+    font-size: var(--sl-text-sm);
+    line-height: var(--sl-line-height-headings);
+    text-align: center;
+  }
+  .hub-restricted svg { flex: none; }
+</style>
