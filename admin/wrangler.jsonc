@@ -27,8 +27,8 @@
     "HUB_SITE": "https://handsondo.dev",
     // Cloudflare Access（Zero Trust）のチームのドメインと、アプリ admin.handsondo.dev の AUD タグ（秘密ではない）。
     // Access のアプリを作ったあと、Zero Trust → Access → Applications → 管理アプリ → Overview の値を入れる
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
+    "ACCESS_TEAM_DOMAIN": "aged-leaf-7a30.cloudflareaccess.com",
+    "ACCESS_AUD": "215609edf70eb054866dd42045b30febc8f180fe9993b6cc79423adbd79dcd3b"
   },
   // 手元では ACCESS_DEV_EMAIL を .env.development から読む（本番には入れない）
   "secrets": {
