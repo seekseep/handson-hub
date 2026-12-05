@@ -1,6 +1,7 @@
 {
   // 管理アプリ（admin.handsondo.dev）。学習者サイト（../wrangler.jsonc）とは別の Worker で、同じ D1 を使う。
-  // 手元: pnpm --filter admin dev（http://localhost:5174。ログインは学習者サイトの pnpm run dev:worker 側で行う）
+  // 入れる人は Cloudflare Access で絞る（Zero Trust のアプリ admin.handsondo.dev。README「管理アプリ」）
+  // 手元: pnpm --filter admin dev（http://localhost:5174。Access の代わりに .env.development の ACCESS_DEV_EMAIL）
   // デプロイ: pnpm --filter admin run deploy（vite build → wrangler deploy）
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "handsondo-admin",
@@ -24,13 +25,18 @@
   ],
   "vars": {
     "HUB_SITE": "https://handsondo.dev",
-    "ADMIN_SITE": "https://admin.handsondo.dev"
+    // Cloudflare Access（Zero Trust）のチームのドメインと、アプリ admin.handsondo.dev の AUD タグ（秘密ではない）。
+    // Access のアプリを作ったあと、Zero Trust → Access → Applications → 管理アプリ → Overview の値を入れる
+    "ACCESS_TEAM_DOMAIN": "",
+    "ACCESS_AUD": ""
   },
-  // 学習者サイトと同じ値（ログインの cookie を読むため BETTER_AUTH_SECRET、管理者の判定に ADMIN_EMAILS）
-  // 本番: pnpm run secrets:push（ルート）で学習者サイトと一緒に入れる
+  // 手元では ACCESS_DEV_EMAIL を .env.development から読む（本番には入れない）
   "secrets": {
-    "required": ["BETTER_AUTH_SECRET", "ADMIN_EMAILS"]
+    "required": []
   },
   "routes": [{ "pattern": "admin.handsondo.dev", "custom_domain": true }],
+  // Access を通らずに Worker を開ける道を作らない（*.workers.dev・プレビュー URL を出さない）
+  "workers_dev": false,
+  "preview_urls": false,
   "observability": { "enabled": true }
 }
