@@ -1,44 +1,65 @@
+"""ハンズ音頭のブランドのアセットを作る。
+  python3 brand/src/build.py <fontsource の noto-sans-jp/files のディレクトリ>
+出力: brand/assets/*.svg, brand/tokens/tokens.json（W3C Design Tokens、Penpot に読み込める）, brand/tokens/tokens.css
+PNG（favicon・OGP）は brand/src/render.cjs で SVG から書き出す。"""
 import json, os, sys
-sys.path.insert(0, os.path.dirname(__file__))
-from fan import mark_matsuri, mark_hiraku, mark_nigiwai
-OUT=sys.argv[1]
-VB='-22 2 144 88'
+HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
+from fan import mark_matsuri
+from outline import outline
+FONTS=sys.argv[1]; ROOT=os.path.dirname(HERE)
+T=json.load(open(f'{HERE}/tokens.source.json'))
+L={k:v['value'] for k,v in T['light'].items()}; D={k:v['value'] for k,v in T['dark'].items()}
+os.makedirs(f'{ROOT}/assets',exist_ok=True); os.makedirs(f'{ROOT}/tokens',exist_ok=True)
+VB=(-22,2,144,88)  # マークの外枠（扇の縁の外側まで）
+def mark(shu,paper,sumi,kin): return mark_matsuri(dict(shu=shu,paper=paper,sumi=sumi,kin=kin))
+def svg(inner,vb,w,h,title):
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{" ".join(map(str,vb))}" width="{w}" height="{h}" role="img" aria-label="{title}">\n<title>{title}</title>\n{inner}\n</svg>\n'
 V={
- 'a':dict(name='祭り扇',en='matsuri',
-   desc='朱と白の祭り扇。墨の骨と金の要で、和のきちんと感を出す',
-   colors=dict(shu='#D9381E',shu_strong='#B42D17',shu_soft='#FBE3DC',sumi='#231815',paper='#FFFFFF',bg='#FBF7F0',kin='#B8902F',line='#E8DFD2',ink='#231815',muted='#6B5E55'),
-   dark=dict(shu='#F0664A',bg='#17110F',card='#221A17',ink='#F5EEE6',muted='#B3A497',line='#3A2E28'),
-   font='Noto Serif JP',fontw=900,body='Noto Sans JP',mark=mark_matsuri),
- 'b':dict(name='ひらく扇',en='hiraku',
-   desc='5 枚の羽が一枚ずつひらく扇。学びが一歩ずつ進むことを、進み具合の表示にもそのまま使う',
-   colors=dict(shu='#E8452C',shu_strong='#C23219',shu_soft='#FDE7E2',ink='#1C1917',paper='#FFFFFF',bg='#FFFFFF',line='#E7E5E4',muted='#57534E'),
-   dark=dict(shu='#FF6A4D',bg='#0F0D0C',card='#1C1917',ink='#F5F5F4',muted='#A8A29E',line='#2E2A27'),
-   font='Noto Sans JP',fontw=800,body='Noto Sans JP',mark=mark_hiraku),
- 'c':dict(name='にぎわい扇',en='nigiwai',
-   desc='丸みのある扇に山吹の縁と三つの点。音頭のリズムとにぎわいを、明るく親しみやすく',
-   colors=dict(shu='#EE4B23',shu_strong='#C9380F',shu_soft='#FFE6DC',yamabuki='#F6B40E',ai='#1E3A5F',paper='#FFFFFF',bg='#FFF9F2',line='#F0E2D6',ink='#2A1F1A',muted='#6E5D52'),
-   dark=dict(shu='#FF6B45',bg='#141019',card='#201A26',ink='#FFF4EC',muted='#C2B2A6',line='#352C3D'),
-   font='M PLUS Rounded 1c',fontw=800,body='M PLUS Rounded 1c',mark=mark_nigiwai),
+ 'color':      dict(m=(L['shu'],L['paper'],L['sumi'],L['kin']), text=L['sumi'], note='標準。白・生成りの地に'),
+ 'reverse':    dict(m=(L['shu'],L['paper'],L['paper'],L['kin']), text=L['paper'], note='墨・暗い地に（骨と縁を白に）'),
+ 'mono-sumi':  dict(m=(L['sumi'],L['paper'],L['sumi'],L['sumi']), text=L['sumi'], note='1 色で刷るとき（墨）'),
+ 'mono-white': dict(m=(L['paper'],'none',L['paper'],L['paper']), text=L['paper'], note='朱の地・写真の上に（白 1 色）'),
 }
-def svg(inner,vb=VB,w=None,h=None):
-    wh=f' width="{w}" height="{h}"' if w else ''
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}"{wh}>\n{inner}\n</svg>\n'
 for k,v in V.items():
-    d=os.path.join(OUT,k); os.makedirs(d,exist_ok=True)
-    c=v['colors']; m=v['mark'](c)
-    open(f'{d}/mark.svg','w').write(svg(m,w=144,h=88))
-    # 横組みロゴ: マーク + ハンズ音頭
-    logo=f'<g transform="translate(22,6)">{m}</g>\n<text x="186" y="72" font-family="{v["font"]}" font-weight="{v["fontw"]}" font-size="58" fill="{c["ink"] if "ink" in c else c["sumi"]}" letter-spacing="2">ハンズ音頭</text>'
-    open(f'{d}/logo.svg','w').write(svg(logo,vb='0 0 500 100',w=500,h=100))
-    # favicon: 朱の角丸に白い扇（簡略）
-    fc=dict(c); fc.update(shu=c['paper'],paper=c['shu'],sumi=c['paper'],kin=c['paper'],ink=c['shu'],line=c['paper'],yamabuki=c['shu'],ai=c['shu'])
-    fav=f'<rect x="-22" y="-26" width="144" height="144" rx="30" fill="{c["shu"]}"/><g transform="translate(50,48) scale(0.78) translate(-50,-48)">{v["mark"](fc)}</g>'
-    open(f'{d}/favicon.svg','w').write(svg(fav,vb='-22 -26 144 144',w=64,h=64))
-    # トークン（W3C Design Tokens 形式。Penpot の Tokens に読み込める）
-    tok={'color':{n:{'$type':'color','$value':x} for n,x in c.items()},
-         'color-dark':{n:{'$type':'color','$value':x} for n,x in v['dark'].items()},
-         'font':{'heading':{'$type':'fontFamilies','$value':v['font']},'body':{'$type':'fontFamilies','$value':v['body']},
-                 'heading-weight':{'$type':'fontWeights','$value':str(v['fontw'])}}}
-    open(f'{d}/tokens.json','w').write(json.dumps(tok,ensure_ascii=False,indent=2))
-json.dump({k:{kk:vv for kk,vv in v.items() if kk!='mark'} for k,v in V.items()},open(f'{OUT}/variants.json','w'),ensure_ascii=False,indent=1)
-print('ok')
+    m=mark(*v['m'])
+    open(f'{ROOT}/assets/mark-{k}.svg','w').write(svg(m,VB,144,88,'ハンズ音頭'))
+    d,w=outline('ハンズ音頭',800,58,files_dir=FONTS,tracking=2)
+    # 横組み: マーク高さ 88 → 文字の高さはマークの約 0.66。マークと文字の間はマークの高さの 0.3
+    tx=144+26; W=round(tx+w+4)
+    inner=f'<g transform="translate(22,-2)">{m}</g>\n<path transform="translate({tx},68)" d="{d}" fill="{v["text"]}"/>'
+    open(f'{ROOT}/assets/logo-{k}.svg','w').write(svg(inner,(0,0,W,88),W,88,'ハンズ音頭'))
+# favicon / アプリのアイコン: 生成りの角丸に標準のマーク
+fav=f'<rect x="-22" y="-26" width="144" height="144" rx="30" fill="{L["kinari"]}"/>\n<g transform="translate(50,48) scale(1.05) translate(-50,-48)">{mark(L["shu"],L["paper"],L["sumi"],L["kin"])}</g>'
+open(f'{ROOT}/assets/favicon.svg','w').write(svg(fav,(-22,-26,144,144),64,64,'ハンズ音頭'))
+# OGP の既定画像（1200x630）: 朱の地に白い箱とロゴ
+d,w=outline('ハンズ音頭',800,96,files_dir=FONTS,tracking=3)
+d2,w2=outline('手を動かして学ぶ、無料のハンズオン教材',700,40,files_dir=FONTS)
+og=f'''<rect width="1200" height="630" fill="{L["shu"]}"/>
+<rect x="128" y="143" width="960" height="360" fill="{L["sumi"]}"/>
+<rect x="112" y="127" width="960" height="360" fill="{L["paper"]}" stroke="{L["sumi"]}" stroke-width="6"/>
+<g transform="translate(200,190) scale(1.6)"><g transform="translate(22,-2)">{mark(L["shu"],L["paper"],L["sumi"],L["kin"])}</g></g>
+<path transform="translate(500,330)" d="{d}" fill="{L["sumi"]}"/>
+<path transform="translate({592-w2/2+0:.0f},430)" d="{d2}" fill="{L["sumi-muted"]}"/>'''
+open(f'{ROOT}/assets/og-default.svg','w').write(svg(og,(0,0,1200,630),1200,630,'ハンズ音頭'))
+# トークン
+tok={'color':{k:{'$type':'color','$value':v['value'],'$description':f'{v["name"]}: {v["use"]}'} for k,v in T['light'].items()},
+     'color-dark':{k:{'$type':'color','$value':v} for k,v in D.items()},
+     'font':{'family':{'$type':'fontFamilies','$value':T['font']['family']},
+             **{k:{'$type':'fontWeights','$value':str(v)} for k,v in T['font'].items() if k.startswith('weight')},
+             **{k:{'$type':'fontSizes','$value':v} for k,v in T['font'].items() if k.startswith('size')},
+             **{k:{'$type':'number','$value':v} for k,v in T['font'].items() if k.startswith('line')}},
+     'radius':{k:{'$type':'borderRadius','$value':v} for k,v in T['radius'].items()}}
+open(f'{ROOT}/tokens/tokens.json','w').write(json.dumps(tok,ensure_ascii=False,indent=2)+'\n')
+css=['/* ハンズ音頭のブランドのトークン。brand/src/build.py が tokens.source.json から作る。手で書き換えない */',':root {']
+css+= [f'  --hd-{k}: {v};' for k,v in L.items()]
+css+= [f'  --hd-font: {T["font"]["family"]};']+[f'  --hd-{k}: {v};' for k,v in T['font'].items() if k!='family']
+css+= [f'  --hd-radius-{k}: {v};' for k,v in T['radius'].items()]+[f'  --hd-shadow-box: {T["shadow"]["box"]};','}']
+css+= ['@media (prefers-color-scheme: dark) {','  :root {']+[f'    --hd-{k}: {v};' for k,v in D.items()]+['  }','}']
+open(f'{ROOT}/tokens/tokens.css','w').write('\n'.join(css)+'\n')
+# コントラスト（ガイドに載せる）
+def lum(h):
+    c=[int(h[i:i+2],16)/255 for i in (1,3,5)]; c=[x/12.92 if x<=0.03928 else ((x+0.055)/1.055)**2.4 for x in c]
+    return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]
+def cr(a,b): la,lb=sorted([lum(a),lum(b)],reverse=True); return (la+0.05)/(lb+0.05)
+pairs=[('sumi','kinari'),('sumi','paper'),('sumi-muted','paper'),('sumi-muted','kinari'),('shu-strong','paper'),('shu','paper'),('paper','shu'),('paper','shu-strong'),('shu-strong','shu-soft')]
+for a,b in pairs: print(f'{T["light"][a]["name"]} on {T["light"][b]["name"]}: {cr(L[a],L[b]):.2f}')

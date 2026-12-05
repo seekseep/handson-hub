@@ -1,5 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 2 144 88" width="144" height="88">
-<path d="M-15.78,54.06A70,70 0 0 1 -5.53,35.39L29.37,62.17A26,26 0 0 0 25.57,69.11Z" fill="#D9381E"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-22 -26 144 144" width="64" height="64" role="img" aria-label="ハンズ音頭">
+<title>ハンズ音頭</title>
+<rect x="-22" y="-26" width="144" height="144" rx="30" fill="#FBF7F0"/>
+<g transform="translate(50,48) scale(1.05) translate(-50,-48)"><path d="M-15.78,54.06A70,70 0 0 1 -5.53,35.39L29.37,62.17A26,26 0 0 0 25.57,69.11Z" fill="#D9381E"/>
 <path d="M-5.53,35.39A70,70 0 0 1 9.85,20.66L35.09,56.70A26,26 0 0 0 29.37,62.17Z" fill="#FFFFFF"/>
 <path d="M9.85,20.66A70,70 0 0 1 28.95,11.24L42.18,53.20A26,26 0 0 0 35.09,56.70Z" fill="#D9381E"/>
 <path d="M28.95,11.24A70,70 0 0 1 50.00,8.00L50.00,52.00A26,26 0 0 0 42.18,53.20Z" fill="#FFFFFF"/>
@@ -17,5 +19,5 @@
 <line x1="50" y1="78" x2="64.91" y2="56.70" stroke="#231815" stroke-width="3" stroke-linecap="round"/>
 <line x1="50" y1="78" x2="70.63" y2="62.17" stroke="#231815" stroke-width="3" stroke-linecap="round"/>
 <line x1="50" y1="78" x2="74.43" y2="69.11" stroke="#231815" stroke-width="3" stroke-linecap="round"/>
-<circle cx="50" cy="78" r="6" fill="#B8902F" stroke="#231815" stroke-width="2.5"/>
+<circle cx="50" cy="78" r="6" fill="#B8902F" stroke="#231815" stroke-width="2.5"/></g>
 </svg>

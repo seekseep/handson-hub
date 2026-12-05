@@ -1,0 +1,8 @@
+---
+// ハンズ音頭のマーク（扇）。正本は brand/assets/mark-color.svg（brand/README.md の「ロゴとマーク」）
+import svg from '../../../brand/assets/mark-color.svg?raw';
+interface Props { size?: number; class?: string }
+const { size = 40, class: cls } = Astro.props;
+const html = svg.replace(/ width="\d+" height="\d+" role="img" aria-label="[^"]*"/, ` width="${size}" height="${Math.round((size * 88) / 144)}" aria-hidden="true"`).replace(/<title>.*?<\/title>\n?/, '');
+---
+<span class={cls} set:html={html} />

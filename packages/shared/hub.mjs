@@ -33,8 +33,9 @@ export function hubHead(slug) {
   return tags;
 }
 
-/** Starlight のコンポーネント差し替え（フッターに広告枠と一覧への導線、ヘッダーに一覧へのリンク）。 */
+/** Starlight のコンポーネント差し替え（フッターに広告枠と一覧への導線、ヘッダーに一覧へのリンクと題名の前の扇のアイコン）。 */
 export const hubComponents = {
+  SiteTitle: '@handsondo/shared/components/HubSiteTitle.astro',
   Footer: '@handsondo/shared/components/HubFooter.astro',
   SocialIcons: '@handsondo/shared/components/HubSocialIcons.astro',
 };
