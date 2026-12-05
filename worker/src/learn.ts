@@ -93,7 +93,7 @@ export async function handleLearnApi(req: Request, env: Env, url: URL, user: Use
 const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
 
 /** /me/ マイページ: 学習中のハンズオン（最近見た順・進み具合・続きから）と、書いたメモの一覧 */
-export async function myPage(env: Env, user: User, admin: boolean): Promise<Response> {
+export async function myPage(env: Env, user: User): Promise<Response> {
   const [enr, notes] = await Promise.all([
     env.DB.prepare('SELECT slug, started_at, last_path, last_at, completed_at FROM enrollments WHERE user_id = ? ORDER BY last_at DESC')
       .bind(user.id)
@@ -136,7 +136,7 @@ export async function myPage(env: Env, user: User, admin: boolean): Promise<Resp
     'マイページ',
     `<style>.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:.5rem 0 0}.bar span{display:block;height:100%;background:var(--accent)}h3{font-size:1rem}</style>
     <div class="row" style="justify-content:space-between"><h1>マイページ</h1>
-    <div class="row"><span class="muted">${esc(user.name)}（${esc(user.email)}）</span>${admin ? `<a class="btn small" href="${esc(env.ADMIN_SITE)}">管理画面</a>` : ''}
+    <div class="row"><span class="muted">${esc(user.name)}（${esc(user.email)}）</span>
     <form method="post" action="/logout"><input type="hidden" name="next" value="/"><button class="btn small">ログアウト</button></form></div></div>
     <h2 style="margin:1.5rem 0 .75rem">学習中のハンズオン</h2>
     ${cards || '<p class="muted">まだありません。ハンズオンのページを開くと、ここに出ます。</p>'}

@@ -1,0 +1,18 @@
+---
+// カテゴリへのリンクを横に並べる（トップとカテゴリのページで共通）
+import { handsons, CATEGORIES } from '../lib/handsons.mjs';
+interface Props { current?: string }
+const { current = 'all' } = Astro.props;
+const used = Object.entries(CATEGORIES).filter(([k]) => handsons.some((h) => h.category === k));
+---
+<nav class="cats" aria-label="カテゴリ">
+  <a href="/#handsons" aria-current={current === 'all' ? 'page' : undefined}>すべて</a>
+  {used.map(([k, c]) => <a href={`/category/${k}/`} aria-current={current === k ? 'page' : undefined}>{c.label}</a>)}
+</nav>
+
+<style>
+  .cats { display: flex; gap: 0.5rem; overflow-x: auto; padding: 1.25rem 0 0.25rem; scrollbar-width: none; }
+  a { flex: none; border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 1rem; font-size: 0.9rem; font-weight: 600; color: var(--fg); text-decoration: none; background: var(--card); }
+  a:hover { border-color: var(--accent); color: var(--accent); }
+  a[aria-current='page'] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+</style>

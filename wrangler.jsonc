@@ -28,9 +28,7 @@
   ],
   "vars": {
     // 公開 URL（packages/shared/config.mjs の HUB_SITE と同じにする）
-    "HUB_SITE": "https://handsondo.dev",
-    // 管理アプリ（admin/）の URL。ログイン後に戻ってよい先・管理画面へのリンクに使う
-    "ADMIN_SITE": "https://admin.handsondo.dev"
+    "HUB_SITE": "https://handsondo.dev"
   },
   // シークレット。値は dotenvx で暗号化した .env.development（手元）・.env.production（本番）に置く。
   // 手元: pnpm run dev:worker（dotenvx run で環境変数に入れて wrangler dev がここに挙げた名前だけ読む）

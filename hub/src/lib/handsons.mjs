@@ -61,6 +61,8 @@ export const handsons = loadCatalog(ROOT)
   ...h,
   href: `/${h.slug}/`,
   categoryInfo: CATEGORIES[h.category] ?? { label: 'その他', color: '#6b7280' },
+  // 公開から 30 日以内は「新着」
+  isNew: Boolean(h.publishedAt) && Date.now() - Date.parse(h.publishedAt) < 30 * 24 * 60 * 60 * 1000,
   chapters: chapters(h.slug),
   lectures: countLectures(join(ROOT, 'handsons', h.slug, 'sections')),
 }));
