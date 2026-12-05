@@ -10,7 +10,7 @@
 //
 // ヘッダーの差し替えは SiteTitle（サイドナビゲーションの開閉ボタン + 扇 + 題名）と SocialIcons（マイページ／ハンズ音頭への案内 + GitHub）。
 // サイドナビゲーションの一番下に「ハンズオン一覧」のボタン（Sidebar.astro）。
-// 非公開（下書き・限定）のハンズオンは、本文の上に「非公開」の帯（Banner.astro）。
+// 非公開（下書き・限定）のハンズオンは、ヘッダーの題名の横に「下書き」「限定公開」などの印（SiteTitle.astro）と、本文の上に説明の帯（Banner.astro）。
 // レイアウト（本文の幅・サイドナビゲーションの開閉・テーマや OS の切り替えをアイコンだけに）は styles.css。
 // 共有したときの題名（og:title）は「ページの題名 | ハンズオンの題名」（route-middleware.mjs）。
 // 検索の枠（Search）は Pages では Starlight の検索のまま。ハンズ音頭では @handsondo/shared が進み具合に替える。
@@ -41,7 +41,7 @@ export default function handsondo(options = {}) {
         // ハンズ音頭に同じページがあるか（公開・公開済みのものだけ。限定公開や下書きは、だれでも開けるわけではない）
         const onHub = handson?.visibility === 'public' && handson?.status === 'published';
         // 非公開（下書き・限定）のハンズオンは、各ページの上に「非公開」の帯を出す（Banner.astro）。handson.json が無ければ出さない
-        const restricted = handson && !onHub ? { status: handson.status ?? 'draft', visibility: handson.visibility ?? 'members' } : null;
+        const restricted = handson && !onHub ? restrictedInfo(handson) : null;
 
         updateConfig({
           components: {
@@ -87,6 +87,18 @@ export default function handsondo(options = {}) {
       },
     },
   };
+}
+
+/**
+ * 非公開のハンズオンの表示用の文言。ヘッダーの印（SiteTitle.astro）と本文の上の帯（Banner.astro）で使う。
+ * 見られる人を絞るのは Worker。ここは見ている人に分かってもらうための表示。
+ */
+function restrictedInfo(h) {
+  const status = h.status ?? 'draft';
+  const visibility = h.visibility ?? 'members';
+  if (status !== 'published') return { status, visibility, label: '下書き', note: '管理者だけが見られます。' };
+  if (visibility === 'unlisted') return { status, visibility, label: '限定公開', note: '限定公開 URL を知っている人と、閲覧権限のある人だけが見られます。' };
+  return { status, visibility, label: '限定メンバー', note: '閲覧権限のある人だけが見られます。' };
 }
 
 /** リポジトリ直下の handson.json（site/ の 1 つ上）。無ければ null。 */
