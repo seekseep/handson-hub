@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 100" width="500" height="100">
+<g transform="translate(22,6)"><path d="M-16.03,51.29A72,72 0 0 1 -1.35,29.53L30.03,60.37A28,28 0 0 0 24.32,68.84Z" fill="#E8452C" stroke="#E8452C" stroke-width="3" stroke-linejoin="round"/>
+<path d="M5.18,23.65A72,72 0 0 1 28.35,11.33L41.58,53.30A28,28 0 0 0 32.57,58.09Z" fill="#E8452C" stroke="#E8452C" stroke-width="3" stroke-linejoin="round"/>
+<path d="M36.88,9.21A72,72 0 0 1 63.12,9.21L55.10,52.47A28,28 0 0 0 44.90,52.47Z" fill="#E8452C" stroke="#E8452C" stroke-width="3" stroke-linejoin="round"/>
+<path d="M71.65,11.33A72,72 0 0 1 94.82,23.65L67.43,58.09A28,28 0 0 0 58.42,53.30Z" fill="#E8452C" stroke="#E8452C" stroke-width="3" stroke-linejoin="round"/>
+<path d="M101.35,29.53A72,72 0 0 1 116.03,51.29L75.68,68.84A28,28 0 0 0 69.97,60.37Z" fill="#E8452C" stroke="#E8452C" stroke-width="3" stroke-linejoin="round"/>
+<line x1="50" y1="80" x2="26.79" y2="64.34" stroke="#1C1917" stroke-width="3.5" stroke-linecap="round"/>
+<line x1="50" y1="80" x2="36.85" y2="55.28" stroke="#1C1917" stroke-width="3.5" stroke-linecap="round"/>
+<line x1="50" y1="80" x2="50.00" y2="52.00" stroke="#1C1917" stroke-width="3.5" stroke-linecap="round"/>
+<line x1="50" y1="80" x2="63.15" y2="55.28" stroke="#1C1917" stroke-width="3.5" stroke-linecap="round"/>
+<line x1="50" y1="80" x2="73.21" y2="64.34" stroke="#1C1917" stroke-width="3.5" stroke-linecap="round"/>
+<circle cx="50" cy="80" r="7" fill="#1C1917"/></g>
+<text x="186" y="72" font-family="Noto Sans JP" font-weight="800" font-size="58" fill="#1C1917" letter-spacing="2">ハンズ音頭</text>
+</svg>
