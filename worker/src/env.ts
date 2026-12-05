@@ -5,8 +5,6 @@ export interface Env {
   DB: D1Database;
   /** 公開 URL（例: https://example.com）。ローカルでは .dev.vars で http://localhost:8787 */
   HUB_SITE: string;
-  /** 管理アプリの URL（管理画面へのリンク）。手元は .env.development で http://localhost:5174 */
-  ADMIN_SITE: string;
   /** 以下はシークレット（wrangler secret put） */
   BETTER_AUTH_SECRET: string;
   GOOGLE_CLIENT_ID: string;

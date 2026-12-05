@@ -101,7 +101,7 @@ dist/ の前に Worker（`worker/src/index.ts`）が立ち、すべてのリク�
 - 閲覧権限はメールアドレスに付ける。まだ登録していない人にも先に付けておける（その Google アカウントでログインした時点で見られる）
 - 限定公開 URL（`/s/<token>`）は期限つき。既定 30 日、発行するときに 7 日・90 日・無期限も選べる。開いた人はログインしなくても見られる。取り消すとすぐ見られなくなる
 - 限定のページには `X-Robots-Tag: noindex` を付け、広告・sitemap・トップの一覧には出さない
-- 管理画面は別のアプリ（下の「管理アプリ」）。`/admin/` に来たら管理アプリへ送る
+- 管理画面は別のアプリ（下の「管理アプリ」）。学習者サイトからはリンクしない
 - アカウントの画面（ログイン・ログアウト）は `/login/`、ログイン中のユーザーは `/api/me`（JSON）
 
 ### 管理アプリ（admin/）
@@ -182,7 +182,6 @@ Access のアプリを先に作ってからデプロイする（順番を逆に�
 | 名前 | 内容 |
 | --- | --- |
 | `HUB_SITE` | `.env.development` だけ `http://localhost:8787`（本番は wrangler.jsonc の値） |
-| `ADMIN_SITE` | `.env.development` だけ `http://localhost:5174`（本番は wrangler.jsonc の値 `https://admin.handsondo.dev`）。学習者サイトから管理画面へのリンク |
 | `ACCESS_DEV_EMAIL` | `.env.development` だけ。手元の管理アプリ（localhost）で管理者として扱うメール |
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32` で作る。手元と本番で別の値 |
 | `GOOGLE_CLIENT_ID`・`GOOGLE_CLIENT_SECRET` | 開発用・本番用の OAuth クライアント（開発用のリダイレクト URI は `http://localhost:8787/api/auth/callback/google`、本番用は `https://handsondo.dev/api/auth/callback/google`） |
