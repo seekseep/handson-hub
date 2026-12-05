@@ -1,0 +1,38 @@
+---
+// カテゴリのページの 1 行。左にサムネイル、右に題名・説明・作者・章とレクチャーの数・料金・バッジ。
+import { OPERATOR_NAME } from '@handsondo/shared/config';
+interface Props { h: any }
+const { h } = Astro.props;
+const meta = [h.chapters.length ? `${h.chapters.length} 章` : null, h.lectures ? `レクチャーの数: ${h.lectures}` : null, h.categoryInfo.label].filter(Boolean);
+---
+<li class="row">
+  <a href={h.href}>
+    <div class="thumb">{h.thumbnail && <img src={h.thumbnail} alt="" width="1200" height="675" loading="lazy" decoding="async" />}</div>
+    <div class="body">
+      <h3>{h.title}</h3>
+      <p class="desc">{h.description}</p>
+      <p class="by">{OPERATOR_NAME}</p>
+      <p class="meta">{meta.join(' ・ ')}</p>
+      <p class="price">無料</p>
+      <p class="badges">
+        {h.isNew && <span class="badge new">新着</span>}
+        {(h.tags ?? []).slice(0, 3).map((t: string) => <span class="badge line">{t}</span>)}
+      </p>
+    </div>
+  </a>
+</li>
+
+<style>
+  .row { list-style: none; border-bottom: 1px solid var(--line); }
+  a { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 1.25rem; padding: 1.25rem 0; color: inherit; text-decoration: none; }
+  .thumb { aspect-ratio: 16 / 9; border: 1px solid var(--line); overflow: hidden; background: var(--line); align-self: start; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  h3 { font-size: 1.15rem; line-height: 1.45; margin: 0 0 0.3rem; }
+  a:hover h3 { color: var(--accent); }
+  .desc { margin: 0 0 0.4rem; color: var(--fg); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .by, .meta { margin: 0.1rem 0; font-size: 0.82rem; color: var(--muted); }
+  .price { margin: 0.4rem 0 0; font-weight: 800; font-size: 1.15rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0; }
+  .badges:empty { display: none; }
+  @media (max-width: 640px) { a { grid-template-columns: 1fr; gap: 0.75rem; } }
+</style>

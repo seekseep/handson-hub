@@ -1,0 +1,33 @@
+---
+// 一覧のカード（トップページ用）。サムネイル → 題名 → 作者 → バッジ → 料金の順に縦に並べる。
+import { OPERATOR_NAME } from '@handsondo/shared/config';
+interface Props { h: any }
+const { h } = Astro.props;
+---
+<li class="card" data-category={h.category} data-search={`${h.title} ${h.description} ${h.categoryInfo.label} ${(h.tags ?? []).join(' ')}`}>
+  <a href={h.href}>
+    <div class="thumb">{h.thumbnail && <img src={h.thumbnail} alt="" width="1200" height="675" loading="lazy" decoding="async" />}</div>
+    <h3>{h.title}</h3>
+    <p class="by">{OPERATOR_NAME}</p>
+    <p class="badges">
+      {h.isNew && <span class="badge new">新着</span>}
+      <span class="badge cat" style={`--c:${h.categoryInfo.color}`}>{h.categoryInfo.label}</span>
+      {h.lectures > 0 && <span class="badge line">{h.lectures} レクチャー</span>}
+    </p>
+    <p class="price">無料</p>
+  </a>
+</li>
+
+<style>
+  .card { list-style: none; background: var(--card); border: 1px solid var(--line); border-radius: 16px; transition: box-shadow 0.15s; }
+  .card:hover { box-shadow: 0 6px 18px rgb(0 0 0 / 0.08); }
+  .card[hidden] { display: none; }
+  a { display: flex; flex-direction: column; height: 100%; padding: 14px; color: inherit; text-decoration: none; }
+  .thumb { aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: var(--line); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  h3 { font-size: 1.05rem; line-height: 1.45; margin: 0.75rem 0 0.2rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  a:hover h3 { color: var(--accent); }
+  .by { margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.7rem 0 0; }
+  .price { margin: auto 0 0; padding-top: 0.8rem; font-weight: 800; font-size: 1.1rem; }
+</style>
