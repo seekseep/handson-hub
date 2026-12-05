@@ -1,0 +1,15 @@
+{
+  "name": "@handsondo/starlight",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "各ハンズオン（Starlight）のグローバルヘッダー。GitHub Pages 版とハンズ音頭版で同じものを使う",
+  "exports": {
+    ".": "./index.mjs",
+    "./components/*": "./components/*"
+  },
+  "files": ["index.mjs", "virtual.d.ts", "components", "assets", "README.md"],
+  "peerDependencies": {
+    "@astrojs/starlight": ">=0.43",
+    "astro": ">=7"
+  }
+}

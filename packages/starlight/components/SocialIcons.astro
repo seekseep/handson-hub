@@ -1,0 +1,36 @@
+---
+// ヘッダー右側。元のアイコン（GitHub）の前に、ハンズ音頭へのリンクを足す。
+//   ハンズ音頭版: 「ハンズオン一覧」「マイページ」
+//   Pages 版    : 「ハンズオン一覧」（handsondo.dev）と「ハンズ音頭で記録する」
+//                 Pages ではログインできないので、進み具合・メモ・マイページは出さず、同じページをハンズ音頭で開く入口にする。
+//                 ハンズ音頭に載っていない（限定公開・下書き）ハンズオンは、ハンズ音頭のトップへ。
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+import config from 'virtual:handsondo/config';
+const hub = config.mode === 'hub';
+const samePage = config.onHub ? `${config.hubSite}${Astro.url.pathname}` : `${config.hubSite}/`;
+---
+{hub ? (
+  <>
+    <a class="hub-link" href="/">ハンズオン一覧</a>
+    <a class="hub-link" href="/me/">マイページ</a>
+  </>
+) : (
+  <>
+    <a class="hub-link" href={`${config.hubSite}/`}>ハンズオン一覧</a>
+    <a class="hub-cta" href={samePage} title="ハンズ音頭でログインすると、見たページ・続きから・メモが残せます">
+      ハンズ音頭で記録する
+    </a>
+  </>
+)}
+<Default />
+<style>
+  .hub-link { font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); text-decoration: none; white-space: nowrap; }
+  .hub-link:hover { color: var(--sl-color-white); }
+  .hub-cta {
+    font-size: var(--sl-text-sm); font-weight: 600; white-space: nowrap; text-decoration: none;
+    padding: 0.3rem 0.75rem; border-radius: 999px;
+    color: var(--sl-color-accent-high); border: 1px solid var(--sl-color-accent);
+  }
+  .hub-cta:hover { color: var(--sl-color-black); background: var(--sl-color-accent); }
+  @media (max-width: 50rem) { .hub-link { display: none; } }
+</style>

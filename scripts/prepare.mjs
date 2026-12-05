@@ -7,8 +7,10 @@
  *   node scripts/prepare.mjs <slug> ... # 指定したものだけ
  *
  * やること（.build/<slug>/ の側で）:
- *   - site/astro.config.mjs: site をまとめサイトのドメインに、head に共通タグ、Footer・SocialIcons を差し替え
- *   - site/package.json: name を handson-<slug> に、@handsondo/shared を依存に足す
+ *   - site/astro.config.mjs: site をまとめサイトのドメインに、head に共通タグ、Footer を差し替え、
+ *     共通ヘッダーのプラグイン（@handsondo/starlight）がまだ入っていなければ足す
+ *   - site/package.json: name を handson-<slug> に、@handsondo/shared・@handsondo/starlight をワークスペースのものにする
+ * ヘッダーがハンズ音頭版になるのは、build.mjs が HANDSONDO_BUILD=1 でビルドするから（packages/starlight/index.mjs）。
  *   - site/pnpm-lock.yaml・pnpm-workspace.yaml を消す（ルートの pnpm workspace で入れる）
  *
  * ビルド対象 = サブモジュール（.gitmodules）にあり、site/astro.config.mjs があり、公開範囲が出せるもの。
@@ -55,7 +57,14 @@ export function patchConfig(src, slug) {
   } else {
     src = src.replace(/(starlight\(\{\n)/, '$1      components: { ...hubComponents },\n');
   }
-  const missing = [imp.trim(), 'site: HUB_SITE', '...hubHead(', '...hubComponents'].filter((c) => !src.includes(c));
+  // 共通ヘッダー。教材の側でまだ入れていなければ足す（入れてあればそのまま使う）
+  if (!src.includes('@handsondo/starlight')) {
+    src = src.replace(/(import starlight from '@astrojs\/starlight';\n)/, "$1import handsondo from '@handsondo/starlight';\n");
+    // Starlight 直下の plugins（6 字下げ）。expressiveCode の plugins と取り違えないよう字下げで見分ける
+    if (/^ {6}plugins: \[/m.test(src)) src = src.replace(/^( {6}plugins: \[)/m, '$1handsondo(), ');
+    else src = src.replace(/(starlight\(\{\n)/, '$1      plugins: [handsondo()],\n');
+  }
+  const missing = [imp.trim(), 'site: HUB_SITE', '...hubHead(', '...hubComponents', 'handsondo()'].filter((c) => !src.includes(c));
   if (missing.length) throw new Error(`${slug}: astro.config.mjs の書き換えられなかった箇所 ${missing.join(', ')}`);
   return src;
 }
@@ -87,7 +96,7 @@ function prepare(slug) {
   const pkgFile = join(to, 'site/package.json');
   const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'));
   pkg.name = `handson-${slug}`;
-  pkg.dependencies = { ...pkg.dependencies, '@handsondo/shared': 'workspace:*' };
+  pkg.dependencies = { ...pkg.dependencies, '@handsondo/shared': 'workspace:*', '@handsondo/starlight': 'workspace:*' };
   delete pkg.packageManager;
   writeFileSync(pkgFile, JSON.stringify(pkg, null, 2) + '\n');
   rmSync(join(to, 'site/pnpm-lock.yaml'), { force: true });
