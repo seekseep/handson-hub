@@ -1,8 +1,9 @@
 ---
-// カテゴリのページの 1 行。左にサムネイル、右に題名・説明・章の数と想定の所要時間・バッジ。
+// カテゴリのページの 1 行。左にサムネイル、右に題名・説明・こんな人向け・章の数と想定の所要時間・バッジ（新着・難易度・タグ）。
+import Level from './Level.astro';
 interface Props { h: any }
 const { h } = Astro.props;
-const meta = [h.chapters.length ? `${h.chapters.length} 章` : null, h.durationLabel ? `所要時間 ${h.durationLabel}` : null, h.categoryInfo.label].filter(Boolean);
+const meta = [h.chapters.length ? `${h.chapters.length} 章` : null, h.durationLabel ? `所要時間 ${h.durationLabel}` : null].filter(Boolean);
 ---
 <li class="row">
   <a href={h.href}>
@@ -10,9 +11,11 @@ const meta = [h.chapters.length ? `${h.chapters.length} 章` : null, h.durationL
     <div class="body">
       <h3>{h.title}</h3>
       <p class="desc">{h.description}</p>
+      {h.audience && <p class="for"><span>こんな人向け</span>{h.audience}</p>}
       <p class="meta">{meta.join(' ・ ')}</p>
       <p class="badges">
         {h.isNew && <span class="badge new">新着</span>}
+        {h.level && <Level level={h.level} label={h.levelLabel} />}
         {(h.tags ?? []).slice(0, 3).map((t: string) => <span class="badge line">{t}</span>)}
       </p>
     </div>
@@ -27,6 +30,8 @@ const meta = [h.chapters.length ? `${h.chapters.length} 章` : null, h.durationL
   h3 { font-size: 1.15rem; line-height: 1.45; margin: 0 0 0.3rem; }
   a:hover h3 { color: var(--accent-text); }
   .desc { margin: 0 0 0.4rem; color: var(--fg); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .for { margin: 0 0 0.35rem; font-size: 0.88rem; }
+  .for span { display: inline-block; margin-right: 0.5rem; font-size: 0.75rem; font-weight: 700; color: var(--muted); }
   .meta { margin: 0.1rem 0; font-size: 0.82rem; color: var(--muted); }
   .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0; }
   .badges:empty { display: none; }

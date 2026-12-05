@@ -1,0 +1,17 @@
+---
+// 難易度のバッジ。3 つの点で段階を見せる（例: ●●○ 初級）。点は読み上げない
+interface Props { level: number; label: string }
+const { level, label } = Astro.props;
+---
+<span class="badge level" title={`難易度: ${label}`}>
+  <span class="dots" aria-hidden="true">{[1, 2, 3].map((n) => <i class={n <= level ? 'on' : ''} />)}</span>
+  <span class="sr">難易度 </span>{label}
+</span>
+
+<style>
+  .level { gap: 0.35rem; border: 1px solid var(--line); color: var(--fg); }
+  .dots { display: inline-flex; gap: 2px; }
+  i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+  i.on { background: var(--accent); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>

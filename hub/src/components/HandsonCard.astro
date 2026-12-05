@@ -1,9 +1,10 @@
 ---
-// 一覧のカード（トップページ用）。サムネイル → 題名 → 簡単な説明 → バッジ → 想定の所要時間の順に縦に並べる。
+// 一覧のカード（トップページ用）。サムネイル → 題名 → 簡単な説明 → バッジ（新着・カテゴリ・難易度）→ 想定の所要時間の順に縦に並べる。
+import Level from './Level.astro';
 interface Props { h: any }
 const { h } = Astro.props;
 ---
-<li class="card" data-category={h.category} data-search={`${h.title} ${h.description} ${h.categoryInfo.label} ${(h.tags ?? []).join(' ')}`}>
+<li class="card" data-category={h.category} data-search={`${h.title} ${h.description} ${h.categoryInfo.label} ${h.levelLabel ?? ''} ${h.audience ?? ''} ${(h.tags ?? []).join(' ')}`}>
   <a href={h.href}>
     <div class="thumb">{h.thumbnail && <img src={h.thumbnail} alt="" width="1200" height="675" loading="lazy" decoding="async" />}</div>
     <h3>{h.title}</h3>
@@ -11,6 +12,7 @@ const { h } = Astro.props;
     <p class="badges">
       {h.isNew && <span class="badge new">新着</span>}
       <span class="badge cat" style={`--c:${h.categoryInfo.color}`}>{h.categoryInfo.label}</span>
+      {h.level && <Level level={h.level} label={h.levelLabel} />}
     </p>
     {h.durationLabel && <p class="time"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>所要時間 {h.durationLabel}</p>}
   </a>

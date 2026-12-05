@@ -19,7 +19,7 @@ const jsonLd = {
   itemListElement: handsons.map((h, i) => ({
     '@type': 'ListItem',
     position: i + 1,
-    item: { '@type': 'Course', name: h.title, description: h.description, url: new URL(h.href, Astro.site).href, ...(h.thumbnail ? { image: new URL(h.thumbnail, Astro.site).href } : {}), inLanguage: 'ja', isAccessibleForFree: true, provider: { '@type': 'Organization', name: OPERATOR_NAME, url: OPERATOR_URL } },
+    item: { '@type': 'Course', name: h.title, description: h.description, url: new URL(h.href, Astro.site).href, ...(h.thumbnail ? { image: new URL(h.thumbnail, Astro.site).href } : {}), inLanguage: 'ja', isAccessibleForFree: true, ...(h.levelLabel ? { educationalLevel: h.levelLabel } : {}), ...(h.audience ? { audience: { '@type': 'Audience', audienceType: h.audience } } : {}), provider: { '@type': 'Organization', name: OPERATOR_NAME, url: OPERATOR_URL } },
   })),
 };
 ---
