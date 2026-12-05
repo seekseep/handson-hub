@@ -10,7 +10,6 @@ const FROM_ADDRESS = 'ハンズ音頭 お問い合わせフォーム <noreply@yo
 interface ContactInput {
   name: string;
   email: string;
-  company?: string;
   message: string;
   turnstileToken: string;
 }
@@ -20,22 +19,20 @@ const json = (status: number, body: unknown) =>
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** 向こうの contactSchema（zod）と同じ決まり。名前 100・メール 200・会社 200・本文 5000 文字まで */
+/** 名前 100・メール 200・本文 5000 文字まで（会社名の欄はなくした。送られてきても無視する） */
 function parse(raw: unknown): ContactInput | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
   const str = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
   const name = str(r.name);
   const email = str(r.email);
-  const company = str(r.company);
   const message = str(r.message);
   const turnstileToken = typeof r.turnstileToken === 'string' ? r.turnstileToken : '';
   if (!name || name.length > 100) return null;
   if (!EMAIL_RE.test(email) || email.length > 200) return null;
-  if (company.length > 200) return null;
   if (!message || message.length > 5000) return null;
   if (!turnstileToken) return null;
-  return { name, email, company: company || undefined, message, turnstileToken };
+  return { name, email, message, turnstileToken };
 }
 
 async function verifyTurnstile(secret: string, token: string, remoteIp: string | null): Promise<boolean> {
@@ -56,7 +53,6 @@ async function sendMail(apiKey: string, p: ContactInput, site: string): Promise<
     `日時: ${receivedAt}`,
     `お名前: ${p.name}`,
     `メール: ${p.email}`,
-    `会社名: ${p.company ?? '(未入力)'}`,
     '',
     p.message,
   ].join('\n');
