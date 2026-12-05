@@ -1,6 +1,7 @@
 ---
 import '../../../brand/tokens/tokens.css';
 import FanMark from '../components/FanMark.astro';
+import SearchBox from '../components/SearchBox.astro';
 import { HUB_NAME, ADSENSE_CLIENT, GA_MEASUREMENT_ID, OPERATOR_NAME, OPERATOR_URL } from '@handsondo/shared/config';
 // image: SNS で共有したときの画像（サイト内のパス、1200x630）。無ければサイトの既定の画像（brand の og-default）
 interface Props { title?: string; description: string; jsonLd?: object; image?: string; imageAlt?: string; }
@@ -47,10 +48,7 @@ const ogImageAlt = imageAlt ?? fullTitle;
     <header class="site-header">
       <div class="wrap">
         <a class="brand" href="/"><FanMark size={46} class="brand-mark" adaptive />{HUB_NAME}</a>
-        <form class="search" action="/" method="get" role="search">
-          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input type="search" name="q" placeholder="ハンズオンを探す" aria-label="ハンズオンを探す" />
-        </form>
+        <SearchBox />
         <nav><a href="/#handsons">ハンズオン一覧</a><a href="/about/">このサイトについて</a><a class="btn" href="/me/">マイページ</a></nav>
       </div>
     </header>
@@ -83,9 +81,6 @@ const ogImageAlt = imageAlt ?? fullTitle;
   .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 1.25rem; }
   .brand { display: inline-flex; align-items: center; gap: 0.55rem; font-weight: 800; font-size: 1.2rem; letter-spacing: 0.04em; color: var(--fg); text-decoration: none; white-space: nowrap; }
   .brand-mark { flex: none; display: block; }
-  .search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: 0.5rem; padding: 0 1rem; height: 44px; border: 1px solid var(--fg); border-radius: 999px; color: var(--muted); background: var(--bg); }
-  .search:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--fg); font: inherit; outline: none; }
   .site-header nav .btn { border: 1px solid var(--accent); color: var(--accent-text); font-weight: 700; padding: 0.4rem 0.9rem; border-radius: 4px; }
   @media (max-width: 760px) { .search { display: none; } }
   .site-header nav a { white-space: nowrap; }
