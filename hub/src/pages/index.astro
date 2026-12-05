@@ -11,7 +11,6 @@ const description =
 const used = Object.entries(CATEGORIES).filter(([k]) => handsons.some((h) => h.category === k));
 // 新しい順に 4 本
 const latest = [...handsons].sort((a, b) => String(b.publishedAt ?? '').localeCompare(String(a.publishedAt ?? ''))).slice(0, 4);
-const total = handsons.reduce((n, h) => n + h.lectures, 0);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
@@ -29,7 +28,7 @@ const jsonLd = {
     <div class="hero-box">
       <h1>ひらけば、わかる。<br />無料のハンズオン教材</h1>
       <p>{description}</p>
-      <p class="stats"><strong>{handsons.length}</strong> 本のハンズオン ・ <strong>{total}</strong> のレクチャー ・ すべて無料</p>
+      <p class="stats"><strong>{handsons.length}</strong> 本のハンズオン ・ すべて無料</p>
       <a class="cta" href="#handsons">ハンズオンを探す</a>
     </div>
     <div class="hero-art"><FanMark size={420} /></div>
