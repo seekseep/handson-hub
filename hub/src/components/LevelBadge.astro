@@ -1,0 +1,15 @@
+---
+// 難易度のバッジ。3 つの点で段階を見せ、横に呼び名（●●○ 初級）。呼び名は lib/handsons.mjs の LEVELS
+interface Props { level: number; label: string }
+const { level, label } = Astro.props;
+---
+<span class="badge level" title={`難易度: ${label}`}><span class="dots" aria-hidden="true">{[1, 2, 3].map((i) => <i class={i <= level ? 'on' : undefined} />)}</span><span class="sr">難易度 </span>{label}</span>
+
+<style>
+  .level { gap: 0.35rem; border: 1px solid var(--line); color: var(--fg); background: var(--card); }
+  .dots { display: inline-flex; gap: 2px; }
+  /* 塗った点 = 文字と同じ色、空の点 = 枠だけ（段階は呼び名でも分かるので、点は補助） */
+  i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--muted); box-sizing: border-box; }
+  i.on { background: var(--fg); border-color: var(--fg); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>

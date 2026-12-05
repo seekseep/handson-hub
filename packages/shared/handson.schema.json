@@ -7,8 +7,9 @@
   "properties": {
     "title": { "type": "string", "description": "一覧に出すタイトル" },
     "description": { "type": "string", "description": "一覧と OGP に出す 1 文" },
-    "category": { "enum": ["ai", "web", "backend", "security", "infra", "game", "office"] },
-    "tags": { "type": "array", "items": { "type": "string" } },
+    "category": { "enum": ["ai", "dev", "game", "office"], "description": "ai = AI 活用 / dev = システム開発 / game = ゲーム開発 / office = 業務効率化。前の web・backend・security・infra は、各リポジトリを直し終えるまでまとめサイトが dev として扱う" },
+    "level": { "enum": [1, 2, 3], "description": "難易度。1 = 入門 / 2 = 初級 / 3 = 中級（呼び名はまとめサイトの hub/src/lib/handsons.mjs の LEVELS で決める）。省略すると難易度を出さない" },
+    "audience": { "type": "string", "maxLength": 60, "description": "こんな人向け（対象者）の 1 文。40 字くらいまで（例: JavaScript の基本を終えて、Web アプリを一通り作ってみたい人）。省略すると出さない" },
     "publishedAt": { "type": ["string", "null"], "format": "date", "description": "公開日（YYYY-MM-DD）。ここから 1 か月たつと広告が出る（いちばん新しいハンズオンには出さない）" },
     "thumbnail": { "type": "string", "pattern": "\\.(jpg|png|webp)$", "description": "サムネイル画像のリポジトリ内のパス（例: thumbnail.jpg）。16:9・1200x675 くらい。省略するとまとめサイトの thumbnails/<slug>.jpg を使う" },
     "duration": { "type": "integer", "minimum": 1, "description": "想定の所要時間（分）。省略するとまとめサイトが LECTURE.md の文字数とコードの量から見積もる" },

@@ -3,7 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import HandsonRow from '../../components/HandsonRow.astro';
 import CategoryNav from '../../components/CategoryNav.astro';
-import { handsons, CATEGORIES } from '../../lib/handsons.mjs';
+import { handsons, CATEGORIES, LEVELS } from '../../lib/handsons.mjs';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -19,18 +19,51 @@ const list = handsons.filter((h) => h.category === key);
 // SNS で共有したときの画像（brand/src/build.py が作る。新しいカテゴリで画像がまだ無ければサイトの既定の画像）
 const ogImage = existsSync(join(process.cwd(), 'public/og', `category-${key}.png`)) ? `/og/category-${key}.png` : undefined;
 const description = `${cat.label}のハンズオン教材 ${list.length} 本。手を動かして学べて、すべて無料です。`;
+// 難易度で絞り込むボタン。このカテゴリにある難易度だけ、2 種類以上あるときに出す
+const levels = Object.entries(LEVELS).filter(([lv]) => list.some((h) => String(h.level) === lv));
 ---
 <Base title={`${cat.label}のハンズオン`} description={description} image={ogImage}>
   <div class="wrap">
     <CategoryNav current={key} />
     <h1>{cat.label}のハンズオン</h1>
-    <p class="count">{list.length} 件の結果</p>
+    <p class="count" aria-live="polite"><span data-count>{list.length}</span> 件の結果</p>
+    {levels.length > 1 && (
+      <div class="levels" role="group" aria-label="難易度で絞り込む">
+        <button type="button" data-level="" aria-pressed="true">すべて</button>
+        {levels.map(([lv, l]) => <button type="button" data-level={lv} aria-pressed="false">{l.label}</button>)}
+      </div>
+    )}
     <ul class="list">{list.map((h) => <HandsonRow h={h} />)}</ul>
   </div>
 </Base>
+
+<script>
+  // 難易度で絞り込む（?level=1 で開いても同じ）
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('.levels button')];
+  const rows = [...document.querySelectorAll<HTMLElement>('.list > li')];
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  function apply(level: string) {
+    if (level && !buttons.some((b) => b.dataset.level === level)) level = '';
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.level === level)));
+    let n = 0;
+    rows.forEach((r) => { const ok = !level || r.dataset.level === level; r.hidden = !ok; if (ok) n++; });
+    if (count) count.textContent = String(n);
+    const url = new URL(location.href);
+    if (level) url.searchParams.set('level', level); else url.searchParams.delete('level');
+    history.replaceState(null, '', url);
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.level ?? '')));
+  if (buttons.length) apply(new URLSearchParams(location.search).get('level') ?? '');
+</script>
 
 <style>
   h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 1.5rem 0 0.25rem; }
   .count { color: var(--muted); margin: 0 0 0.5rem; font-weight: 700; }
   .list { padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  .list > :global(li[hidden]) { display: none; }
+  .levels { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.9rem; }
+  .levels button { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.3rem 0.9rem; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--fg); cursor: pointer; }
+  .levels button:hover { border-color: var(--accent); color: var(--accent-text); }
+  .levels button[aria-pressed='true'] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+  .levels button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>

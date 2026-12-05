@@ -1,20 +1,22 @@
 ---
-// カテゴリのページの 1 行。左にサムネイル、右に題名・説明・章の数と想定の所要時間・バッジ。
+// カテゴリのページの 1 行。左にサムネイル、右に題名・説明・難易度と章の数と想定の所要時間・こんな人向け。
+import LevelBadge from './LevelBadge.astro';
 interface Props { h: any }
 const { h } = Astro.props;
-const meta = [h.chapters.length ? `${h.chapters.length} 章` : null, h.durationLabel ? `所要時間 ${h.durationLabel}` : null, h.categoryInfo.label].filter(Boolean);
+const meta = [h.chapters.length ? `${h.chapters.length} 章` : null, h.durationLabel ? `所要時間 ${h.durationLabel}` : null].filter(Boolean);
 ---
-<li class="row">
+<li class="row" data-level={h.level ?? undefined}>
   <a href={h.href}>
     <div class="thumb">{h.thumbnail && <img src={h.thumbnail} alt="" width="1200" height="675" loading="lazy" decoding="async" />}</div>
     <div class="body">
       <h3>{h.title}</h3>
       <p class="desc">{h.description}</p>
-      <p class="meta">{meta.join(' ・ ')}</p>
-      <p class="badges">
+      <p class="meta">
         {h.isNew && <span class="badge new">新着</span>}
-        {(h.tags ?? []).slice(0, 3).map((t: string) => <span class="badge line">{t}</span>)}
+        {h.levelInfo && <LevelBadge level={h.level} label={h.levelInfo.label} />}
+        {meta.length > 0 && <span>{meta.join(' ・ ')}</span>}
       </p>
+      {h.audience && <p class="audience"><span>こんな人向け</span>{h.audience}</p>}
     </div>
   </a>
 </li>
@@ -27,8 +29,8 @@ const meta = [h.chapters.length ? `${h.chapters.length} 章` : null, h.durationL
   h3 { font-size: 1.15rem; line-height: 1.45; margin: 0 0 0.3rem; }
   a:hover h3 { color: var(--accent-text); }
   .desc { margin: 0 0 0.4rem; color: var(--fg); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .meta { margin: 0.1rem 0; font-size: 0.82rem; color: var(--muted); }
-  .badges { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0; }
-  .badges:empty { display: none; }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0.1rem 0; font-size: 0.82rem; color: var(--muted); }
+  .audience { margin: 0.45rem 0 0; font-size: 0.88rem; color: var(--fg); }
+  .audience span { margin-right: 0.5rem; padding-right: 0.5rem; border-right: 1px solid var(--line); font-size: 0.78rem; font-weight: 700; color: var(--muted); }
   @media (max-width: 640px) { a { grid-template-columns: 1fr; gap: 0.75rem; } }
 </style>

@@ -13,7 +13,10 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
-const DEFAULTS = { tags: [], visibility: 'members', status: 'draft', publishedAt: null, category: null };
+const DEFAULTS = { visibility: 'members', status: 'draft', publishedAt: null, category: null, level: null, audience: null };
+
+// 前のカテゴリ（7 つ）→ 今のカテゴリ（4 つ）。各リポジトリの handson.json を直し終えたら消す
+const OLD_CATEGORIES = { web: 'dev', backend: 'dev', security: 'dev', infra: 'dev' };
 
 function readJson(file) {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
@@ -51,6 +54,9 @@ export function loadCatalog(root = ROOT) {
     const own = readJson(join(dir, 'handson.json'));
     const meta = { ...DEFAULTS, ...(own ?? {}) };
     delete meta.$schema;
+    delete meta.tags; // 自由入力のタグはやめた（カテゴリと難易度で探す）
+    meta.category = OLD_CATEGORIES[meta.category] ?? meta.category;
+    if (![1, 2, 3].includes(meta.level)) meta.level = null;
     const thumbFile = thumbnailFile(root, slug, dir, own);
     return {
       slug,
