@@ -30,7 +30,7 @@ a{color:var(--accent-strong)}.wrap{max-width:1120px;margin:0 auto;padding:0 16px
 .site-header nav,.site-footer nav{display:flex;align-items:center;gap:1rem;font-size:.9rem;flex-wrap:wrap}
 .site-header nav a,.site-footer nav a{color:var(--muted);text-decoration:none;white-space:nowrap}
 .site-header nav a.btn{border:1px solid var(--accent);color:var(--accent);font-weight:700;padding:.4rem .9rem;border-radius:var(--hd-radius-box)}
-@media (max-width:600px){.site-header nav a.wide{display:none}}
+
 main{flex:1;padding:32px 0 64px}h1{font-size:1.5rem;line-height:var(--hd-line-height-heading);margin:0 0 1rem}h2{font-size:1.15rem;margin:0}
 .site-footer{border-top:1px solid var(--line);padding:2rem 0;color:var(--muted);font-size:.85rem}.site-footer p{margin:.5rem 0 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--hd-radius-card);padding:16px 20px;margin:0 0 16px}
@@ -47,7 +47,7 @@ code{font-size:.85rem;word-break:break-all}
 .notice{padding:.6rem 1rem;border-radius:var(--hd-radius-box);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:var(--accent-soft);margin-bottom:16px}
 </style></head><body>
 <header class="site-header"><div class="wrap"><a class="brand" href="/">${mark(46)}ハンズ音頭</a>
-<nav><a class="wide" href="/#handsons">ハンズオン一覧</a><a class="wide" href="/about/">このサイトについて</a><a class="btn" href="/me/">マイページ</a></nav></div></header>
+<nav><a class="btn" href="/me/">マイページ</a></nav></div></header>
 <main><div class="wrap">${body}</div></main>
 <footer class="site-footer"><div class="wrap">
 <nav><a href="/about/">このサイトについて</a><a href="/about/#contact">お問い合わせ</a><a href="/privacy/">プライバシーポリシー</a><a href="${OPERATOR_URL}" rel="noopener">${OPERATOR_NAME}</a></nav>

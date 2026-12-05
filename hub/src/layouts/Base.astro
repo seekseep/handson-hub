@@ -49,7 +49,7 @@ const ogImageAlt = imageAlt ?? fullTitle;
       <div class="wrap">
         <a class="brand" href="/"><FanMark size={46} class="brand-mark" adaptive />{HUB_NAME}</a>
         <SearchBox />
-        <nav><a href="/#handsons">ハンズオン一覧</a><a href="/about/">このサイトについて</a><a class="btn" href="/me/">マイページ</a></nav>
+        <nav><a class="btn" href="/me/">マイページ</a></nav>
       </div>
     </header>
     <main><slot /></main>
@@ -84,7 +84,6 @@ const ogImageAlt = imageAlt ?? fullTitle;
   .site-header nav .btn { border: 1px solid var(--accent); color: var(--accent-text); font-weight: 700; padding: 0.4rem 0.9rem; border-radius: 4px; }
   @media (max-width: 760px) { .search { display: none; } }
   .site-header nav a { white-space: nowrap; }
-  @media (max-width: 600px) { .site-header nav a[href='/about/'], .site-header nav a[href='/#handsons'] { display: none; } }
   .site-header nav { flex-wrap: nowrap !important; }
   .site-header nav, .site-footer nav { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; font-size: 0.9rem; }
   .site-header nav a, .site-footer nav a { color: var(--muted); text-decoration: none; }
