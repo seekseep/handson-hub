@@ -7,7 +7,7 @@
   "properties": {
     "title": { "type": "string", "description": "一覧に出すタイトル" },
     "description": { "type": "string", "description": "一覧と OGP に出す 1 文" },
-    "category": { "enum": ["ai", "system", "game", "office", "web", "backend", "security", "infra"], "description": "ai = AI 活用 / system = システム開発 / game = ゲーム開発 / office = 業務効率化。web・backend・security・infra は古い値で、まとめサイトは system として扱う" },
+    "category": { "enum": ["ai", "system", "game", "office"], "description": "ai = AI 活用 / system = システム開発 / game = ゲーム開発 / office = 業務効率化" },
     "level": { "enum": [1, 2, 3], "description": "難易度。1 = 入門 / 2 = 初級 / 3 = 中級（呼び名はまとめサイトの hub/src/lib/handsons.mjs の LEVELS）" },
     "audience": { "type": "string", "maxLength": 60, "description": "こんな人向け、の 1 文（40 字くらいまで）。例: JavaScript の基本を終えて、Web アプリを一通り作ってみたい人" },
     "tags": { "type": "array", "items": { "type": "string" } },
