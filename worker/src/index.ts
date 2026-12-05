@@ -55,7 +55,7 @@ export default {
 
     if (path === '/login/google') {
       const res = await auth.api.signInSocial({
-        body: { provider: 'google', callbackURL: safeNext(url.searchParams.get('next'), env.ADMIN_SITE), errorCallbackURL: '/login/?error=1' },
+        body: { provider: 'google', callbackURL: safeNext(url.searchParams.get('next')), errorCallbackURL: '/login/?error=1' },
         headers: req.headers,
         asResponse: true,
       });
@@ -66,7 +66,7 @@ export default {
 
     if (path === '/logout') {
       if (req.method !== 'POST' || req.headers.get('Origin') !== url.origin) return redirect('/login/');
-      const next = safeNext(String((await req.formData()).get('next') || '/'), env.ADMIN_SITE);
+      const next = safeNext(String((await req.formData()).get('next') || '/'));
       const res = await auth.api.signOut({ headers: req.headers, asResponse: true });
       return copyCookies(res, redirect(next, 303));
     }
@@ -121,7 +121,7 @@ function logoutForm(label: string, next = '/') {
 }
 
 function loginPage(url: URL, env: Env, user: { name: string; email: string } | null, admin: boolean): Response {
-  const next = safeNext(url.searchParams.get('next'), env.ADMIN_SITE);
+  const next = safeNext(url.searchParams.get('next'));
   if (user) {
     return page(
       'アカウント',

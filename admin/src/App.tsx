@@ -1,4 +1,4 @@
-// 画面の枠（HeroUI Pro の AppLayout：左のサイドバー・上のバー）と、ログインしていない・管理者でないときの表示。
+// 画面の枠（HeroUI Pro の AppLayout：左のサイドバー・上のバー）と、Access を通っていないときの表示。
 // Pro は部品ごとのサブパスから読む（ルートから読むと全部品がバンドルに入る）
 import { AppLayout } from '@heroui-pro/react/app-layout';
 import { Navbar } from '@heroui-pro/react/navbar';
@@ -108,7 +108,7 @@ function TopBar({ me }: { me: Me }) {
   );
 }
 
-/** ログインしていない（401）・管理者ではない（403）・つながらない */
+/** Cloudflare Access を通っていない（401）・つながらない */
 function Gate({ error }: { error: Error | null }) {
   const e = error instanceof ApiError ? error : null;
   return (
@@ -118,22 +118,14 @@ function Gate({ error }: { error: Error | null }) {
           <Card.Title>ハンズ音頭 管理</Card.Title>
           <Card.Description>
             {e?.status === 401
-              ? '管理者の Google アカウントでログインしてください。'
-              : e?.status === 403
-                ? `${e.body.email ?? 'このアカウント'} は管理者ではありません。`
-                : '読み込めませんでした。時間をおいてもう一度お試しください。'}
+              ? 'Cloudflare Access の確認が切れました。読み込み直すと、もう一度確認の画面が出ます。'
+              : '読み込めませんでした。時間をおいてもう一度お試しください。'}
           </Card.Description>
         </Card.Header>
         <Card.Footer className="flex gap-2">
-          {e?.body.loginUrl ? (
-            <Button variant="primary" onPress={() => (window.location.href = e.body.loginUrl!)}>
-              ログイン
-            </Button>
-          ) : (
-            <Button variant="secondary" onPress={() => window.location.reload()}>
-              読み込み直す
-            </Button>
-          )}
+          <Button variant="primary" onPress={() => window.location.reload()}>
+            読み込み直す
+          </Button>
         </Card.Footer>
       </Card>
     </div>

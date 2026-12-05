@@ -49,7 +49,7 @@ export interface UserPage { page: number; pageSize: number; total: number; users
 export class ApiError extends Error {
   constructor(
     public status: number,
-    public body: { error?: string; loginUrl?: string; email?: string },
+    public body: { error?: string },
   ) {
     super(body.error ?? `HTTP ${status}`);
   }

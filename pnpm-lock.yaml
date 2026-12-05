@@ -17,9 +17,6 @@ importers:
 
   admin:
     dependencies:
-      '@handsondo/auth':
-        specifier: workspace:*
-        version: link:../packages/auth
       '@heroui-pro/react':
         specifier: ^1.0.1
         version: 1.0.1

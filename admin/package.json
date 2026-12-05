@@ -10,7 +10,6 @@
     "deploy": "pnpm run build && wrangler deploy"
   },
   "dependencies": {
-    "@handsondo/auth": "workspace:*",
     "@heroui-pro/react": "^1.0.1",
     "@heroui/react": "^3.2.8",
     "@heroui/styles": "^3.2.8",
