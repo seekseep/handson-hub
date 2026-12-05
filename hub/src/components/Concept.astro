@@ -1,0 +1,57 @@
+---
+// サイトのコンセプト。トップの最後と、カテゴリのページの最後（フッターのすぐ上）に出す。
+// 中央に大きな見出し、その下に丸いアイコン・見出し・説明の 3 列。
+const items = [
+  {
+    title: '手を動かして学ぶ',
+    text: '知識を身につけるから、AI を使った高度な作業も効率よく正確にできる',
+    icon: '<path d="M18 11V6a2 2 0 0 0-4 0"/><path d="M14 10V4a2 2 0 0 0-4 0v2"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
+  },
+  {
+    title: '人と一緒に学ぶ',
+    text: '続けられる。ひとりでは見つけられない観点に出会える。教えることで学べる',
+    icon: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  },
+  {
+    title: '資料を共有する',
+    text: '学ぶための資料をみんなで共有して、みんなの技術力を高める',
+    icon: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/>',
+  },
+];
+---
+<section class="concept" aria-labelledby="concept-title">
+  <div class="wrap">
+    <h2 id="concept-title">AI の時代だからこそ、<br class="sp" />手を動かして、人と学ぶ。</h2>
+    <ul>
+      {items.map((it) => (
+        <li>
+          <span class="icon"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={it.icon} /></span>
+          <strong>{it.title}</strong>
+          <span class="text">{it.text}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="links"><a href="/about/">ハンズ音頭について</a><a class="cta" href="/about/#with-yokoyama">ハンズオンの設計を相談する</a></p>
+  </div>
+</section>
+
+<style>
+  .concept { margin-top: 5rem; padding: 5rem 0 1rem; border-top: 1px solid var(--line); text-align: center; }
+  h2 { font-size: clamp(1.45rem, 3.2vw, 2.1rem); line-height: 1.4; margin: 0 auto 3.5rem; text-wrap: balance; }
+  .sp { display: none; }
+  ul { list-style: none; padding: 0; margin: 0 auto; max-width: 1040px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem 2.5rem; }
+  li { display: grid; justify-items: center; gap: 0.9rem; align-content: start; }
+  .icon { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: var(--accent); color: var(--on-accent); margin-bottom: 0.6rem; }
+  strong { font-size: 1.2rem; line-height: 1.5; }
+  .text { color: var(--muted); font-size: 0.95rem; line-height: 1.8; max-width: 22em; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.5rem; margin: 3.5rem 0 0; }
+  .links a { font-weight: 700; text-decoration: none; }
+  .cta { background: var(--accent); color: var(--on-accent) !important; padding: 0.7rem 1.5rem; border-radius: var(--hd-radius-box); }
+  .cta:hover { background: var(--accent-strong); }
+  @media (max-width: 760px) {
+    .concept { margin-top: 3.5rem; padding-top: 3.5rem; }
+    h2 { margin-bottom: 2.5rem; }
+    .sp { display: inline; }
+    ul { grid-template-columns: 1fr; gap: 2.75rem; }
+  }
+</style>

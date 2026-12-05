@@ -3,6 +3,7 @@
 import Base from '../../layouts/Base.astro';
 import HandsonRow from '../../components/HandsonRow.astro';
 import CategoryNav from '../../components/CategoryNav.astro';
+import Concept from '../../components/Concept.astro';
 import { handsons, CATEGORIES } from '../../lib/handsons.mjs';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,6 +28,7 @@ const description = `${cat.label}のハンズオン教材 ${list.length} 本。�
     <p class="count">{list.length} 件の結果</p>
     <ul class="list">{list.map((h) => <HandsonRow h={h} />)}</ul>
   </div>
+  <Concept />
 </Base>
 
 <style>
