@@ -1,11 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import { HUB_NAME, OPERATOR_NAME, OPERATOR_URL } from '@handsondo/shared/config';
+import HandsonCard from '../components/HandsonCard.astro';
+import CategoryNav from '../components/CategoryNav.astro';
 import { handsons, CATEGORIES } from '../lib/handsons.mjs';
 
 const description =
   'AI 活用・Web アプリ開発・セキュリティ・ゲーム開発・Excel VBA まで、手を動かして学べる無料のハンズオン教材をまとめました。サンプルコードのダウンロードつきで、手順どおりに進めれば完成します。';
 const used = Object.entries(CATEGORIES).filter(([k]) => handsons.some((h) => h.category === k));
+// 新しい順に 4 本
+const latest = [...handsons].sort((a, b) => String(b.publishedAt ?? '').localeCompare(String(a.publishedAt ?? ''))).slice(0, 4);
 const total = handsons.reduce((n, h) => n + h.lectures, 0);
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -19,83 +23,95 @@ const jsonLd = {
 };
 ---
 <Base description={description} jsonLd={jsonLd}>
-  <section class="hero">
-    <div class="wrap">
-      <h1>手を動かして学ぶ<br />ハンズオン教材 ハンズ音頭</h1>
+  <section class="wrap"><div class="hero">
+    <div class="hero-box">
+      <h1>手を動かして学ぶ、<br />無料のハンズオン教材</h1>
       <p>{description}</p>
       <p class="stats"><strong>{handsons.length}</strong> 本のハンズオン ・ <strong>{total}</strong> のレクチャー ・ すべて無料</p>
+      <a class="cta" href="#handsons">ハンズオンを探す</a>
     </div>
-  </section>
+    <div class="hero-art" aria-hidden="true">
+      {latest.slice(0, 3).map((h) => h.thumbnail && <img src={h.thumbnail} alt="" width="1200" height="675" />)}
+    </div>
+  </div></section>
 
   <section class="wrap" id="handsons">
-    <div class="filters" role="tablist" aria-label="カテゴリで絞り込む">
-      <button class="chip active" data-filter="all">すべて</button>
-      {used.map(([k, c]) => <button class="chip" data-filter={k} style={`--c:${c.color}`}>{c.label}</button>)}
+    <CategoryNav />
+    <p class="searching" hidden>「<span></span>」の検索結果 <a href="/#handsons">検索をやめる</a></p>
+
+    <div class="block" data-block="latest">
+      <h2>新しいハンズオン</h2>
+      <ul class="grid">{latest.map((h) => <HandsonCard h={h} />)}</ul>
     </div>
 
-    <ul class="grid">
-      {handsons.map((h) => (
-        <li class="card" data-category={h.category} style={`--c:${h.categoryInfo.color}`}>
-          <a class="card-link" href={h.href}>
-            {h.thumbnail && <img class="thumb" src={h.thumbnail} alt="" width="1200" height="675" loading="lazy" decoding="async" />}
-            <span class="cat">{h.categoryInfo.label}</span>
-            <h2>{h.title}</h2>
-            <p>{h.description}</p>
-          </a>
-          {h.chapters.length > 0 && (
-            <details>
-              <summary>{h.chapters.length} 章{h.lectures ? ` ・ ${h.lectures} レクチャー` : ''}</summary>
-              <ol>{h.chapters.map((c) => <li><a href={c.href}>{c.label}</a></li>)}</ol>
-            </details>
-          )}
-        </li>
-      ))}
-    </ul>
+    {used.map(([k, c]) => (
+      <div class="block">
+        <div class="block-head">
+          <h2>{c.label}</h2>
+          <a href={`/category/${k}/`}>すべて見る（{handsons.filter((h) => h.category === k).length}）</a>
+        </div>
+        <ul class="grid">{handsons.filter((h) => h.category === k).map((h) => <HandsonCard h={h} />)}</ul>
+      </div>
+    ))}
+    <p class="empty" hidden>見つかりませんでした。別のことばで探してみてください。</p>
   </section>
 
-  <section class="wrap how">
-    <h2>ハンズオンの進め方</h2>
-    <ol>
-      <li><strong>準備のページ</strong>を見て、使う道具を入れておきます。</li>
-      <li>章の順に、レクチャーを 1 つずつ進めます。各レクチャーには完成形のサンプルコードがあり、ダウンロードして見比べられます。</li>
-      <li>途中の ◯✕ クイズで、わかったかどうかを確かめます。</li>
-    </ol>
-  </section>
 </Base>
 
 <script>
-  const chips = document.querySelectorAll<HTMLButtonElement>('.chip');
-  const cards = document.querySelectorAll<HTMLElement>('.card');
-  chips.forEach((chip) =>
-    chip.addEventListener('click', () => {
-      chips.forEach((c) => c.classList.toggle('active', c === chip));
-      const f = chip.dataset.filter;
-      cards.forEach((card) => (card.hidden = f !== 'all' && card.dataset.category !== f));
-    }),
-  );
+  // ヘッダーの検索（?q=）で、題名・説明・カテゴリ・タグを絞り込む
+  const q = new URLSearchParams(location.search).get('q')?.trim().toLowerCase();
+  if (q) {
+    const input = document.querySelector<HTMLInputElement>('.search input');
+    if (input) input.value = q;
+    const banner = document.querySelector<HTMLElement>('.searching')!;
+    banner.hidden = false;
+    banner.querySelector('span')!.textContent = q;
+    document.querySelector<HTMLElement>('[data-block="latest"]')!.hidden = true;
+    let hits = 0;
+    document.querySelectorAll<HTMLElement>('.block:not([data-block])').forEach((block) => {
+      let n = 0;
+      block.querySelectorAll<HTMLElement>('.card').forEach((card) => {
+        const ok = (card.dataset.search ?? '').toLowerCase().includes(q);
+        card.hidden = !ok;
+        if (ok) n++;
+      });
+      block.hidden = n === 0;
+      hits += n;
+    });
+    document.querySelector<HTMLElement>('.empty')!.hidden = hits > 0;
+    document.getElementById('handsons')?.scrollIntoView();
+  }
 </script>
 
 <style>
-  .hero { padding: 3.5rem 0 2.5rem; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--card), var(--bg)); }
-  .hero h1 { font-size: clamp(1.8rem, 5vw, 2.8rem); line-height: 1.25; margin: 0 0 1rem; }
-  .hero p { max-width: 680px; color: var(--muted); margin: 0.5rem 0; }
-  .stats strong { color: var(--fg); font-size: 1.15em; }
-  .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 2rem 0 1.25rem; }
-  .chip { border: 1px solid var(--line); background: var(--card); color: var(--fg); border-radius: 999px; padding: 0.35rem 0.9rem; font: inherit; font-size: 0.9rem; cursor: pointer; }
-  .chip.active { background: var(--c, var(--fg)); border-color: var(--c, var(--fg)); color: #fff; }
-  .grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
-  .card { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; }
-  .card[hidden] { display: none; }
-  .card-link { display: block; padding: 1.1rem 1.2rem 0.6rem; color: inherit; text-decoration: none; flex: 1; }
-  .card-link:hover h2 { color: var(--accent); }
-  .thumb { display: block; width: calc(100% + 2.4rem); height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: -1.1rem -1.2rem 0.9rem; background: var(--line); }
-  .cat { font-size: 0.75rem; font-weight: 600; color: var(--c); }
-  .card h2 { font-size: 1.1rem; line-height: 1.4; margin: 0.25rem 0 0.5rem; }
-  .card p { font-size: 0.9rem; color: var(--muted); margin: 0; }
-  details { padding: 0 1.2rem 1rem; font-size: 0.85rem; }
-  summary { cursor: pointer; color: var(--muted); }
-  details ol { margin: 0.5rem 0 0; padding-left: 1.4rem; }
-  .how { margin-top: 3rem; }
-  .how h2 { font-size: 1.3rem; }
-  .how li { margin: 0.4rem 0; color: var(--muted); }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 2rem; margin-top: 1.5rem; padding: 3rem; border-radius: 20px;
+    background: linear-gradient(120deg, #b91c1c, #ef4444 60%, #f97316); color: #fff; }
+  .hero-box { background: #fff; color: #1c1917; border-radius: 12px; padding: 2rem; box-shadow: 0 12px 30px rgb(0 0 0 / 0.18); }
+  .hero h1 { font-size: clamp(1.6rem, 3.6vw, 2.4rem); line-height: 1.3; margin: 0 0 0.75rem; }
+  .hero-box p { color: #57534e; margin: 0.5rem 0; font-size: 0.95rem; }
+  .stats strong { color: #b91c1c; font-size: 1.15em; }
+  .cta { display: inline-block; margin-top: 0.75rem; background: #dc2626; color: #fff; font-weight: 700; padding: 0.6rem 1.2rem; border-radius: 8px; text-decoration: none; }
+  .cta:hover { background: #b91c1c; }
+  .hero-art { position: relative; height: 100%; min-height: 260px; }
+  .hero-art img { position: absolute; width: 62%; height: auto; border-radius: 10px; box-shadow: 0 10px 24px rgb(0 0 0 / 0.25); border: 3px solid #fff; }
+  .hero-art img:nth-child(1) { top: 0; left: 0; transform: rotate(-4deg); }
+  .hero-art img:nth-child(2) { top: 22%; right: 0; transform: rotate(3deg); }
+  .hero-art img:nth-child(3) { bottom: 0; left: 14%; transform: rotate(-1deg); }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; padding: 1rem; } .hero-box { padding: 1.25rem; } .hero-art { display: none; } }
+
+  .searching { margin: 1rem 0 0; font-weight: 700; }
+  .searching a { margin-left: 0.75rem; font-weight: 400; font-size: 0.9rem; }
+  .block { margin-top: 2.5rem; }
+  .block[hidden] { display: none; }
+  .block h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin: 0 0 1rem; }
+  .block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .block-head a { font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.25rem; }
+  /* 狭い画面では棚のように横にスクロールする */
+  @media (max-width: 640px) {
+    .grid { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 0.5rem; }
+    .grid > :global(li) { scroll-snap-align: start; }
+  }
+  .empty { margin-top: 2rem; color: var(--muted); }
 </style>
