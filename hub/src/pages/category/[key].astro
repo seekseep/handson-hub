@@ -1,0 +1,32 @@
+---
+// カテゴリごとの一覧。1 行に 1 本、左にサムネイル・右に説明を並べる。
+import Base from '../../layouts/Base.astro';
+import HandsonRow from '../../components/HandsonRow.astro';
+import CategoryNav from '../../components/CategoryNav.astro';
+import { handsons, CATEGORIES } from '../../lib/handsons.mjs';
+
+export function getStaticPaths() {
+  return Object.keys(CATEGORIES)
+    .filter((key) => handsons.some((h) => h.category === key))
+    .map((key) => ({ params: { key } }));
+}
+
+const { key } = Astro.params;
+const cat = CATEGORIES[key];
+const list = handsons.filter((h) => h.category === key);
+const description = `${cat.label}のハンズオン教材 ${list.length} 本。手を動かして学べて、すべて無料です。`;
+---
+<Base title={`${cat.label}のハンズオン`} description={description}>
+  <div class="wrap">
+    <CategoryNav current={key} />
+    <h1>{cat.label}のハンズオン</h1>
+    <p class="count">{list.length} 件の結果</p>
+    <ul class="list">{list.map((h) => <HandsonRow h={h} />)}</ul>
+  </div>
+</Base>
+
+<style>
+  h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); margin: 1.5rem 0 0.25rem; }
+  .count { color: var(--muted); margin: 0 0 0.5rem; font-weight: 700; }
+  .list { padding: 0; margin: 0; border-top: 1px solid var(--line); }
+</style>

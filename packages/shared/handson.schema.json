@@ -10,6 +10,7 @@
     "category": { "enum": ["ai", "web", "backend", "security", "infra", "game", "office"] },
     "tags": { "type": "array", "items": { "type": "string" } },
     "publishedAt": { "type": ["string", "null"], "format": "date", "description": "公開日（YYYY-MM-DD）。ここから 1 か月たつと広告が出る（いちばん新しいハンズオンには出さない）" },
+    "thumbnail": { "type": "string", "pattern": "\\.(jpg|png|webp)$", "description": "サムネイル画像のリポジトリ内のパス（例: thumbnail.jpg）。16:9・1200x675 くらい。省略するとまとめサイトの thumbnails/<slug>.jpg を使う" },
     "visibility": { "enum": ["public", "members", "unlisted"], "description": "public = 誰でも / members = 権限を付けたユーザーだけ / unlisted = 限定公開 URL を知っている人" },
     "status": { "enum": ["draft", "published"], "description": "draft のあいだはサイトに出さない" }
   },

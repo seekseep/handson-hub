@@ -31,8 +31,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   <body>
     <header class="site-header">
       <div class="wrap">
-        <a class="brand" href="/">{HUB_NAME}</a>
-        <nav><a href="/#handsons">ハンズオン一覧</a><a href="/about/">このサイトについて</a><a href="/me/">マイページ</a></nav>
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">音</span>{HUB_NAME}</a>
+        <form class="search" action="/" method="get" role="search">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="search" name="q" placeholder="ハンズオンを探す" aria-label="ハンズオンを探す" />
+        </form>
+        <nav><a href="/#handsons">ハンズオン一覧</a><a href="/about/">このサイトについて</a><a class="btn" href="/me/">マイページ</a></nav>
       </div>
     </header>
     <main><slot /></main>
@@ -46,24 +50,37 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 </html>
 <style is:global>
   :root {
-    --bg: #fafaf9; --fg: #1c1917; --muted: #57534e; --line: #e7e5e4; --card: #ffffff; --accent: #2563eb;
+    --bg: #ffffff; --fg: #1c1917; --muted: #57534e; --line: #e7e5e4; --card: #ffffff;
+    --accent: #dc2626; --accent-strong: #b91c1c; --accent-soft: #fee2e2; --on-accent: #ffffff;
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #0c0a09; --fg: #f5f5f4; --muted: #a8a29e; --line: #292524; --card: #1c1917; --accent: #60a5fa; }
+    :root { --bg: #0c0a09; --fg: #f5f5f4; --muted: #a8a29e; --line: #292524; --card: #1c1917;
+      --accent: #f87171; --accent-strong: #fca5a5; --accent-soft: #450a0a; --on-accent: #1c0606; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.7; }
   a { color: var(--accent); }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
-  .site-header { border-bottom: 1px solid var(--line); background: var(--card); }
-  .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 1rem; }
-  .brand { font-weight: 700; color: var(--fg); text-decoration: none; white-space: nowrap; }
+  .site-header { border-bottom: 1px solid var(--line); background: var(--card); box-shadow: 0 2px 6px rgb(0 0 0 / 0.05); position: sticky; top: 0; z-index: 10; }
+  .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 1.25rem; }
+  .brand { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 800; font-size: 1.15rem; color: var(--fg); text-decoration: none; white-space: nowrap; }
+  .brand-mark { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-size: 0.95rem; }
+  .search { flex: 1; max-width: 520px; display: flex; align-items: center; gap: 0.5rem; padding: 0 1rem; height: 44px; border: 1px solid var(--fg); border-radius: 999px; color: var(--muted); background: var(--bg); }
+  .search:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--fg); font: inherit; outline: none; }
+  .site-header nav .btn { border: 1px solid var(--accent); color: var(--accent); font-weight: 700; padding: 0.4rem 0.9rem; border-radius: 6px; }
+  @media (max-width: 760px) { .search { display: none; } }
   .site-header nav a { white-space: nowrap; }
-  @media (max-width: 480px) { .site-header nav a[href='/about/'] { display: none; } }
-  .site-header nav, .site-footer nav { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.9rem; }
+  @media (max-width: 600px) { .site-header nav a[href='/about/'], .site-header nav a[href='/#handsons'] { display: none; } }
+  .site-header nav { flex-wrap: nowrap !important; }
+  .site-header nav, .site-footer nav { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; font-size: 0.9rem; }
   .site-header nav a, .site-footer nav a { color: var(--muted); text-decoration: none; }
   .site-footer { border-top: 1px solid var(--line); margin-top: 4rem; padding: 2rem 0; color: var(--muted); font-size: 0.85rem; }
+  .badge { display: inline-flex; align-items: center; font-size: 0.75rem; font-weight: 700; line-height: 1.6; padding: 0.1rem 0.5rem; border-radius: 4px; }
+  .badge.new { background: var(--accent); color: var(--on-accent); }
+  .badge.cat { background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); }
+  .badge.line { border: 1px solid var(--line); color: var(--muted); font-weight: 500; }
   .prose { max-width: 760px; margin: 2.5rem auto; padding: 0 16px; }
   .prose h1 { font-size: 1.8rem; line-height: 1.3; }
 </style>
