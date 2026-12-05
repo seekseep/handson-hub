@@ -8,6 +8,8 @@
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
+  // ブランドの色（brand/tokens/tokens.css）と扇の SVG を、Worker の画面に文字列として読み込む（worker/src/brand.ts）
+  "rules": [{ "type": "Text", "globs": ["**/*.css", "**/*.svg"], "fallthrough": true }],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
