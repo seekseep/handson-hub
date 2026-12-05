@@ -182,6 +182,7 @@ async function handson(env: Env, e: Entry) {
   ]);
   return json({
     ...entryInfo(e),
+    siteUrl: `${env.HUB_SITE}/${e.slug}/`,
     grants: grants.results.map((g) => ({ email: g.email, grantedBy: g.granted_by, createdAt: g.created_at, registered: g.user_name !== null, name: g.user_name })),
     links: links.results.map((l) => ({
       token: l.token,

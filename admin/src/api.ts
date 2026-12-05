@@ -39,6 +39,8 @@ export interface Link {
 }
 export interface Learner { email: string; name: string; startedAt: string; lastAt: string; completedAt: string | null; viewed: number }
 export interface HandsonDetail extends Omit<HandsonRow, 'grantCount' | 'activeLinkCount' | 'learnerCount'> {
+  /** 学習者サイトでの教材の URL（下書き・限定も、管理者としてログインしていれば開ける） */
+  siteUrl: string;
   grants: Grant[];
   links: Link[];
   learners: Learner[];
