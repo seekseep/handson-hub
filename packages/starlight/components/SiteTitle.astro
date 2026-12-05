@@ -2,6 +2,7 @@
 // ヘッダー左上。ハンズオン自身の題名の前に、サイドナビゲーションの開閉ボタンとハンズ音頭の扇のアイコンを足す（Pages 版・ハンズ音頭版で同じ）。
 // 開閉ボタンは画面が広いときだけ（狭い画面は Starlight のメニューボタン）。状態は <html data-hub-sidebar="closed"> と localStorage（index.mjs が描画前に戻す）。
 // 押すとハンズ音頭のトップへ（ハンズ音頭版は同じサイトの /、Pages 版は handsondo.dev）。
+// 非公開（下書き・限定）のハンズオンは、題名の横に「下書き」「限定公開」などの印を出す（文言は index.mjs の restrictedInfo）。
 // 扇は handsondo の brand/assets/mark-*.svg の写し（使い方は brand/README.md）。ハンズオンごとの見た目は変えない。
 import Default from '@astrojs/starlight/components/SiteTitle.astro';
 import config from 'virtual:handsondo/config';
@@ -20,6 +21,12 @@ const fan = `<span class="hub-fan-light">${icon(color)}</span><span class="hub-f
     <Fragment set:html={fan} />
   </a>
   <Default />
+  {config.restricted && (
+    <span class="hub-status" data-status={config.restricted.status} title={`非公開のハンズオンです。${config.restricted.note}`}>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+      {config.restricted.label}
+    </span>
+  )}
 </div>
 <script>
   const KEY = 'handsondo-sidebar';
@@ -54,6 +61,13 @@ const fan = `<span class="hub-fan-light">${icon(color)}</span><span class="hub-f
   .hub-fan :global(span) { display: flex; }
   .hub-fan :global(.hub-fan-dark), :global([data-theme='dark']) .hub-fan :global(.hub-fan-light) { display: none; }
   :global([data-theme='dark']) .hub-fan :global(.hub-fan-dark) { display: flex; }
+  .hub-status {
+    display: inline-flex; flex: none; align-items: center; gap: 0.25rem;
+    padding: 0.15rem 0.5rem; border-radius: 999px;
+    border: 1px solid var(--sl-color-orange);
+    background: var(--sl-color-orange-low); color: var(--sl-color-orange-high);
+    font-size: var(--sl-text-xs); font-weight: 700; line-height: 1.4; white-space: nowrap;
+  }
   .hub-fan { display: flex; flex: none; border-radius: 4px; }
   .hub-fan:hover { transform: rotate(-6deg); }
   .hub-fan:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }

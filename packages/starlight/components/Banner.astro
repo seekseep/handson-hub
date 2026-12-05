@@ -6,19 +6,12 @@ import Default from '@astrojs/starlight/components/Banner.astro';
 import config from 'virtual:handsondo/config';
 
 const r = config.restricted;
-const WHO = {
-  members: '閲覧権限のある人だけが見られます。',
-  unlisted: '限定公開 URL を知っている人と、閲覧権限のある人だけが見られます。',
-  public: '公開の設定ですが、下書きのあいだは管理者だけが見られます。',
-};
-const label = !r ? null : r.status === 'draft' ? '非公開（下書き）' : r.visibility === 'unlisted' ? '非公開（限定公開）' : '非公開（限定メンバー）';
-const note = !r ? null : r.status === 'draft' ? '管理者だけが見られます。' : (WHO[r.visibility] ?? WHO.members);
 ---
 {r && (
   <div class="hub-restricted" role="note" data-pagefind-ignore>
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-    <strong>{label}</strong>
-    <span>このハンズオンは一覧や検索には出ません。{note}</span>
+    <strong>非公開（{r.label}）</strong>
+    <span>このハンズオンは一覧や検索には出ません。{r.note}</span>
   </div>
 )}
 <Default />
