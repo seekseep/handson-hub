@@ -165,6 +165,7 @@ Access のアプリを先に作ってからデプロイする（順番を逆に�
 - ページの下にメモ欄（本人だけ、入力が止まって 1 秒で `PUT /api/notes`）。ログインしていない人には「ログインするとメモを残せる」案内
 - 全ページを見たら自動で完了にする
 - マイページ `/me/`: 学習中のハンズオン（最近見た順・進み具合・続きから）と、書いたメモの一覧
+- アカウントの削除 `/me/delete/`: マイページの下から入る確認の画面 → 本人のデータ（user・session・account・page_views・enrollments・notes）を消してログアウト。管理者が付けた閲覧権限（grants）は残す（worker/src/account.ts）
 - 全ページ数とページのタイトルは、ビルドした `dist/<slug>/` から `worker/generated/catalog.json` に書き出す
 - ページは `/<slug>/...` のパスで識別する。ページの場所を変えると記録とメモが切れるので、変えるときは D1 の `page_views`・`enrollments`・`notes` のパスを UPDATE でつなぎ直す
 

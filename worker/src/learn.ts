@@ -4,6 +4,7 @@ import { catalog, type Entry } from './catalog';
 import type { User } from './auth';
 import type { Env } from './env';
 import { esc, page } from './html';
+import { deleteSection } from './account';
 
 const MAX_NOTE = 10_000;
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -141,6 +142,7 @@ export async function myPage(env: Env, user: User): Promise<Response> {
     <h2 style="margin:1.5rem 0 .75rem">学習中のハンズオン</h2>
     ${cards || '<p class="muted">まだありません。ハンズオンのページを開くと、ここに出ます。</p>'}
     <h2 style="margin:2rem 0 .75rem">メモ（${notes.results.length}）</h2>
-    ${noteList || '<p class="muted">まだありません。各ページの下のメモ欄に書くと、ここに出ます。</p>'}`,
+    ${noteList || '<p class="muted">まだありません。各ページの下のメモ欄に書くと、ここに出ます。</p>'}
+    ${deleteSection()}`,
   );
 }
