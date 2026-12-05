@@ -1,4 +1,4 @@
-// Worker が返す画面（ログイン・権限なし・管理画面）の共通の見た目。トップページ（hub）に合わせる。
+// Worker が返す画面（ログイン・権限なし）の共通の見た目。トップページ（hub）に合わせる。
 export const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
@@ -36,13 +36,7 @@ code{font-size:.85rem;word-break:break-all}.notice{padding:.6rem 1rem;border-rad
 export const redirect = (location: string, status = 302) =>
   new Response(null, { status, headers: { Location: location, 'Cache-Control': 'no-store' } });
 
-/** ログイン後に戻る先。同じサイトの中のパスと、管理アプリ（adminSite）の URL だけ許す */
-export function safeNext(next: string | null, adminSite?: string): string {
-  if (next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\')) return next;
-  if (next && adminSite) {
-    try {
-      if (new URL(next).origin === new URL(adminSite).origin) return next;
-    } catch {}
-  }
-  return '/';
+/** ログイン後に戻る先。同じサイトの中のパスだけ許す */
+export function safeNext(next: string | null): string {
+  return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/';
 }

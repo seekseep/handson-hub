@@ -1,6 +1,6 @@
 // 管理アプリ（admin.handsondo.dev）の Worker。画面は React（src/）、ここは /api/* だけを受け持つ。
-// D1 は学習者サイトと同じ handsondo。ログインは学習者サイトの /login/ で行い、ここは cookie を読むだけ。
-//   - GET    /api/me                               ログイン中の管理者（ログインしていなければ 401 とログインの URL）
+// D1 は学習者サイトと同じ handsondo。入れる人は Cloudflare Access で絞る（access.ts）。学習者サイトのログインとは別。
+//   - GET    /api/me                               Access を通った管理者のメールアドレス
 //   - GET    /api/summary                          ダッシュボードの数字
 //   - GET    /api/handsons                         ハンズオンの一覧（公開範囲・権限の人数・有効な URL の数・学習者数）
 //   - GET    /api/handsons/:slug                   1 本の閲覧権限と限定公開 URL
@@ -9,7 +9,7 @@
 //   - POST   /api/handsons/:slug/links             限定公開 URL を発行する { label, days }（days が 0 なら無期限）
 //   - POST   /api/links/:token/revoke              限定公開 URL を取り消す
 //   - GET    /api/users?q=&page=                   登録しているユーザー
-import { createAuth, currentUser, isAdmin, type User } from '@handsondo/auth';
+import { accessUser, type AccessUser } from './access';
 import { catalog, type Entry } from './catalog';
 import type { Env } from './env';
 
@@ -46,11 +46,9 @@ export default {
     const url = new URL(req.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(req);
 
-    const user = await currentUser(createAuth(env), req);
-    if (!user) {
-      return json({ error: 'login', loginUrl: `${env.HUB_SITE}/login/?next=${encodeURIComponent(`${env.ADMIN_SITE}/`)}` }, 401);
-    }
-    if (!isAdmin(env, user)) return json({ error: 'forbidden', email: user.email }, 403);
+    // 入れる人は Cloudflare Access のポリシーで決める（横山さんの Cloudflare アカウントのメールだけ）
+    const user = await accessUser(req, env);
+    if (!user) return json({ error: 'access' }, 401);
 
     // 別のサイトから API を呼ばせない（画面は同じオリジンから JSON で呼ぶ）
     if (req.method !== 'GET' && req.headers.get('Origin') !== url.origin) return json({ error: 'forbidden' }, 403);
@@ -64,12 +62,12 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
-async function route(req: Request, env: Env, url: URL, admin: User): Promise<Response | null> {
+async function route(req: Request, env: Env, url: URL, admin: AccessUser): Promise<Response | null> {
   const parts = url.pathname.replace(/\/$/, '').split('/').slice(2).map(decodeURIComponent); // /api/<...>
   const m = req.method;
 
   if (m === 'GET' && parts[0] === 'me' && parts.length === 1) {
-    return json({ name: admin.name, email: admin.email, image: admin.image ?? null, hubSite: env.HUB_SITE });
+    return json({ name: admin.email, email: admin.email, image: null, hubSite: env.HUB_SITE });
   }
   if (m === 'GET' && parts[0] === 'summary' && parts.length === 1) return summary(env);
   if (m === 'GET' && parts[0] === 'users' && parts.length === 1) return users(env, url);

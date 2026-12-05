@@ -2,7 +2,6 @@
 //   - /api/auth/*        Better Auth（Google ログイン）
 //   - /login/            ログイン・ログアウト
 //   - /s/<token>         限定公開 URL
-//   - /admin/            管理アプリ（ADMIN_SITE、admin/）へ移した。来たら向こうへ送る
 //   - /api/me            ログイン中のユーザー（ページ側の表示用）
 //   - /api/contact       お問い合わせ（Turnstile → Resend で横山企画へメール。contact.ts）
 //   - /api/progress・/api/notes  見たページの記録・メモ（hub/public/_hub/learn.js から）
@@ -25,7 +24,7 @@ export default {
 
     // 公開のハンズオン・トップページは、ログインを確かめずにそのまま返す（速さと SEO は今と同じ）
     const entry = entryOf(path);
-    const special = path.startsWith('/api/') || path === '/login' || path.startsWith('/login/') || path.startsWith('/s/') || path === '/logout' || path === '/me' || path.startsWith('/me/') || path === '/admin' || path.startsWith('/admin/');
+    const special = path.startsWith('/api/') || path === '/login' || path.startsWith('/login/') || path.startsWith('/s/') || path === '/logout' || path === '/me' || path.startsWith('/me/');
     if (!special && (!entry || isPublic(entry))) return env.ASSETS.fetch(req);
 
     // お問い合わせはログインと関係ないので、D1 を読む前に返す
@@ -48,14 +47,14 @@ export default {
 
     if (path === '/me' || path === '/me/') {
       if (!user) return redirect(`/login/?next=${encodeURIComponent('/me/')}`);
-      return myPage(env, user, admin);
+      return myPage(env, user);
     }
 
-    if (path === '/login' || path === '/login/') return loginPage(url, env, user, admin);
+    if (path === '/login' || path === '/login/') return loginPage(url, user);
 
     if (path === '/login/google') {
       const res = await auth.api.signInSocial({
-        body: { provider: 'google', callbackURL: safeNext(url.searchParams.get('next'), env.ADMIN_SITE), errorCallbackURL: '/login/?error=1' },
+        body: { provider: 'google', callbackURL: safeNext(url.searchParams.get('next')), errorCallbackURL: '/login/?error=1' },
         headers: req.headers,
         asResponse: true,
       });
@@ -66,7 +65,7 @@ export default {
 
     if (path === '/logout') {
       if (req.method !== 'POST' || req.headers.get('Origin') !== url.origin) return redirect('/login/');
-      const next = safeNext(String((await req.formData()).get('next') || '/'), env.ADMIN_SITE);
+      const next = safeNext(String((await req.formData()).get('next') || '/'));
       const res = await auth.api.signOut({ headers: req.headers, asResponse: true });
       return copyCookies(res, redirect(next, 303));
     }
@@ -83,8 +82,6 @@ export default {
       );
     }
 
-    // 管理画面は別のアプリ（admin.handsondo.dev）になった
-    if (path === '/admin' || path.startsWith('/admin/')) return redirect(env.ADMIN_SITE, 301);
 
     if (!entry) return env.ASSETS.fetch(req); // /api/ のほかのパスなど
 
@@ -120,14 +117,14 @@ function logoutForm(label: string, next = '/') {
   return `<form method="post" action="/logout"><input type="hidden" name="next" value="${esc(next)}"><button class="btn">${esc(label)}</button></form>`;
 }
 
-function loginPage(url: URL, env: Env, user: { name: string; email: string } | null, admin: boolean): Response {
-  const next = safeNext(url.searchParams.get('next'), env.ADMIN_SITE);
+function loginPage(url: URL, user: { name: string; email: string } | null): Response {
+  const next = safeNext(url.searchParams.get('next'));
   if (user) {
     return page(
       'アカウント',
       `<h1>アカウント</h1>
       <div class="card"><p>${esc(user.name)}（${esc(user.email)}）でログインしています。</p>
-      <div class="row">${next !== '/' ? `<a class="btn primary" href="${esc(next)}">元のページへ戻る</a>` : ''}<a class="btn" href="/me/">マイページ</a>${admin ? `<a class="btn" href="${esc(env.ADMIN_SITE)}">管理画面</a>` : ''}${logoutForm('ログアウト')}</div></div>`,
+      <div class="row">${next !== '/' ? `<a class="btn primary" href="${esc(next)}">元のページへ戻る</a>` : ''}<a class="btn" href="/me/">マイページ</a>${logoutForm('ログアウト')}</div></div>`,
     );
   }
   return page(

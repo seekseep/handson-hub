@@ -119,7 +119,7 @@ dist/ の前に Worker（`worker/src/index.ts`）が立ち、すべてのリク�
 - 閲覧権限はメールアドレスに付ける。まだ登録していない人にも先に付けておける（その Google アカウントでログインした時点で見られる）
 - 限定公開 URL（`/s/<token>`）は期限つき。既定 30 日、発行するときに 7 日・90 日・無期限も選べる。開いた人はログインしなくても見られる。取り消すとすぐ見られなくなる
 - 限定のページには `X-Robots-Tag: noindex` を付け、広告・sitemap・トップの一覧には出さない
-- 管理画面は別のアプリ（下の「管理アプリ」）。`/admin/` に来たら管理アプリへ送る
+- 管理画面は別のアプリ（下の「管理アプリ」）。学習者サイトからはリンクしない
 - アカウントの画面（ログイン・ログアウト）は `/login/`、ログイン中のユーザーは `/api/me`（JSON）
 
 ### 管理アプリ（admin/）
@@ -127,8 +127,8 @@ dist/ の前に Worker（`worker/src/index.ts`）が立ち、すべてのリク�
 学習者サイトとは別の Worker（`handsondo-admin`）で、`https://admin.handsondo.dev` に出す。D1 は学習者サイトと同じ `handsondo` を使う（表の定義は `worker/migrations` だけが持つ）。
 
 - 画面は React + HeroUI と HeroUI Pro（`admin/src/`）、API は `admin/worker/index.ts`（`/api/*`）。枠は Pro の AppLayout・Sidebar・Navbar、ダッシュボードは KPI、一覧は DataGrid
-- 開けるのは `ADMIN_EMAILS` のメールでログインした人だけ。ログインは学習者サイトの `/login/` で行い、管理アプリは cookie を読むだけ（Google の OAuth クライアントは学習者サイトの 1 つのまま）
-- 本番は cookie を `handsondo.dev` 全体（サブドメインも）に付けるので、ログインが admin.handsondo.dev にも効く（`packages/auth` の `sharedCookieDomain`）
+- 入れる人は **Cloudflare Access** で絞る（横山さんの Cloudflare アカウントのメールだけ）。学習者サイトの Google ログインとは別で、管理アプリはそのログインを使わない
+- Worker は Access が付けるトークン（`Cf-Access-Jwt-Assertion`）の署名・AUD・期限を確かめる（`admin/worker/access.ts`）。`workers_dev: false`・`preview_urls: false` で Access を通らない入口を作らない
 - ダッシュボード（登録ユーザー・学習中の人・メモ・有効な URL）、ハンズオンごとの閲覧権限の付け外し・限定公開 URL の発行と取り消し・学習者、ユーザーの一覧と検索
 
 HeroUI Pro（`@heroui-pro/react`）は有料ライセンスのパッケージで、`pnpm install` のときに postinstall が HeroUI のサーバーから本体をダウンロードする。そのため入れる前に認証が要る（トークンはリポジトリに置かない）:
@@ -137,19 +137,22 @@ HeroUI Pro（`@heroui-pro/react`）は有料ライセンスのパッケージで
 - CI・別の機械で対話できないとき: [HeroUI のダッシュボード](https://heroui.pro/dashboard) で CI/CD トークンを作り、環境変数 `HEROUI_AUTH_TOKEN` に入れてから `pnpm install`
 - postinstall を動かすため `pnpm-workspace.yaml` の `allowBuilds` に `@heroui-pro/react`（と CLI がキーチェーンを読む `@zowe/secrets-for-zowe-sdk`）を入れてある。ログインせずに入れると中身が空のままになり、`admin` の build が失敗する
 
-手元では学習者サイト（ログイン用）と一緒に動かす。D1 は同じローカルの置き場（`.wrangler/state`）を使う:
+手元には Access が無いので、localhost からだけ `.env.development` の `ACCESS_DEV_EMAIL` の人として通す。D1 は学習者サイトと同じローカルの置き場（`.wrangler/state`）を使う:
 
 ```sh
-pnpm run dev:worker   # http://localhost:8787（ログインはこちら）
+pnpm exec dotenvx set ACCESS_DEV_EMAIL 'you@example.com' -f .env.development   # 最初に一度
 pnpm run dev:admin    # http://localhost:5174
 ```
 
-デプロイ（初回は Cloudflare に Worker `handsondo-admin` とカスタムドメイン admin.handsondo.dev ができる）:
+#### 初回の公開（1 回だけ）
 
-```sh
-pnpm run secrets:push   # 管理アプリにも BETTER_AUTH_SECRET・ADMIN_EMAILS を入れる
-pnpm run deploy:admin
-```
+1. Cloudflare の Zero Trust を開く（初めてならチーム名を決める。チームのドメインは `<チーム名>.cloudflareaccess.com`）
+2. ログインの方法（Settings → Authentication）は「One-time PIN」（メールに届くコードで入る）
+3. Access → Applications → Add → Self-hosted。ドメインは `admin.handsondo.dev`、ポリシーは Allow・Include「Emails」に横山さんの Cloudflare アカウントのメールだけ
+4. アプリの Overview にある「Application Audience (AUD) Tag」とチームのドメインを `admin/wrangler.jsonc` の `ACCESS_AUD`・`ACCESS_TEAM_DOMAIN` に書いて commit
+5. `pnpm run deploy:admin`（Worker `handsondo-admin` とカスタムドメイン admin.handsondo.dev ができる）
+
+Access のアプリを先に作ってからデプロイする（順番を逆にすると、デプロイからアプリを作るまでの間 API が 401 を返すだけで、中は見えない）。
 
 ### 学習機能
 
@@ -197,10 +200,10 @@ pnpm run deploy:admin
 | 名前 | 内容 |
 | --- | --- |
 | `HUB_SITE` | `.env.development` だけ `http://localhost:8787`（本番は wrangler.jsonc の値） |
-| `ADMIN_SITE` | `.env.development` だけ `http://localhost:5174`（本番は wrangler.jsonc・admin/wrangler.jsonc の値 `https://admin.handsondo.dev`） |
+| `ACCESS_DEV_EMAIL` | `.env.development` だけ。手元の管理アプリ（localhost）で管理者として扱うメール |
 | `BETTER_AUTH_SECRET` | `openssl rand -base64 32` で作る。手元と本番で別の値 |
 | `GOOGLE_CLIENT_ID`・`GOOGLE_CLIENT_SECRET` | 開発用・本番用の OAuth クライアント（開発用のリダイレクト URI は `http://localhost:8787/api/auth/callback/google`、本番用は `https://handsondo.dev/api/auth/callback/google`） |
-| `ADMIN_EMAILS` | 管理者のメール（カンマ区切り）。管理アプリを開ける人・下書きを見られる人 |
+| `ADMIN_EMAILS` | 管理者のメール（カンマ区切り）。学習者サイトで下書きを見られる人・管理画面へのリンクが出る人（管理アプリに入れる人は Cloudflare Access で決める） |
 | `TURNSTILE_SITE_KEY` | お問い合わせフォームの Cloudflare Turnstile のサイトキー（公開してよい値）。`.env.production` に入れてビルドする。空のあいだはフォームを出さず、横山企画のサイトのお問い合わせへ案内する |
 | `TURNSTILE_SECRET_KEY`・`RESEND_API_KEY` | お問い合わせ（`/api/contact`）用の任意のシークレット。横山企画のサイト（yokoyamakikaku.work）と同じく、Turnstile で確かめて Resend で info@yokoyamakikaku.work に送る。Turnstile のウィジェットのホスト名に `handsondo.dev` を入れる。`.env.production` に入っていれば `pnpm run secrets:push` が入れる |
 | `ADSENSE_CLIENT`・`GA_MEASUREMENT_ID` など | `.env.production` に。ビルドのときに読む（`pnpm run deploy` が dotenvx 経由でビルドする） |
