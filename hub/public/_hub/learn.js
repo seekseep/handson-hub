@@ -172,6 +172,34 @@
     return box;
   }
 
+  // ヘッダーの検索窓の場所に出す、小さい進み具合（packages/shared/components/HubHeaderProgress.astro）
+  function headerProgress(data) {
+    const slot = document.getElementById('hub-header-progress');
+    if (!slot) return;
+    slot.textContent = '';
+    if (!data) {
+      const a = el('a', { class: 'hub-hp__link', href: `/login/?next=${encodeURIComponent(path)}` });
+      const t = el('span', { class: 'hub-hp__login' });
+      t.append(el('u', {}, 'ログイン'), document.createTextNode('すると進み具合を記録できます'));
+      a.append(t);
+      slot.append(a);
+      return;
+    }
+    if (!data.total) return;
+    const count = Math.min(data.viewed.length, data.total);
+    const pct = Math.round((count / data.total) * 100);
+    if (data.completedAt || count >= data.total) slot.setAttribute('data-done', '');
+    const a = el('a', { class: 'hub-hp__link', href: `/${slug}/`, title: `進み具合 ${count} / ${data.total} ページ（${pct}%）` });
+    const bar = el('span', { class: 'hub-hp__bar' });
+    const fill = el('span', { style: 'width:0' });
+    bar.append(fill);
+    const cnt = el('span', { class: 'hub-hp__count' });
+    cnt.append(el('b', {}, `${pct}%`), document.createTextNode(` ${count}/${data.total}`));
+    a.append(el('span', { class: 'hub-hp__label' }, '進み具合'), bar, cnt);
+    slot.append(a);
+    requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = `${pct}%`; }));
+  }
+
   async function run() {
     let res;
     try {
@@ -181,11 +209,13 @@
     }
     const main = content();
     if (res.status === 401) {
+      headerProgress(null);
       main?.append(loginBox());
       return;
     }
     if (!res.ok) return;
     const data = await res.json();
+    headerProgress(data);
 
     const viewed = new Set(data.viewed);
     for (const a of sidebarLinks()) if (viewed.has(new URL(a.href).pathname)) a.setAttribute('data-hub-viewed', '');
