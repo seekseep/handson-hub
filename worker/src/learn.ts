@@ -1,6 +1,6 @@
 // 学習の記録（見たページ・進み具合・続きから・メモ）とマイページ。ログインしている人だけ。
 // ページ側は hub/public/_hub/learn.js が、ページを開くたびに POST /api/progress を 1 回呼ぶ。
-import { catalog, type Entry } from './catalog';
+import { catalog, isPublic, type Entry } from './catalog';
 import type { User } from './auth';
 import type { Env } from './env';
 import { esc, page } from './html';
@@ -94,7 +94,7 @@ export async function handleLearnApi(req: Request, env: Env, url: URL, user: Use
 const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
 
 /** /me/ マイページ: 学習中のハンズオン（最近見た順・進み具合・続きから）と、書いたメモの一覧 */
-export async function myPage(env: Env, user: User): Promise<Response> {
+export async function myPage(env: Env, user: User, admin = false): Promise<Response> {
   const [enr, notes] = await Promise.all([
     env.DB.prepare('SELECT slug, started_at, last_path, last_at, completed_at FROM enrollments WHERE user_id = ? ORDER BY last_at DESC')
       .bind(user.id)
@@ -161,6 +161,30 @@ export async function myPage(env: Env, user: User): Promise<Response> {
     ${cards || '<p class="muted">まだありません。ハンズオンのページを開くと、ここに出ます。</p>'}
     <h2 style="margin:2rem 0 .75rem">メモ（${notes.results.length}）</h2>
     ${noteList || '<p class="muted">まだありません。各ページの下のメモ欄に書くと、ここに出ます。</p>'}
+    ${admin ? restrictedSection() : ''}
     ${deleteSection()}`,
   );
+}
+
+const LABELS = { members: '限定メンバー', unlisted: '限定公開 URL', public: '公開' } as const;
+
+/**
+ * 管理者だけに出す、非公開（限定・下書き）のハンズオンの一覧。トップの一覧は静的で公開のものしか出さないので、
+ * 管理者が非公開のものを開く入口はここ。ビルドしていない（site/ が無い・下書きを外した）ものはリンクにしない。
+ */
+function restrictedSection(): string {
+  const list = Object.values(catalog).filter((e) => !isPublic(e));
+  if (!list.length) return '';
+  const rows = list
+    .map((e) => {
+      const built = Object.keys(e.pages ?? {}).length > 0;
+      const tags = [e.status === 'draft' ? '下書き' : '', LABELS[e.visibility] ?? e.visibility].filter(Boolean);
+      return `<li>${built ? `<a href="/${esc(e.slug)}/">${esc(e.title)}</a>` : `<span>${esc(e.title)}</span> <span class="muted">（まだページが無い）</span>`}
+        ${tags.map((t) => `<span class="tag">${esc(t)}</span>`).join(' ')}</li>`;
+    })
+    .join('');
+  return `<h2 style="margin:2rem 0 .75rem">非公開のハンズオン（管理者だけに表示）</h2>
+    <p class="muted">トップの一覧には出ないハンズオンです。下書きは管理者だけ、限定のものは閲覧権限か限定公開 URL がある人だけが見られます。</p>
+    <ul class="restricted">${rows}</ul>
+    <style>.restricted{padding-left:1.2rem;line-height:2}.restricted .tag{margin-left:.25rem}</style>`;
 }

@@ -16,7 +16,7 @@
  * ビルド対象 = サブモジュール（.gitmodules）にあり、site/astro.config.mjs があり、公開範囲が出せるもの。
  * 情報は各リポジトリの handson.json（packages/shared/catalog.mjs）。
  * members・unlisted も対象にする。見られる人の判定は Worker（worker/）がページを返す前に行う。
- * draft は INCLUDE_DRAFT=1 のときだけ対象にする（管理者だけが見られる。ビルドの時間を省くため既定では外す）。
+ * draft も対象にする（管理者だけが見られる。ほかの人には Worker が 404 を返す）。急ぐときは EXCLUDE_DRAFT=1 で外せる。
  */
 import { cpSync, existsSync, readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { basename, join, relative, resolve, dirname } from 'node:path';
@@ -26,7 +26,7 @@ import { loadCatalog } from '../packages/shared/catalog.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BUILD = join(ROOT, '.build');
 const handsons = loadCatalog(ROOT);
-const includeDraft = process.env.INCLUDE_DRAFT === '1';
+const includeDraft = process.env.EXCLUDE_DRAFT !== '1';
 
 // 写さないもの
 const SKIP_NAMES = new Set(['.git', '.github', '.gitmodules', 'node_modules', '.astro', 'dist', '.DS_Store', '.wrangler']);
@@ -77,7 +77,7 @@ export function targets(only = []) {
     if (only.length && !only.includes(h.slug)) continue;
     if (!h.fetched) skipped.push([h.slug, 'サブモジュールを取ってきていない（git submodule update --init）']);
     else if (!h.hasSite) skipped.push([h.slug, 'site/ がまだ無い']);
-    else if (h.status !== 'published' && !includeDraft) skipped.push([h.slug, '下書き（INCLUDE_DRAFT=1 で含める）']);
+    else if (h.status !== 'published' && !includeDraft) skipped.push([h.slug, '下書き（EXCLUDE_DRAFT=1 で外している）']);
     else ok.push(h);
   }
   return { ok, skipped };
