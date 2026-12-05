@@ -22,7 +22,7 @@ handsondo/
 ├── scripts/prepare.mjs         # handsons/<slug> を .build/<slug> に写して設定を当てる
 ├── scripts/build.mjs           # 全部ビルドして dist/ にまとめる
 ├── worker/                     # 前に立つ Worker（Google ログイン・公開範囲の判定・学習の記録）と D1 の表
-├── admin/                      # 管理アプリ（admin.handsondo.dev、React + HeroUI、別の Worker・同じ D1）
+├── admin/                      # 管理アプリ（admin.handsondo.dev、React + HeroUI / HeroUI Pro、別の Worker・同じ D1）
 ├── packages/auth/              # ログイン（Better Auth）の設定。worker/ と admin/ で共有
 └── wrangler.jsonc              # Cloudflare Workers（静的アセット）
 ```
@@ -108,10 +108,16 @@ dist/ の前に Worker（`worker/src/index.ts`）が立ち、すべてのリク�
 
 学習者サイトとは別の Worker（`handsondo-admin`）で、`https://admin.handsondo.dev` に出す。D1 は学習者サイトと同じ `handsondo` を使う（表の定義は `worker/migrations` だけが持つ）。
 
-- 画面は React + HeroUI（`admin/src/`）、API は `admin/worker/index.ts`（`/api/*`）
+- 画面は React + HeroUI と HeroUI Pro（`admin/src/`）、API は `admin/worker/index.ts`（`/api/*`）。枠は Pro の AppLayout・Sidebar・Navbar、ダッシュボードは KPI、一覧は DataGrid
 - 開けるのは `ADMIN_EMAILS` のメールでログインした人だけ。ログインは学習者サイトの `/login/` で行い、管理アプリは cookie を読むだけ（Google の OAuth クライアントは学習者サイトの 1 つのまま）
 - 本番は cookie を `handsondo.dev` 全体（サブドメインも）に付けるので、ログインが admin.handsondo.dev にも効く（`packages/auth` の `sharedCookieDomain`）
 - ダッシュボード（登録ユーザー・学習中の人・メモ・有効な URL）、ハンズオンごとの閲覧権限の付け外し・限定公開 URL の発行と取り消し・学習者、ユーザーの一覧と検索
+
+HeroUI Pro（`@heroui-pro/react`）は有料ライセンスのパッケージで、`pnpm install` のときに postinstall が HeroUI のサーバーから本体をダウンロードする。そのため入れる前に認証が要る（トークンはリポジトリに置かない）:
+
+- 手元の機械: 一度だけ `npx heroui-pro login`（ブラウザで GitHub ログイン。資格は OS のキーチェーンに入る）→ `pnpm install`。確認は `npx heroui-pro status`
+- CI・別の機械で対話できないとき: [HeroUI のダッシュボード](https://heroui.pro/dashboard) で CI/CD トークンを作り、環境変数 `HEROUI_AUTH_TOKEN` に入れてから `pnpm install`
+- postinstall を動かすため `pnpm-workspace.yaml` の `allowBuilds` に `@heroui-pro/react`（と CLI がキーチェーンを読む `@zowe/secrets-for-zowe-sdk`）を入れてある。ログインせずに入れると中身が空のままになり、`admin` の build が失敗する
 
 手元では学習者サイト（ログイン用）と一緒に動かす。D1 は同じローカルの置き場（`.wrangler/state`）を使う:
 
