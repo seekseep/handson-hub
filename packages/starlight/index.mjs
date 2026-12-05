@@ -9,6 +9,7 @@
 //   - HANDSONDO_BUILD=1（ハンズ音頭のビルド）→ 'hub'。マイページ・進み具合など（中身は @handsondo/shared が足す）
 //
 // ヘッダーの差し替えは SiteTitle（サイドナビゲーションの開閉ボタン + 扇 + 題名）と SocialIcons（マイページ／ハンズ音頭への案内 + GitHub）。
+// サイドナビゲーションの一番下に「ハンズオン一覧」のボタン（Sidebar.astro）。
 // レイアウト（本文の幅・サイドナビゲーションの開閉・テーマや OS の切り替えをアイコンだけに）は styles.css。
 // 検索の枠（Search）は Pages では Starlight の検索のまま。ハンズ音頭では @handsondo/shared が進み具合に替える。
 import { existsSync, readFileSync } from 'node:fs';
@@ -41,6 +42,7 @@ export default function handsondo(options = {}) {
             ...config.components,
             SiteTitle: '@handsondo/starlight/components/SiteTitle.astro',
             SocialIcons: '@handsondo/starlight/components/SocialIcons.astro',
+            Sidebar: '@handsondo/starlight/components/Sidebar.astro',
           },
           // 本文の幅・サイドナビゲーションの開閉・ヘッダーの切り替えをアイコンだけに（styles.css）
           customCss: [...(config.customCss ?? []), '@handsondo/starlight/styles.css'],
