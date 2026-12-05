@@ -8,4 +8,6 @@ export default defineConfig({
   site: HUB_SITE,
   trailingSlash: 'always',
   integrations: [sitemap()],
+  // カテゴリを 4 つにまとめたので、前のカテゴリのページはシステム開発へ（2026-12-05）
+  redirects: Object.fromEntries(['web', 'backend', 'security', 'infra'].map((k) => [`/category/${k}/`, '/category/system/'])),
 });

@@ -9,13 +9,13 @@ const ROOT = join(process.cwd(), '..');
 
 export const CATEGORIES = {
   ai: { label: 'AI 活用', color: '#7c3aed' },
-  web: { label: 'Web アプリ', color: '#2563eb' },
-  backend: { label: 'バックエンド・設計', color: '#0891b2' },
-  security: { label: 'セキュリティ・認証', color: '#dc2626' },
-  infra: { label: 'インフラ・公開', color: '#ea580c' },
+  system: { label: 'システム開発', color: '#2563eb' },
   game: { label: 'ゲーム開発', color: '#16a34a' },
   office: { label: '業務効率化', color: '#0d9488' },
 };
+
+// 難易度。handson.json の level（1〜3）の呼び名。呼び名を変えるときはここだけ直す
+export const LEVELS = { 1: '入門', 2: '初級', 3: '中級' };
 
 function lectureFiles(dir) {
   if (!existsSync(dir)) return [];
@@ -85,6 +85,7 @@ export const handsons = loadCatalog(ROOT)
   href: `/${h.slug}/`,
   categoryInfo: CATEGORIES[h.category] ?? { label: 'その他', color: '#6b7280' },
   // 公開から 30 日以内は「新着」
+  levelLabel: LEVELS[h.level] ?? null,
   isNew: Boolean(h.publishedAt) && Date.now() - Date.parse(h.publishedAt) < 30 * 24 * 60 * 60 * 1000,
   chapters: chapters(h.slug),
   ...(() => {

@@ -8,6 +8,7 @@ GitHub をコンテンツの DB として使う。各ハンズオンは別のリ
 | --- | --- |
 | どのハンズオンがあるか | `.gitmodules`（`handsons/<slug>` のサブモジュール） |
 | ハンズオンの情報（タイトル・説明・カテゴリ・公開日・公開範囲） | 各リポジトリ直下の `handson.json`（項目は `packages/shared/handson.schema.json`） |
+| カテゴリ・難易度・こんな人向け | `handson.json` の `category`（ai / system / game / office）・`level`（1 = 入門 / 2 = 初級 / 3 = 中級）・`audience`。古いカテゴリ（web・backend・security・infra）は system として読む。`level`・`audience` が無いものは `packages/shared/handson-defaults.json` の値を使う（各リポジトリに入ったら消す） |
 | 本文・章・講義・画像 | 各リポジトリの `sections/` と `site/` |
 | サムネイル（一覧のカード・OGP 画像） | 各リポジトリの `handson.json` の `thumbnail`（リポジトリ内のパス）。無ければこのリポジトリの `thumbnails/<slug>.jpg` |
 | 想定の所要時間（カードの下） | 各リポジトリの `handson.json` の `duration`（分）。無ければ LECTURE.md から見積もる（文章 500 字/分 ＋ コード 300 字/分 ＋ コードブロックごとに 1 分 ＋ レクチャーごとに 2 分。1 時間未満は 10 分刻み、それ以上は 30 分刻みで表示） |

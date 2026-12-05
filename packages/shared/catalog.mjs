@@ -13,7 +13,17 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
-const DEFAULTS = { tags: [], visibility: 'members', status: 'draft', publishedAt: null, category: null };
+const DEFAULTS = { tags: [], visibility: 'members', status: 'draft', publishedAt: null, category: null, level: null, audience: null };
+
+// カテゴリは ai / system / game / office の 4 つ（2026-12-05）。前の 7 つのうち 4 つは system（システム開発）にまとめた。
+// 各リポジトリの handson.json が新しい値になるまで、古い値はここで読み替える
+export const LEGACY_CATEGORIES = { web: 'system', backend: 'system', security: 'system', infra: 'system' };
+
+// level・audience が handson.json に無いときのつなぎ（handson-defaults.json）。handson.json が優先
+// （ビルドでは import.meta.url が束ねた先を指すので、場所はリポジトリのルートから引く）
+function fallbacks(root) {
+  return readJson(join(root, 'packages/shared/handson-defaults.json')) ?? {};
+}
 
 function readJson(file) {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
@@ -46,11 +56,13 @@ function thumbnailFile(root, slug, dir, own) {
 
 /** 全ハンズオンの情報。handson.json が無いものは members・draft 扱い（サイトに出さない） */
 export function loadCatalog(root = ROOT) {
+  const FALLBACK = fallbacks(root);
   return submoduleSlugs(root).map((slug) => {
     const dir = join(root, 'handsons', slug);
     const own = readJson(join(dir, 'handson.json'));
-    const meta = { ...DEFAULTS, ...(own ?? {}) };
+    const meta = { ...DEFAULTS, ...(FALLBACK[slug] ?? {}), ...(own ?? {}) };
     delete meta.$schema;
+    meta.category = LEGACY_CATEGORIES[meta.category] ?? meta.category;
     const thumbFile = thumbnailFile(root, slug, dir, own);
     return {
       slug,
