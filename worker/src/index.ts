@@ -50,7 +50,7 @@ export default {
 
     if (path === '/me' || path === '/me/') {
       if (!user) return redirect(`/login/?next=${encodeURIComponent('/me/')}`);
-      return myPage(env, user);
+      return myPage(env, user, admin);
     }
 
     if (path === '/me/delete' || path === '/me/delete/') {

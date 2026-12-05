@@ -3,16 +3,19 @@
 import { openSync, readSync, closeSync } from 'node:fs';
 import { HUB_SITE, HUB_NAME, ADSENSE_CLIENT, GA_MEASUREMENT_ID } from './config.mjs';
 import { adHeadTags } from './ads.mjs';
-import { loadCatalog } from './catalog.mjs';
+import { loadCatalog, isPublic } from './catalog.mjs';
 
 export { HUB_SITE };
 
-/** Starlight の head に足すタグ（OGP 画像・AdSense・GA4）。広告は公開から 1 か月たったハンズオンだけ、最新のものには出さない（ads.mjs）。 */
+/** Starlight の head に足すタグ（OGP 画像・AdSense・GA4）。限定・下書きのハンズオンには GA を入れず noindex を付ける。広告は公開から 1 か月たったハンズオンだけ、最新のものには出さない（ads.mjs）。 */
 export function hubHead(slug) {
   const tags = [];
   // SNS で共有したときの画像に、一覧と同じサムネイルを使う（hub が /thumbnails/ に出す）。無ければサイトの既定の画像
   const h = loadCatalog().find((x) => x.slug === slug);
-  const image = h?.thumbnail
+  // 限定・下書きのハンズオン。見られる人は Worker が絞るが、ページの HTML でも検索・解析に載せない
+  const restricted = !h || !isPublic(h);
+  // hub が /thumbnails/ に出すのは公開のハンズオンの画像だけなので、限定のものは既定の画像にする
+  const image = !restricted && h?.thumbnail
     ? { url: new URL(h.thumbnail, HUB_SITE).href, ...imageInfo(h.thumbnailFile) }
     : { url: new URL('/og-default.png', HUB_SITE).href, type: 'image/png', width: 1200, height: 630 };
   const alt = h?.title ?? HUB_NAME;
@@ -27,6 +30,8 @@ export function hubHead(slug) {
   // Starlight の既定はハンズオンの題名・ja。ハンズ音頭の中のページとして見せる
   meta('property', 'og:site_name', HUB_NAME);
   meta('property', 'og:locale', 'ja_JP');
+  // Worker も X-Robots-Tag: noindex を付けるが、HTML だけ取られたときのために重ねて付ける
+  if (restricted) meta('name', 'robots', 'noindex, nofollow');
   if (ADSENSE_CLIENT) {
     // サイトの所有確認用。広告そのものは出さない
     tags.push({ tag: 'meta', attrs: { name: 'google-adsense-account', content: ADSENSE_CLIENT } });
@@ -34,7 +39,8 @@ export function hubHead(slug) {
   tags.push(...adHeadTags(slug));
   // 学習機能（見たページの記録・続きから・メモ）。ログインしている人にだけ表示を足す（hub/public/_hub/learn.js）
   tags.push({ tag: 'script', attrs: { src: '/_hub/learn.js', defer: true } });
-  if (GA_MEASUREMENT_ID) {
+  // GA は公開のハンズオンだけ（限定・下書きの題名やパスを外のサービスに送らない）
+  if (GA_MEASUREMENT_ID && !restricted) {
     tags.push({ tag: 'script', attrs: { async: true, src: `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}` } });
     tags.push({
       tag: 'script',
