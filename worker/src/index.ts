@@ -16,6 +16,7 @@ import { handleContact } from './contact';
 import type { Env } from './env';
 import { esc, page, redirect, safeNext } from './html';
 import { hasShareCookie, openLink } from './share';
+import { loginPage } from './login';
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
@@ -50,7 +51,7 @@ export default {
       return myPage(env, user);
     }
 
-    if (path === '/login' || path === '/login/') return loginPage(url, user);
+    if (path === '/login' || path === '/login/') return loginPage(url, safeNext(url.searchParams.get('next')), user, logoutForm);
 
     if (path === '/login/google') {
       const res = await auth.api.signInSocial({
@@ -115,26 +116,4 @@ export default {
 
 function logoutForm(label: string, next = '/') {
   return `<form method="post" action="/logout"><input type="hidden" name="next" value="${esc(next)}"><button class="btn">${esc(label)}</button></form>`;
-}
-
-function loginPage(url: URL, user: { name: string; email: string } | null): Response {
-  const next = safeNext(url.searchParams.get('next'));
-  if (user) {
-    return page(
-      'アカウント',
-      `<h1>アカウント</h1>
-      <div class="card"><p>${esc(user.name)}（${esc(user.email)}）でログインしています。</p>
-      <div class="row">${next !== '/' ? `<a class="btn primary" href="${esc(next)}">元のページへ戻る</a>` : ''}<a class="btn" href="/me/">マイページ</a>${logoutForm('ログアウト')}</div></div>`,
-    );
-  }
-  return page(
-    'ログイン',
-    `<h1>ログイン</h1>
-    ${url.searchParams.get('error') ? '<p class="notice">ログインできませんでした。もう一度お試しください。</p>' : ''}
-    <div class="card">
-      <p>Google のアカウントでログインできます。ログインすると、見たページと進み具合が記録され、ページごとにメモを残せます。マイページから続きを開けます。閲覧権限をもらった限定公開のハンズオンも見られます。</p>
-      <p><a class="btn primary" href="/login/google?next=${encodeURIComponent(next)}">Google でログイン</a></p>
-      <p class="muted">登録はだれでもできます。パスワードは使いません。</p>
-    </div>`,
-  );
 }
