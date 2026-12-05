@@ -28,6 +28,18 @@ function countLectures(dir) {
   return n;
 }
 
+// 章のページそのものは無い（Starlight は節のページだけ作る）ので、章のリンクは章の最初の節に向ける。
+// 節は sections/<章>/ の下のフォルダ（NN-名前）で、autogenerate と同じく名前順に並ぶ。
+function firstLecture(slug, dir) {
+  const base = join(ROOT, 'handsons', slug, 'sections', dir);
+  if (!existsSync(base)) return null;
+  const names = readdirSync(base).sort();
+  const sub = names.find((n) => statSync(join(base, n)).isDirectory());
+  if (sub) return sub;
+  const md = names.find((n) => /\.mdx?$/.test(n) && n !== 'README.md');
+  return md ? md.replace(/\.mdx?$/, '') : null;
+}
+
 function chapters(slug) {
   const file = join(ROOT, 'handsons', slug, 'site/astro.config.mjs');
   if (!existsSync(file)) return [];
@@ -35,7 +47,9 @@ function chapters(slug) {
   const out = [];
   const re = /label:\s*'([^']+)',\s*items:\s*\[\s*\{\s*autogenerate:\s*\{\s*directory:\s*'([^']+)'/g;
   for (const m of src.matchAll(re)) {
-    out.push({ label: m[1].replace(/^\d+\.\s*/, ''), href: `/${slug}/${m[2]}/` });
+    const first = firstLecture(slug, m[2]);
+    // 最初の節が見つからない章は、ハンズオンのトップに向ける（404 にしない）
+    out.push({ label: m[1].replace(/^\d+\.\s*/, ''), href: first ? `/${slug}/${m[2]}/${first}/` : `/${slug}/` });
   }
   return out;
 }
