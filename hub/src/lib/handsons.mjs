@@ -17,15 +17,38 @@ export const CATEGORIES = {
   office: { label: '業務効率化', color: '#0d9488' },
 };
 
-function countLectures(dir) {
-  if (!existsSync(dir)) return 0;
-  let n = 0;
+function lectureFiles(dir) {
+  if (!existsSync(dir)) return [];
+  const out = [];
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) n += countLectures(p);
-    else if (name === 'LECTURE.md') n += 1;
+    if (statSync(p).isDirectory()) out.push(...lectureFiles(p));
+    else if (name === 'LECTURE.md') out.push(p);
   }
-  return n;
+  return out;
+}
+
+// 想定の所要時間（分）。handson.json の duration（分）があればそれを使い、無ければ LECTURE.md から見積もる。
+// 見積もり = 文章を読む時間（500 字/分）＋ コードを打つ・読む時間（300 字/分）
+//          ＋ コードブロックごとに 1 分（実行して確かめる）＋ レクチャーごとに 2 分（準備・切り替え）
+function estimateMinutes(files) {
+  let text = 0, code = 0, blocks = 0;
+  for (const f of files) {
+    const src = readFileSync(f, 'utf8').replace(/^---[\s\S]*?---/, '');
+    const fences = src.match(/```[\s\S]*?```/g) ?? [];
+    blocks += fences.length;
+    code += fences.reduce((n, c) => n + c.length, 0);
+    text += src.replace(/```[\s\S]*?```/g, '').length;
+  }
+  return Math.round(text / 500 + code / 300 + blocks + files.length * 2);
+}
+
+// 「約 40 分」「約 3.5 時間」。1 時間未満は 10 分刻み、それ以上は 30 分刻み。
+export function formatDuration(min) {
+  if (!min) return null;
+  if (min < 55) return `約 ${Math.max(10, Math.round(min / 10) * 10)} 分`;
+  const h = Math.round(min / 30) / 2;
+  return `約 ${h} 時間`;
 }
 
 // 章のページそのものは無い（Starlight は節のページだけ作る）ので、章のリンクは章の最初の節に向ける。
@@ -64,5 +87,9 @@ export const handsons = loadCatalog(ROOT)
   // 公開から 30 日以内は「新着」
   isNew: Boolean(h.publishedAt) && Date.now() - Date.parse(h.publishedAt) < 30 * 24 * 60 * 60 * 1000,
   chapters: chapters(h.slug),
-  lectures: countLectures(join(ROOT, 'handsons', h.slug, 'sections')),
+  ...(() => {
+    const files = lectureFiles(join(ROOT, 'handsons', h.slug, 'sections'));
+    const minutes = h.duration ?? (files.length ? estimateMinutes(files) : null);
+    return { lectures: files.length, minutes, durationLabel: formatDuration(minutes) };
+  })(),
 }));
