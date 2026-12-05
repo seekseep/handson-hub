@@ -142,6 +142,7 @@
 | `favicon.svg`・`favicon-32.png` | ブラウザのタブ |
 | `apple-touch-icon.png`（180px）・`icon-512.png` | ホーム画面・アプリのアイコン（生成りの角丸にマーク） |
 | `og-default.png`（1200×630） | SNS で共有したときの既定の画像（ハンズオンごとの画像が無いページ） |
+| `og-category-<key>.png`（1200×630） | カテゴリのページの OGP 画像（既定の画像と同じ箱に「<カテゴリ名>のハンズオン」、ロゴは箱の下に白 1 色）。カテゴリは `src/categories.json`（hub の `CATEGORIES` と揃える） |
 
 ### 4.3 余白と最小の大きさ
 
@@ -231,6 +232,7 @@ pip install fonttools brotli
 python3 brand/src/build.py /tmp/fonts/node_modules/@fontsource/noto-sans-jp/files
 node brand/src/render.cjs   # playwright が要る
 cp brand/assets/favicon.svg brand/assets/apple-touch-icon.png brand/assets/og-default.png hub/public/
+for f in brand/assets/og-category-*.png; do b=$(basename "$f"); cp "$f" "hub/public/og/${b#og-}"; done
 ```
 
 Penpot で使うとき: `assets/*.svg` を読み込み、`tokens/tokens.json` を Tokens から読み込む。

@@ -5,6 +5,8 @@ import HandsonRow from '../../components/HandsonRow.astro';
 import CategoryNav from '../../components/CategoryNav.astro';
 import Concept from '../../components/Concept.astro';
 import { handsons, CATEGORIES } from '../../lib/handsons.mjs';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 export function getStaticPaths() {
   return Object.keys(CATEGORIES)
@@ -15,9 +17,11 @@ export function getStaticPaths() {
 const { key } = Astro.params;
 const cat = CATEGORIES[key];
 const list = handsons.filter((h) => h.category === key);
+// SNS で共有したときの画像（brand/src/build.py が作る。新しいカテゴリで画像がまだ無ければサイトの既定の画像）
+const ogImage = existsSync(join(process.cwd(), 'public/og', `category-${key}.png`)) ? `/og/category-${key}.png` : undefined;
 const description = `${cat.label}のハンズオン教材 ${list.length} 本。手を動かして学べて、すべて無料です。`;
 ---
-<Base title={`${cat.label}のハンズオン`} description={description}>
+<Base title={`${cat.label}のハンズオン`} description={description} image={ogImage}>
   <div class="wrap">
     <CategoryNav current={key} />
     <h1>{cat.label}のハンズオン</h1>
