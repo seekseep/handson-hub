@@ -16,6 +16,9 @@
   .hub-box{margin:2.5rem 0 1rem;padding:1rem 1.25rem;border:1px solid var(--sl-color-gray-5,#ddd);border-radius:.5rem}
   .hub-box h2{font-size:var(--sl-text-lg,1.1rem);margin:0 0 .5rem}
   .hub-box textarea{width:100%;min-height:7rem;padding:.6rem;border:1px solid var(--sl-color-gray-5,#ccc);border-radius:.4rem;background:var(--sl-color-black,#fff);color:var(--sl-color-white,#111);font:inherit;resize:vertical}
+  .hub-done{display:flex;gap:16px;align-items:center}
+  .hub-done img{width:84px;height:auto;flex:none}
+  .hub-done p{margin:0}.hub-done .hub-links{display:flex;flex-wrap:wrap;gap:1rem;margin-top:.5rem}
   .hub-muted{color:var(--sl-color-gray-3,#666);font-size:var(--sl-text-sm,.875rem)}`;
   const style = document.createElement('style');
   style.textContent = css;
@@ -51,6 +54,20 @@
       }, 1000);
     });
     box.append(ta, status);
+    return box;
+  }
+
+  // 初めて全ページを見たときに 1 回だけ出すお知らせ。タヌキ（brand/mascot/README.md の learn-complete）を添える
+  function doneBox() {
+    const box = el('section', { class: 'hub-box hub-done', id: 'hub-done', role: 'status' });
+    box.append(el('img', { src: '/mascot/front-192.webp', alt: '', width: '84', decoding: 'async' }));
+    const body = el('div');
+    body.append(el('p', { style: 'font-weight:700' }, '最後まで読みました。おつかれさまでした。'));
+    body.append(el('p', { class: 'hub-muted' }, '見たページとメモはマイページに残っています。'));
+    const links = el('p', { class: 'hub-links' });
+    links.append(el('a', { href: '/me/' }, 'マイページへ'), el('a', { href: '/' }, '次のハンズオンを探す'));
+    body.append(links);
+    box.append(body);
     return box;
   }
 
@@ -104,6 +121,7 @@
     headerProgress(data);
     for (const a of sidebarLinks()) if (viewed.has(new URL(a.href).pathname)) a.setAttribute('data-hub-viewed', '');
 
+    if (data.justCompleted) main?.append(doneBox());
     main?.append(noteBox(data.note));
   }
 

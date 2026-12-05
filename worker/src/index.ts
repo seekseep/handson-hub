@@ -16,7 +16,7 @@ import { handleLearnApi, myPage } from './learn';
 import { handleContact } from './contact';
 import { deleteAccount, deletePage } from './account';
 import type { Env } from './env';
-import { esc, page, redirect, safeNext } from './html';
+import { esc, mascot, page, redirect, safeNext } from './html';
 import { hasShareCookie, openLink } from './share';
 import { loginPage } from './login';
 
@@ -67,7 +67,7 @@ export default {
         asResponse: true,
       });
       const data = (await res.json()) as { url?: string };
-      if (!data.url) return page('ログインできませんでした', '<h1>ログインできませんでした</h1><p>時間をおいてもう一度お試しください。</p>', 500);
+      if (!data.url) return page('ログインできませんでした', mascot('resting', '<h1>ログインできませんでした</h1><p>時間をおいてもう一度お試しください。</p>'), 500);
       return clearOldDomainCookies(env, copyCookies(res, redirect(data.url)));
     }
 
@@ -84,7 +84,7 @@ export default {
         res ??
         page(
           'この URL は使えません',
-          '<h1>この URL は使えません</h1><p>期限が切れたか、取り消された URL です。URL を教えてくれた人に、新しい URL を依頼してください。</p>',
+          mascot('looking-back', '<h1>この URL は使えません</h1><p>期限が切れたか、取り消された URL です。URL を教えてくれた人に、新しい URL を依頼してください。</p>'),
           404,
         )
       );
@@ -109,10 +109,13 @@ export default {
       case 'forbidden':
         return page(
           entry.title,
-          `<h1>${esc(entry.title)}</h1>
+          mascot(
+            'sitting',
+            `<h1>${esc(entry.title)}</h1>
           <p>このハンズオンは限定公開です。見るには閲覧権限が必要です。</p>
           <p class="muted">ログイン中: ${esc(user!.email)}<br>権限をもらったのが別のメールアドレスなら、そのアカウントでログインし直してください。</p>
           ${logoutForm('別のアカウントでログイン', `/login/?next=${encodeURIComponent(path)}`)}`,
+          ),
           403,
         );
       case 'hidden':

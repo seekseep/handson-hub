@@ -119,6 +119,6 @@
     "server-error": { "where": "worker/src/index.ts /login/google", "label": "ログインできなかった（500）" },
     "account-deleted": { "where": "worker/src/account.ts deleteAccount", "label": "アカウントを削除した後" },
     "contact-sent": { "where": "hub/src/pages/about.astro", "label": "お問い合わせを送った後" },
-    "learn-complete": { "where": "worker/src/learn.ts myPage・hub/public/_hub/learn.js", "label": "ハンズオンを最後まで見た（完了）" }
+    "learn-complete": { "where": "hub/public/_hub/learn.js（worker/src/learn.ts の justCompleted）", "label": "ハンズオンを最後まで見た（完了）" }
   }
 }

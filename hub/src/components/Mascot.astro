@@ -1,0 +1,29 @@
+---
+// タヌキのマスコットを、伝えたい言葉の横に添える（brand/mascot/README.md）。
+// 意味のある場面（エラー・空の状態・完了）だけに使い、1 画面 1 匹まで。絵は飾りなので alt は空、意味は隣の言葉で伝える。
+// id は brand/mascot/manifest.json の poses[].id（書き出し先は hub/public/mascot/）
+interface Props { id: string; small?: boolean; class?: string; hidden?: boolean; }
+const { id, small = false, class: cls, hidden } = Astro.props;
+// 大きい絵は表示 136px（384px の画像）、小さい絵は表示 84px（192px の画像）
+const src = small ? `/mascot/${id}-192.webp` : `/mascot/${id}.webp`;
+---
+<div class:list={['mascot-msg', { small }, cls]} hidden={hidden}>
+  <img src={src} alt="" width={small ? 84 : 136} loading="lazy" decoding="async" />
+  <div><slot /></div>
+</div>
+<style is:global>
+  /* worker/src/html.ts の .mascot-msg と同じ */
+  .mascot-msg { display: flex; gap: 28px; align-items: center; margin: 8px 0 24px; }
+  .mascot-msg[hidden] { display: none; }
+  .mascot-msg > img { width: 136px; height: auto; flex: none; }
+  .mascot-msg > div > :first-child { margin-top: 0; }
+  .mascot-msg > div > :last-child { margin-bottom: 0; }
+  .mascot-msg.small { gap: 16px; margin: 16px 0; }
+  .mascot-msg.small > img { width: 84px; }
+  @media (max-width: 640px) {
+    .mascot-msg { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .mascot-msg > img { width: 104px; }
+    .mascot-msg.small { flex-direction: row; }
+    .mascot-msg.small > img { width: 64px; }
+  }
+</style>
