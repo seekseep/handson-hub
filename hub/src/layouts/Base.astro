@@ -82,8 +82,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   .site-header nav { flex-wrap: nowrap !important; }
   .site-header nav, .site-footer nav { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; font-size: 0.9rem; }
   .site-header nav a, .site-footer nav a { color: var(--muted); text-decoration: none; }
-  .site-footer .tagline { margin: 0 0 0.75rem; color: var(--fg); font-weight: 800; font-size: 1rem; }
-  .site-footer { border-top: 1px solid var(--line); margin-top: 4rem; padding: 2rem 0; color: var(--muted); font-size: 0.85rem; }
+  .site-footer .tagline { margin: 0 0 1.25rem; color: var(--fg); font-weight: 800; font-size: 1rem; }
+  .site-footer { border-top: 1px solid var(--line); margin-top: 4rem; padding: 3.5rem 0 4rem; color: var(--muted); font-size: 0.85rem; }
+  .site-footer nav { gap: 1rem 1.75rem; margin-bottom: 1.5rem; }
+  .site-footer p { margin: 0; }
   .badge { display: inline-flex; align-items: center; font-size: 0.75rem; font-weight: 700; line-height: 1.6; padding: 0.1rem 0.5rem; border-radius: 4px; }
   .badge.new { background: var(--accent); color: var(--on-accent); }
   /* カテゴリの色をそのまま文字にすると、ダークでは 2.7 : 1 まで下がる。文字色に混ぜて、ライトでは濃く・ダークでは淡くする（全カテゴリ 5.3 : 1 以上） */
