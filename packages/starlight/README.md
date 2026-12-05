@@ -40,6 +40,8 @@ starlight({
 
 ## レイアウト（両方の版で同じ、styles.css）
 
+- プライマリーの色（Starlight の accent）をハンズ音頭の朱にする（ライト/ダークで brand/tokens/tokens.css の値）
+
 - 本文の最大幅を 56rem に広げる（Starlight の既定は 45rem）。サイドナビゲーションを閉じたときは 64rem
 - 左のサイドナビゲーションの一番下に「ハンズオン一覧」のボタンを固定で出す（ハンズ音頭版は /、Pages 版は handsondo.dev）。ヘッダーには一覧のリンクを置かない
 - 左のサイドナビゲーションを、題名の左のボタンで開閉できる（画面が広いときだけ）。状態は localStorage（`handsondo-sidebar`）に覚え、描画の前に戻す

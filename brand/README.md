@@ -149,7 +149,7 @@
 
 ## 5. 扇のアイコン（各ハンズオンのページ）
 
-各ハンズオンのページは、それぞれの見た目（Starlight の色）のままにし、ヘッダーの題名の前に **扇のアイコンだけ** を置く。
+各ハンズオンのページは、Starlight のプライマリーの色（accent）を朱にそろえ（ライトは朱・濃い朱・淡い朱、ダークは暗いテーマの朱。`packages/starlight/styles.css`）、ヘッダーの題名の前に扇のアイコンを置く（横山さん 2026-12-05）。
 
 - 実装: `packages/starlight/components/SiteTitle.astro`（共通ヘッダーのプラグイン `@handsondo/starlight`。GitHub Pages 版とハンズ音頭版で同じ。扇の SVG は `packages/starlight/assets/` に写してある）
 - 大きさ: 幅 36px。押すとまとめサイトのトップ（`/`）へ

@@ -3,8 +3,23 @@
  *
  *  1. 本文の最大幅を広げる（Starlight の既定は 45rem）
  *  2. 左のサイドナビゲーションを開閉できるようにする（ボタンは SiteTitle.astro、状態は <html data-hub-sidebar="closed">）
+ *  0. プライマリーの色（Starlight の accent）をハンズ音頭の朱にする
  *  3. ヘッダーの切り替え（テーマ・OS／環境）をアイコンだけにする。押すと名前つきの一覧が出る（中身はブラウザの <select> のまま）
  */
+
+/* 0. 朱（値は handsondo の brand/tokens/tokens.css。文字・リンクは濃い朱で AA を満たす。brand/README.md 2.3）
+ *    Starlight は accent-high を文字・リンク・選んでいるサイドバー項目の地に、accent をボタンなどに、accent-low を淡い地に使う */
+:root {
+  /* 暗いテーマ（Starlight の既定） */
+  --sl-color-accent-low: #4A1A10;
+  --sl-color-accent: #F0664A;
+  --sl-color-accent-high: #F8977F;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #FBE3DC;
+  --sl-color-accent: #D9381E;
+  --sl-color-accent-high: #B42D17;
+}
 
 /* 1. 本文の幅 */
 :root {
