@@ -5,6 +5,7 @@ import { HUB_NAME, OPERATOR_NAME, OPERATOR_URL } from '@handsondo/shared/config'
 import FanMark from '../components/FanMark.astro';
 import HandsonCard from '../components/HandsonCard.astro';
 import CategoryNav from '../components/CategoryNav.astro';
+import Mascot from '../components/Mascot.astro';
 import { handsons, CATEGORIES } from '../lib/handsons.mjs';
 
 const description =
@@ -53,7 +54,7 @@ const jsonLd = {
         <ul class="grid">{handsons.filter((h) => h.category === k).map((h) => <HandsonCard h={h} />)}</ul>
       </div>
     ))}
-    <p class="empty" hidden>見つかりませんでした。別のことばで探してみてください。</p>
+    <Mascot id="curious" small class="empty" hidden><p style="color: var(--muted)">見つかりませんでした。別のことばで探してみてください。</p></Mascot>
   </section>
 
   <Concept />

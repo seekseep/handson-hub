@@ -44,6 +44,11 @@ input,select,textarea{font:inherit;padding:.4rem .5rem;border:1px solid var(--li
 form.inline{display:inline}.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.5rem 0}
 .tag{display:inline-block;font-size:.75rem;padding:0 .5rem;border-radius:var(--hd-radius-pill);border:1px solid var(--line);color:var(--muted)}
 code{font-size:.85rem;word-break:break-all}
+/* タヌキのマスコット（brand/mascot/README.md、hub/src/components/Mascot.astro と同じ形）。絵は左（スマホは上）、言葉が主役 */
+.mascot-msg{display:flex;gap:28px;align-items:center;margin:8px 0 24px}.mascot-msg>img{width:136px;height:auto;flex:none}
+.mascot-msg>div>:first-child{margin-top:0}.mascot-msg>div>:last-child{margin-bottom:0}
+.mascot-msg.small{gap:16px;margin:16px 0}.mascot-msg.small>img{width:84px}
+@media (max-width:640px){.mascot-msg{flex-direction:column;align-items:flex-start;gap:12px}.mascot-msg>img{width:104px}.mascot-msg.small{flex-direction:row}.mascot-msg.small>img{width:64px}}
 .notice{padding:.6rem 1rem;border-radius:var(--hd-radius-box);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);background:var(--accent-soft);margin-bottom:16px}
 </style></head><body>
 <header class="site-header"><div class="wrap"><a class="brand" href="/">${mark(46)}ハンズ音頭</a>
@@ -57,6 +62,15 @@ code{font-size:.85rem;word-break:break-all}
     status,
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', ...extra },
   });
+}
+
+/**
+ * タヌキのマスコットを言葉の横に添える。意味のある場面（エラー・空の状態・完了）だけに使い、1 画面 1 匹まで。
+ * id は brand/mascot/manifest.json の poses[].id。絵は飾りなので alt は空（意味は inner の言葉で伝える）
+ */
+export function mascot(id: string, inner: string, opts: { small?: boolean } = {}): string {
+  const src = opts.small ? `/mascot/${id}-192.webp` : `/mascot/${id}.webp`;
+  return `<div class="mascot-msg${opts.small ? ' small' : ''}"><img src="${src}" alt="" width="${opts.small ? 84 : 136}" decoding="async"><div>${inner}</div></div>`;
 }
 
 export const redirect = (location: string, status = 302) =>

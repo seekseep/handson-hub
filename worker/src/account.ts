@@ -9,7 +9,7 @@
 //           同じメールアドレスで登録し直すと、また見られる。消したい場合は管理者（お問い合わせ）が管理画面から外す。
 import { clearOldDomainCookies, copyCookies, type Auth, type User } from './auth';
 import type { Env } from './env';
-import { esc, page, redirect } from './html';
+import { esc, mascot, page, redirect } from './html';
 
 const STYLE = `<style>
 .danger-zone{border-color:color-mix(in srgb,var(--danger) 45%,var(--line))}
@@ -92,12 +92,13 @@ export async function deleteAccount(req: Request, env: Env, url: URL, auth: Auth
   const res = page(
     'アカウントを削除しました',
     `<div class="narrow" style="max-width:640px">
-    <h1>アカウントを削除しました</h1>
-    <div class="card">
-      <p style="margin:0">アカウントと学習の記録を削除し、ログアウトしました。ご利用ありがとうございました。</p>
+    ${mascot(
+      'bowing',
+      `<h1>アカウントを削除しました</h1>
+      <p>アカウントと学習の記録を削除し、ログアウトしました。ご利用ありがとうございました。</p>
       <p class="muted">ハンズオンはログインしなくても読めます。また使うときは、もう一度ログインしてください（新しいアカウントになります）。</p>
-      <div class="row"><a class="btn primary" href="/">トップページへ</a></div>
-    </div></div>
+      <div class="row"><a class="btn primary" href="/">トップページへ</a></div>`,
+    )}</div>
     <script>
     // ページを開いたときにちらつかないよう覚えている進み具合（hub/public/_hub/learn.js）を、この端末からも消す
     try{for(const k of Object.keys(localStorage))if(k.startsWith('handsondo-learn:'))localStorage.removeItem(k)}catch(e){}

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { HUB_NAME, OPERATOR_NAME, OPERATOR_URL, TURNSTILE_SITE_KEY } from '@handsondo/shared/config';
+import Mascot from '../components/Mascot.astro';
 ---
 <Base title="このサイトについて" description={`AI の時代だからこそ、手を動かして、人と学ぶ。${HUB_NAME}のコンセプトと運営者、ハンズオンの設計のご相談について。`}>
   <article class="prose">
@@ -33,8 +34,10 @@ import { HUB_NAME, OPERATOR_NAME, OPERATOR_URL, TURNSTILE_SITE_KEY } from '@hand
         <div class="actions"><button type="submit">送信する</button><p class="status" role="status" aria-live="polite"></p></div>
       </form>
       <div id="contact-thanks" class="thanks" hidden>
-        <p><strong>お問い合わせを受け付けました。</strong></p>
-        <p>内容を確認のうえ、ご入力いただいたメールアドレスへご連絡します。</p>
+        <Mascot id="bowing" small>
+          <p><strong>お問い合わせを受け付けました。</strong></p>
+          <p>内容を確認のうえ、ご入力いただいたメールアドレスへご連絡します。</p>
+        </Mascot>
       </div>
     ) : (
       <p><a class="button" href={`${OPERATOR_URL}/#contact`}>{OPERATOR_NAME}のお問い合わせフォームへ</a></p>

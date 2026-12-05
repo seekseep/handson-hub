@@ -3,7 +3,7 @@
 import { catalog, isPublic, type Entry } from './catalog';
 import type { User } from './auth';
 import type { Env } from './env';
-import { esc, page } from './html';
+import { esc, mascot, page } from './html';
 import { deleteSection } from './account';
 
 const MAX_NOTE = 10_000;
@@ -58,15 +58,17 @@ export async function handleLearnApi(req: Request, env: Env, url: URL, user: Use
       ).bind(user.id, p.entry.slug, now, p.path, p.path === `/${p.entry.slug}/` ? 1 : 0),
     ]);
     const progress = await progressOf(env, user, p.entry);
+    let justCompleted = false; // このページを開いて初めて全ページを見た（learn.js が 1 回だけお知らせを出す）
     // 全ページを見たら完了にする（自分で「完了」にするボタンは作らない）
     if (progress.total && progress.viewed.length >= progress.total && !progress.completedAt) {
       await env.DB.prepare('UPDATE enrollments SET completed_at = ? WHERE user_id = ? AND slug = ?').bind(now, user.id, p.entry.slug).run();
       progress.completedAt = now;
+      justCompleted = true;
     }
     const note = await env.DB.prepare('SELECT body, updated_at FROM notes WHERE user_id = ? AND path = ?')
       .bind(user.id, p.path)
       .first<{ body: string; updated_at: string }>();
-    return json({ user: { name: user.name }, ...progress, note: note ?? null });
+    return json({ user: { name: user.name }, ...progress, justCompleted, note: note ?? null });
   }
 
   if (url.pathname === '/api/notes' && req.method === 'PUT') {
@@ -158,7 +160,7 @@ export async function myPage(env: Env, user: User, admin = false): Promise<Respo
     <div class="row"><span class="muted">${esc(user.name)}（${esc(user.email)}）</span>
     <form method="post" action="/logout"><input type="hidden" name="next" value="/"><button class="btn small">ログアウト</button></form></div></div>
     <h2 style="margin:1.5rem 0 .75rem">学習中のハンズオン</h2>
-    ${cards || '<p class="muted">まだありません。ハンズオンのページを開くと、ここに出ます。</p>'}
+    ${cards || mascot('walking', '<p>まだありません。ハンズオンのページを開くと、ここに出ます。</p><div class="row"><a class="btn primary" href="/">ハンズオンを探す</a></div>', { small: true })}
     <h2 style="margin:2rem 0 .75rem">メモ（${notes.results.length}）</h2>
     ${noteList || '<p class="muted">まだありません。各ページの下のメモ欄に書くと、ここに出ます。</p>'}
     ${admin ? restrictedSection() : ''}

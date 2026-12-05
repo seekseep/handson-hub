@@ -195,6 +195,12 @@ CSS では `tokens/tokens.css` を読み込み、`var(--hd-shu)` のように使
 
 ---
 
+## 7.5 マスコット（タヌキ）
+
+法被と鉢巻のタヌキ。エラー・空の状態・完了など意味のある場面だけに、1 画面 1 匹まで添える。素材・一覧（`manifest.json`）・使い方のルール・足し方は `mascot/README.md`。
+
+---
+
 ## 8. 言葉づかい
 
 | する | しない |
@@ -214,6 +220,7 @@ CSS では `tokens/tokens.css` を読み込み、`var(--hd-shu)` のように使
 brand/
 ├── README.md               # この文書
 ├── assets/                 # ロゴ・マーク・favicon・OGP（src から作る）
+├── mascot/                 # タヌキのマスコット（mascot/README.md）
 ├── tokens/
 │   ├── tokens.json         # W3C Design Tokens。Penpot の Tokens にそのまま読み込める
 │   └── tokens.css          # --hd-* の CSS 変数（ダークモード込み）
