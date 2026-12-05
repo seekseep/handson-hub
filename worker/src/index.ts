@@ -6,6 +6,7 @@
 //   - /api/contact       お問い合わせ（Turnstile → Resend で横山企画へメール。contact.ts）
 //   - /api/progress・/api/notes  見たページの記録・メモ（hub/public/_hub/learn.js から）
 //   - /me/               マイページ
+//   - /me/delete/        アカウントの削除（確認の画面 → POST で削除。account.ts）
 //   - /<slug>/...        限定のハンズオンは、見られる人にだけ静的なページを返す
 //   - それ以外           dist/ の静的なページをそのまま返す（公開のハンズオン・トップページ）
 import { clearOldDomainCookies, copyCookies, createAuth, currentUser, isAdmin } from './auth';
@@ -13,6 +14,7 @@ import { entryOf, isPublic } from './catalog';
 import { decide, hasGrant } from './access';
 import { handleLearnApi, myPage } from './learn';
 import { handleContact } from './contact';
+import { deleteAccount, deletePage } from './account';
 import type { Env } from './env';
 import { esc, page, redirect, safeNext } from './html';
 import { hasShareCookie, openLink } from './share';
@@ -49,6 +51,11 @@ export default {
     if (path === '/me' || path === '/me/') {
       if (!user) return redirect(`/login/?next=${encodeURIComponent('/me/')}`);
       return myPage(env, user);
+    }
+
+    if (path === '/me/delete' || path === '/me/delete/') {
+      if (!user) return redirect(`/login/?next=${encodeURIComponent('/me/delete/')}`);
+      return req.method === 'POST' ? deleteAccount(req, env, url, auth, user) : deletePage(env, user);
     }
 
     if (path === '/login' || path === '/login/') return loginPage(url, safeNext(url.searchParams.get('next')), user, logoutForm);
