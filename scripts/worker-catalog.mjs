@@ -7,7 +7,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadCatalog } from '../packages/shared/catalog.mjs';
+import { loadCatalog, isPublic } from '../packages/shared/catalog.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -47,7 +47,15 @@ export function writeWorkerCatalog() {
     // handson.json が無いもの（取ってきていない・未設定）は載せない。Worker は dist/ をそのまま返すが、
     // そもそもビルドしていないので dist/ に無い
     if (!h.hasMeta) continue;
-    out[h.slug] = { slug: h.slug, title: h.title, visibility: h.visibility, status: h.status, pages: listPages(h.slug) };
+    out[h.slug] = {
+      slug: h.slug,
+      title: h.title,
+      visibility: h.visibility,
+      status: h.status,
+      pages: listPages(h.slug),
+      // マイページのカードに出す。hub が /thumbnails/ に出すのは公開のハンズオンの画像だけ
+      thumbnail: isPublic(h) && h.hasSite ? h.thumbnail : null,
+    };
   }
   const file = join(ROOT, 'worker/generated/catalog.json');
   mkdirSync(dirname(file), { recursive: true });

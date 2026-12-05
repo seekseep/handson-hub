@@ -19,6 +19,8 @@ export function page(title: string, body: string, status = 200, extra: HeadersIn
 ${tokensCss}
 /* 役割の名前に割り当てるだけ（hub/src/layouts/Base.astro と同じ） */
 :root{--bg:var(--hd-kinari);--fg:var(--hd-sumi);--muted:var(--hd-sumi-muted);--line:var(--hd-line);--card:var(--hd-paper);--accent:var(--hd-shu);--accent-strong:var(--hd-shu-strong);--accent-soft:var(--hd-shu-soft);--on-accent:#fff;--danger:var(--hd-shu-strong);color-scheme:light dark}
+/* ダークの朱に白い文字は 3.1 : 1 で足りないので、朱の地の文字は生成りにする（hub と同じ） */
+@media (prefers-color-scheme:dark){:root{--on-accent:var(--hd-kinari)}}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--hd-font);line-height:1.7}
 a{color:var(--accent-strong)}.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
 .fan,.fan span{display:inline-flex}.fan .dark{display:none}@media (prefers-color-scheme:dark){.fan .light{display:none}.fan .dark{display:inline-flex}}
