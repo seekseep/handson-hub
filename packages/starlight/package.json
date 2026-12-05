@@ -6,9 +6,10 @@
   "exports": {
     ".": "./index.mjs",
     "./components/*": "./components/*",
-    "./styles.css": "./styles.css"
+    "./styles.css": "./styles.css",
+    "./route-middleware.mjs": "./route-middleware.mjs"
   },
-  "files": ["index.mjs", "virtual.d.ts", "styles.css", "components", "assets", "README.md"],
+  "files": ["index.mjs", "route-middleware.mjs", "virtual.d.ts", "styles.css", "components", "assets", "README.md"],
   "peerDependencies": {
     "@astrojs/starlight": ">=0.43",
     "astro": ">=7"

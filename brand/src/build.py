@@ -41,6 +41,27 @@ og=f'''<rect width="1200" height="630" fill="{L["shu"]}"/>
 <path transform="translate(500,330)" d="{d}" fill="{L["sumi"]}"/>
 <path transform="translate({592-w2/2+0:.0f},430)" d="{d2}" fill="{L["sumi-muted"]}"/>'''
 open(f'{ROOT}/assets/og-default.svg','w').write(svg(og,(0,0,1200,630),1200,630,'ハンズ音頭'))
+# カテゴリのページの OGP 画像（1200x630）: 既定の画像と同じ朱の地・白い箱に、カテゴリ名と「のハンズオン」。ロゴは箱の下に白 1 色で
+# カテゴリのキーと名前は hub/src/lib/handsons.mjs の CATEGORIES と揃える。出力は og-category-<key>.svg（PNG は render.cjs）
+CATEGORIES=json.load(open(f'{HERE}/categories.json'))
+lw_d,lw_w=outline('ハンズ音頭',800,44,files_dir=FONTS,tracking=2)
+for key,label in CATEGORIES.items():
+    size=88
+    while True:
+        d1,w1=outline(label,800,size,files_dir=FONTS,tracking=2)
+        if w1<=580 or size<=48: break
+        size-=4
+    d2,w2=outline('のハンズオン',700,52,files_dir=FONTS,tracking=2)
+    tx=420  # 文字の左端（扇の右）
+    inner=f'''<rect width="1200" height="630" fill="{L["shu"]}"/>
+<rect x="128" y="103" width="960" height="360" fill="{L["sumi"]}"/>
+<rect x="112" y="87" width="960" height="360" fill="{L["paper"]}" stroke="{L["sumi"]}" stroke-width="6"/>
+<g transform="translate(176,170) scale(1.45)"><g transform="translate(22,-2)">{mark(L["shu"],L["paper"],L["sumi"],L["kin"])}</g></g>
+<path transform="translate({tx},{232+size*0.5:.0f})" d="{d1}" fill="{L["sumi"]}"/>
+<path transform="translate({tx},{340+size*0.25:.0f})" d="{d2}" fill="{L["sumi-muted"]}"/>
+<g transform="translate({600-(144*0.6+16+lw_w)/2:.0f},508) scale(0.6)">{mark(L["paper"],"none",L["paper"],L["paper"])}</g>
+<path transform="translate({600-(144*0.6+16+lw_w)/2+144*0.6+16:.0f},551)" d="{lw_d}" fill="{L["paper"]}"/>'''
+    open(f'{ROOT}/assets/og-category-{key}.svg','w').write(svg(inner,(0,0,1200,630),1200,630,f'{label}のハンズオン | ハンズ音頭'))
 # トークン
 tok={'color':{k:{'$type':'color','$value':v['value'],'$description':f'{v["name"]}: {v["use"]}'} for k,v in T['light'].items()},
      'color-dark':{k:{'$type':'color','$value':v} for k,v in D.items()},
