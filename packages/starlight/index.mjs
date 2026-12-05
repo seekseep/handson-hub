@@ -8,13 +8,18 @@
 //   - 何もなし（GitHub Pages など）      → 'pages'。ログインの要る機能は出さず、ハンズ音頭へ案内する
 //   - HANDSONDO_BUILD=1（ハンズ音頭のビルド）→ 'hub'。マイページ・進み具合など（中身は @handsondo/shared が足す）
 //
-// ヘッダーの差し替えは SiteTitle（扇 + 題名）と SocialIcons（一覧・マイページ／ハンズ音頭への案内 + GitHub）。
+// ヘッダーの差し替えは SiteTitle（サイドナビゲーションの開閉ボタン + 扇 + 題名）と SocialIcons（マイページ／ハンズ音頭への案内 + GitHub）。
+// サイドナビゲーションの一番下に「ハンズオン一覧」のボタン（Sidebar.astro）。
+// レイアウト（本文の幅・サイドナビゲーションの開閉・テーマや OS の切り替えをアイコンだけに）は styles.css。
 // 検索の枠（Search）は Pages では Starlight の検索のまま。ハンズ音頭では @handsondo/shared が進み具合に替える。
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const DEFAULT_HUB_SITE = 'https://handsondo.dev';
 const VIRTUAL_ID = 'virtual:handsondo/config';
+/** サイドナビゲーションの開閉の状態を覚えておく localStorage のキー（SiteTitle.astro と同じ） */
+const SIDEBAR_KEY = 'handsondo-sidebar';
+const SIDEBAR_INIT = `try{if(localStorage.getItem('${SIDEBAR_KEY}')==='closed')document.documentElement.dataset.hubSidebar='closed'}catch(e){}`;
 
 /**
  * @param {{ hubSite?: string }} [options]
@@ -37,7 +42,15 @@ export default function handsondo(options = {}) {
             ...config.components,
             SiteTitle: '@handsondo/starlight/components/SiteTitle.astro',
             SocialIcons: '@handsondo/starlight/components/SocialIcons.astro',
+            Sidebar: '@handsondo/starlight/components/Sidebar.astro',
           },
+          // 本文の幅・サイドナビゲーションの開閉・ヘッダーの切り替えをアイコンだけに（styles.css）
+          customCss: [...(config.customCss ?? []), '@handsondo/starlight/styles.css'],
+          head: [
+            ...(config.head ?? []),
+            // サイドナビゲーションを閉じていたら、描画の前に閉じておく（開いた状態が一瞬見えないように）
+            { tag: 'script', content: SIDEBAR_INIT },
+          ],
         });
 
         addIntegration({

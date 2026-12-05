@@ -1,8 +1,72 @@
 ---
 // ヘッダーの検索の枠を、このハンズオンの進み具合に差し替える（Starlight の Search の差し替え）。
-// 中身はページを開いたあとに /_hub/learn.js が入れる（ログインしていれば進み具合、していなければログインへの案内）。
+// 中身は /_hub/learn.js がページを開いたあとに最新にする（ログインしていれば進み具合、していなければログインへの案内）。
+// 開いたときにちらつかないよう、前回の結果（localStorage の handsondo-learn:<slug>）があれば、ここで描画の前に出しておく。
+// サイドバーの見たページの ✓ も同じく前回の結果から先に付ける。
 ---
 <div class="hub-hp" id="hub-header-progress" aria-live="polite"></div>
+<script is:inline>
+(() => {
+  const slot = document.getElementById('hub-header-progress');
+  const path = location.pathname.replace(/index\.html$/, '').replace(/([^/])$/, '$1/');
+  const slug = path.split('/')[1];
+  if (!slot || !slug) return;
+  const el = (tag, attrs, text) => {
+    const e = document.createElement(tag);
+    for (const k in attrs || {}) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  // state: { login: true } か { count, total, done }。同じ形のまま数字だけ変わるときは、バーを今の幅から伸ばす
+  window.__hubHeaderProgress = (state) => {
+    if (state.login) {
+      if (slot.querySelector('.hub-hp__login')) return;
+      const a = el('a', { href: '/login/?next=' + encodeURIComponent(path) });
+      a.append(el('span', { class: 'hub-hp__login' }, 'ログイン'), el('span', { class: 'hub-hp__login-tail' }, 'して進み具合を記録する'));
+      slot.replaceChildren(a);
+      return;
+    }
+    if (!state.total) return;
+    const pct = Math.round((state.count / state.total) * 100);
+    let a = slot.querySelector('a[data-progress]');
+    if (!a) {
+      a = el('a', { href: '/' + slug + '/', 'data-progress': '' });
+      const bar = el('span', { class: 'hub-hp__bar', 'aria-hidden': 'true' });
+      bar.append(el('span', { style: 'width:' + pct + '%' }));
+      a.append(el('span', { class: 'hub-hp__label' }), bar, el('span', { class: 'hub-hp__num' }));
+      slot.replaceChildren(a);
+    }
+    a.title = '進み具合 ' + state.count + ' / ' + state.total + ' ページ（' + pct + '%）';
+    a.toggleAttribute('data-done', Boolean(state.done));
+    a.querySelector('.hub-hp__label').textContent = state.done ? '✓ 完了' : '進み具合';
+    a.querySelector('.hub-hp__num').textContent = state.count + ' / ' + state.total;
+    a.querySelector('.hub-hp__bar span').style.width = pct + '%';
+  };
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('handsondo-learn:' + slug) || 'null'); } catch (e) {}
+  if (!saved) return;
+  window.__hubHeaderProgress(saved);
+  // サイドバーはこのあとに描かれるので、見たページの ✓ を先に CSS で付けておく
+  if (Array.isArray(saved.viewed) && saved.viewed.length) {
+    const sel = saved.viewed
+      .filter((p) => typeof p === 'string' && /^\/[\w\-./%]*$/.test(p))
+      .map((p) => 'nav.sidebar a[href="' + p + '"]::after')
+      .join(',');
+    if (sel) document.head.append(el('style', {}, sel + '{content:"✓";margin-left:.4em;color:var(--sl-color-green,#16a34a);font-size:.85em}'));
+  }
+})();
+</script>
 <style>
   .hub-hp { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; }
+</style>
+<style is:global>
+  .hub-hp a{display:flex;align-items:center;gap:.7rem;width:100%;max-width:26rem;box-sizing:border-box;padding:.5rem .9rem;border:1px solid var(--sl-color-gray-5,#ddd);border-radius:.5rem;background:var(--sl-color-black,#fff);color:var(--sl-color-gray-2,#444);font-size:var(--sl-text-sm,.875rem);line-height:1.2;text-decoration:none;white-space:nowrap}
+  .hub-hp a:hover{border-color:var(--sl-color-gray-4,#999);color:var(--sl-color-white,#111)}
+  .hub-hp__label{flex:none;font-weight:700;color:var(--sl-color-white,#111)}
+  .hub-hp__bar{flex:1;min-width:3rem;height:.45rem;border-radius:999px;overflow:hidden;background:color-mix(in srgb,var(--sl-color-gray-5,#ddd) 80%,transparent)}
+  .hub-hp__bar span{display:block;height:100%;border-radius:inherit;background:var(--sl-color-accent,#4f46e5);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .hub-hp a[data-done] .hub-hp__bar span{background:var(--sl-color-green,#16a34a)}
+  .hub-hp__num{flex:none;font-variant-numeric:tabular-nums}
+  .hub-hp__login{color:var(--sl-color-accent-high,#312e81);font-weight:600}
+  @media (max-width:50rem){.hub-hp a{gap:.45rem;padding:.4rem .6rem}.hub-hp__label{display:none}.hub-hp__login-tail{display:none}}
 </style>
