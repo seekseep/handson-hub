@@ -1,5 +1,5 @@
 ---
-// 一覧のカード（トップページ用）。サムネイル → 題名 → 簡単な説明 → バッジ（新着・カテゴリ・難易度）→ 想定の所要時間の順に縦に並べる。
+// 一覧のカード（トップページ用）。サムネイル → 題名 → 簡単な説明、カードの下にバッジ（新着・カテゴリ・難易度）と想定の所要時間（時計のアイコン + 時間）をまとめて置く。
 import Level from './Level.astro';
 interface Props { h: any }
 const { h } = Astro.props;
@@ -9,12 +9,14 @@ const { h } = Astro.props;
     <div class="thumb">{h.thumbnail && <img src={h.thumbnail} alt="" width="1200" height="675" loading="lazy" decoding="async" />}</div>
     <h3>{h.title}</h3>
     {h.description && <p class="desc">{h.description}</p>}
+    <div class="foot">
     <p class="badges">
       {h.isNew && <span class="badge new">新着</span>}
       <span class="badge cat" style={`--c:${h.categoryInfo.color}`}>{h.categoryInfo.label}</span>
       {h.level && <Level level={h.level} label={h.levelLabel} />}
     </p>
-    {h.durationLabel && <p class="time"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>所要時間 {h.durationLabel}</p>}
+    {h.durationLabel && <p class="time"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg><span class="sr">所要時間 </span>{h.durationLabel}</p>}
+    </div>
   </a>
 </li>
 
@@ -28,6 +30,9 @@ const { h } = Astro.props;
   h3 { font-size: 1.05rem; line-height: 1.45; margin: 0.75rem 0 0.3rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   a:hover h3 { color: var(--accent-text); }
   .desc { margin: 0; font-size: 0.82rem; line-height: 1.6; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.7rem 0 0; }
-  .time { display: flex; align-items: center; gap: 0.35rem; margin: auto 0 0; padding-top: 0.8rem; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+  /* タグと時間はカードの下にまとめて置く（説明が短いカードでも間が空かない） */
+  .foot { margin-top: auto; padding-top: 0.75rem; display: grid; gap: 0.5rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0; }
+  .time { display: flex; align-items: center; gap: 0.35rem; margin: 0; font-size: 0.85rem; font-weight: 700; color: var(--muted); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

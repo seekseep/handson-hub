@@ -112,13 +112,27 @@ export async function myPage(env: Env, user: User): Promise<Response> {
       const total = Object.keys(entry.pages ?? {}).length;
       const seen = counts.results.filter((c) => c.slug === e.slug && (!total || c.path in entry.pages)).length;
       const pct = total ? Math.round((seen / total) * 100) : null;
-      const lastTitle = entry.pages?.[e.last_path] ?? e.last_path;
-      return `<div class="card">
-        <div class="row" style="justify-content:space-between"><h2><a href="/${esc(e.slug)}/">${esc(entry.title)}</a></h2>
+      // 「続きから」の行き先。ページの一覧に無い（消えた・名前が変わった）ときは、まだ見ていない最初のページ、
+      // それも無ければハンズオンのトップへ。ボタンにはパスを出さない
+      const pages = entry.pages ?? {};
+      const known = !total || e.last_path in pages;
+      const seenSet = new Set(counts.results.filter((c) => c.slug === e.slug).map((c) => c.path));
+      const nextUnseen = Object.keys(pages).find((p) => p !== `/${e.slug}/` && !seenSet.has(p));
+      const resumePath = known ? e.last_path : nextUnseen ?? `/${e.slug}/`;
+      const resumeTitle = pages[resumePath];
+      const resumeLabel = resumePath === `/${e.slug}/` || !resumeTitle ? 'ハンズオンのトップから' : `続きから: ${resumeTitle}`;
+      const thumb = entry.thumbnail
+        ? `<a class="thumb" href="/${esc(e.slug)}/" tabindex="-1" aria-hidden="true"><img src="${esc(entry.thumbnail)}" alt="" width="1200" height="675" loading="lazy"></a>`
+        : `<a class="thumb empty" href="/${esc(e.slug)}/" tabindex="-1" aria-hidden="true"></a>`;
+      return `<div class="card course">
+        ${thumb}
+        <div class="body">
+        <div class="row" style="justify-content:space-between;margin-top:0"><h2><a href="/${esc(e.slug)}/">${esc(entry.title)}</a></h2>
         ${e.completed_at ? `<span class="tag">完了 ${day(e.completed_at)}</span>` : ''}</div>
         ${pct !== null ? `<div class="bar"><span style="width:${pct}%"></span></div><p class="muted">${seen} / ${total} ページ（${pct}%）</p>` : ''}
         <p class="muted">始めた日 ${day(e.started_at)} · 最後に見た日 ${day(e.last_at)}</p>
-        <a class="btn primary" href="${esc(e.last_path)}">続きから: ${esc(lastTitle)}</a>
+        <a class="btn primary" href="${esc(resumePath)}">${esc(resumeLabel)}</a>
+        </div>
       </div>`;
     })
     .join('');
@@ -126,16 +140,20 @@ export async function myPage(env: Env, user: User): Promise<Response> {
   const noteList = notes.results
     .map((n) => {
       const entry = catalog[n.slug];
-      const title = entry?.pages?.[n.path] ?? n.path;
+      const title = entry?.pages?.[n.path];
+      // ページが無くなったメモは、見出しをリンクにせず「なくなったページ」と出す（メモ自体は残す）
+      const head = title
+        ? `<a href="${esc(n.path)}#hub-note">${esc(title)}</a>`
+        : `<span class="muted">なくなったページのメモ</span>`;
       return `<div class="card"><p class="muted">${esc(entry?.title ?? n.slug)} · ${day(n.updated_at)}</p>
-        <h3 style="margin:.2rem 0"><a href="${esc(n.path)}#hub-note">${esc(title)}</a></h3>
+        <h3 style="margin:.2rem 0">${head}</h3>
         <p style="white-space:pre-wrap;margin:0">${esc(n.body.length > 300 ? n.body.slice(0, 300) + '…' : n.body)}</p></div>`;
     })
     .join('');
 
   return page(
     'マイページ',
-    `<style>.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:.5rem 0 0}.bar span{display:block;height:100%;background:var(--accent)}h3{font-size:1rem}</style>
+    `<style>.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:.5rem 0 0}.bar span{display:block;height:100%;background:var(--accent)}h3{font-size:1rem}.course{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;align-items:start}.course h2{font-size:1.15rem;margin:0}.course .muted{margin:.35rem 0}.course .btn{margin-top:.5rem}.thumb{display:block;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:var(--line)}.thumb img{width:100%;height:100%;object-fit:cover;display:block}@media (max-width:640px){.course{grid-template-columns:1fr}}</style>
     <div class="row" style="justify-content:space-between"><h1>マイページ</h1>
     <div class="row"><span class="muted">${esc(user.name)}（${esc(user.email)}）</span>
     <form method="post" action="/logout"><input type="hidden" name="next" value="/"><button class="btn small">ログアウト</button></form></div></div>

@@ -10,6 +10,8 @@ export interface Entry {
   status: 'draft' | 'published';
   /** ページのパス（/<slug>/.../）→ タイトル。ビルドした dist/ から */
   pages: Record<string, string>;
+  /** サムネイルの URL（/thumbnails/<slug>.jpg）。hub が画像を出すのは公開のハンズオンだけなので、それ以外は null */
+  thumbnail?: string | null;
 }
 
 export const catalog = data as Record<string, Entry>;
