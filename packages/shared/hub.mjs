@@ -39,6 +39,8 @@ export function hubHead(slug) {
   tags.push(...adHeadTags(slug));
   // 学習機能（見たページの記録・続きから・メモ）。ログインしている人にだけ表示を足す（hub/public/_hub/learn.js）
   tags.push({ tag: 'script', attrs: { src: '/_hub/learn.js', defer: true } });
+  // 見ている人に「公開されていない」と分かるよう、本文の上に帯を出し、タブの題名にも付ける
+  if (restricted) tags.push(...restrictedBanner(h));
   // GA は公開のハンズオンだけ（限定・下書きの題名やパスを外のサービスに送らない）
   if (GA_MEASUREMENT_ID && !restricted) {
     tags.push({ tag: 'script', attrs: { async: true, src: `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}` } });
@@ -48,6 +50,28 @@ export function hubHead(slug) {
     });
   }
   return tags;
+}
+
+/**
+ * 限定・下書きのハンズオンのページに出す帯。ページを見られるのは管理者・閲覧権限のある人・限定公開 URL を開いた人だけ（Worker が判定）なので、
+ * 帯は静的な HTML に入れてよい。
+ */
+function restrictedBanner(h) {
+  const label = h?.status !== 'published' ? '下書き' : h?.visibility === 'unlisted' ? '限定公開' : '限定メンバー';
+  const who = h?.status !== 'published'
+    ? '管理者だけが見られます。'
+    : '閲覧権限のある人と、限定公開 URL を開いた人だけが見られます。';
+  const text = `非公開のハンズオンです（${label}）。トップの一覧や検索には出ません。${who}`;
+  return [
+    {
+      tag: 'style',
+      content: `.hub-restricted{display:flex;gap:.5rem;align-items:baseline;margin:0 0 1.25rem;padding:.6rem .9rem;border-radius:.5rem;border:1px solid var(--sl-color-orange,#d97706);background:var(--sl-color-orange-low,#fff4e5);color:var(--sl-color-orange-high,#7c2d12);font-size:var(--sl-text-sm,.875rem);line-height:1.6}.hub-restricted b{flex:none;padding:0 .45rem;border-radius:.25rem;background:var(--sl-color-orange-high,#7c2d12);color:var(--sl-color-orange-low,#fff4e5);font-weight:700}`,
+    },
+    {
+      tag: 'script',
+      content: `(()=>{const t=${JSON.stringify(text)};document.title='【非公開】'+document.title;const put=()=>{if(document.querySelector('.hub-restricted'))return;const m=document.querySelector('main .sl-markdown-content')?.parentElement||document.querySelector('main');if(!m)return;const d=document.createElement('div');d.className='hub-restricted';d.setAttribute('role','note');d.innerHTML='<b>非公開</b><span></span>';d.lastChild.textContent=t;m.prepend(d)};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',put):put()})();`,
+    },
+  ];
 }
 
 /**
