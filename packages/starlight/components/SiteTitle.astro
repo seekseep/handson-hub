@@ -1,5 +1,6 @@
 ---
-// ヘッダー左上。ハンズオン自身の題名の前に、ハンズ音頭の扇のアイコンを足す（Pages 版・ハンズ音頭版で同じ）。
+// ヘッダー左上。ハンズオン自身の題名の前に、サイドナビゲーションの開閉ボタンとハンズ音頭の扇のアイコンを足す（Pages 版・ハンズ音頭版で同じ）。
+// 開閉ボタンは画面が広いときだけ（狭い画面は Starlight のメニューボタン）。状態は <html data-hub-sidebar="closed"> と localStorage（index.mjs が描画前に戻す）。
 // 押すとハンズ音頭のトップへ（ハンズ音頭版は同じサイトの /、Pages 版は handsondo.dev）。
 // 扇は handsondo の brand/assets/mark-*.svg の写し（使い方は brand/README.md）。ハンズオンごとの見た目は変えない。
 import Default from '@astrojs/starlight/components/SiteTitle.astro';
@@ -12,12 +13,43 @@ const icon = (svg: string) => svg.replace(/ width="\d+" height="\d+" role="img" 
 const fan = `<span class="hub-fan-light">${icon(color)}</span><span class="hub-fan-dark">${icon(reverse)}</span>`;
 ---
 <div class="hub-title">
+  <button class="hub-sidebar-toggle" type="button" aria-controls="starlight__sidebar" aria-expanded="true" aria-label="サイドナビゲーションを閉じる" title="サイドナビゲーションを開閉">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" /><path d="M9 4v16" /><path class="hub-sidebar-toggle__fill" d="M5.5 7.5h1.5M5.5 10.5h1.5M5.5 13.5h1.5" /></svg>
+  </button>
   <a class="hub-fan" href={home} aria-label="ハンズ音頭のトップへ" title="ハンズ音頭">
     <Fragment set:html={fan} />
   </a>
   <Default />
 </div>
+<script>
+  const KEY = 'handsondo-sidebar';
+  const root = document.documentElement;
+  const button = document.querySelector<HTMLButtonElement>('.hub-sidebar-toggle');
+  const sync = () => {
+    const closed = root.dataset.hubSidebar === 'closed';
+    button?.setAttribute('aria-expanded', String(!closed));
+    button?.setAttribute('aria-label', closed ? 'サイドナビゲーションを開く' : 'サイドナビゲーションを閉じる');
+  };
+  sync();
+  button?.addEventListener('click', () => {
+    const closed = root.dataset.hubSidebar !== 'closed';
+    if (closed) root.dataset.hubSidebar = 'closed';
+    else delete root.dataset.hubSidebar;
+    try { localStorage.setItem(KEY, closed ? 'closed' : 'open'); } catch {}
+    sync();
+  });
+</script>
 <style>
+  .hub-sidebar-toggle {
+    display: none; flex: none; align-items: center; justify-content: center;
+    width: 2.25rem; height: 2.25rem; margin-inline-start: -0.4rem; padding: 0;
+    border: 0; border-radius: 0.5rem; background: transparent; color: var(--sl-color-gray-2); cursor: pointer;
+  }
+  .hub-sidebar-toggle:hover { color: var(--sl-color-white); background: var(--sl-color-gray-6); }
+  .hub-sidebar-toggle:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 0; }
+  @media (min-width: 50rem) {
+    :global(:root[data-has-sidebar]) .hub-sidebar-toggle { display: flex; }
+  }
   .hub-title { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
   .hub-fan :global(span) { display: flex; }
   .hub-fan :global(.hub-fan-dark), :global([data-theme='dark']) .hub-fan :global(.hub-fan-light) { display: none; }

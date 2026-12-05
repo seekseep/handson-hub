@@ -1,0 +1,85 @@
+/*
+ * 各ハンズオン共通のレイアウト（@handsondo/starlight が customCss に足す）。GitHub Pages 版・ハンズ音頭版で同じ。
+ *
+ *  1. 本文の最大幅を広げる（Starlight の既定は 45rem）
+ *  2. 左のサイドナビゲーションを開閉できるようにする（ボタンは SiteTitle.astro、状態は <html data-hub-sidebar="closed">）
+ *  3. ヘッダーの切り替え（テーマ・OS／環境）をアイコンだけにする。押すと名前つきの一覧が出る（中身はブラウザの <select> のまま）
+ */
+
+/* 1. 本文の幅 */
+:root {
+  --sl-content-width: 56rem;
+}
+:root[data-hub-sidebar='closed'] {
+  --sl-content-width: 64rem;
+}
+
+/* 2. サイドナビゲーションを閉じたとき（画面が広いときだけ。狭い画面は Starlight のメニューボタンのまま） */
+@media (min-width: 50rem) {
+  :root[data-has-sidebar][data-hub-sidebar='closed'] {
+    --sl-content-inline-start: 0rem;
+  }
+  :root[data-hub-sidebar='closed'] .sidebar-pane {
+    display: none;
+  }
+  /* 本文を残りの幅の真ん中に置く */
+  :root[data-hub-sidebar='closed'] .main-pane {
+    --sl-content-margin-inline: auto;
+  }
+}
+
+/* 3. ヘッダーの切り替えをアイコンだけに。<select> の幅を詰めて文字を透明にし、アイコンを上に重ねる。
+ *    押すとブラウザの一覧（テーマ: ダーク／ライト／自動、OS: macOS／Windows／Linux など）が名前つきで開く */
+.header label:has(> select) {
+  --sl-select-width: 0px;
+  --sl-caret-size: 0px;
+  --sl-label-icon-size: 1.15rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  justify-content: center;
+  border-radius: 0.5rem;
+}
+.header label:has(> select):hover,
+.header label:has(> select:focus-visible) {
+  background: var(--sl-color-gray-6);
+}
+.header label:has(> select) > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  color: transparent;
+  font-size: 1rem;
+}
+.header label:has(> select) > select:focus-visible {
+  outline: 2px solid var(--sl-color-accent);
+  outline-offset: 0;
+  border-radius: 0.5rem;
+}
+.header label:has(> select) > .label-icon {
+  position: static;
+  inset: auto;
+}
+.header label:has(> select) > .caret {
+  display: none;
+}
+
+/* OS／教材の環境の切り替えは、選んでいるものを絵文字で出す（知らない値は元のアイコンのまま） */
+.header label:has(> select) {
+  --hub-select-emoji: none;
+}
+.header label:has(option[value='macos']:checked) { --hub-select-emoji: '🍎'; }
+.header label:has(option[value='windows']:checked) { --hub-select-emoji: '🪟'; }
+.header label:has(option[value='linux']:checked) { --hub-select-emoji: '🐧'; }
+.header label:has(option[value='excel']:checked) { --hub-select-emoji: '📗'; }
+.header label:has(option[value='sheets']:checked) { --hub-select-emoji: '📊'; }
+.header label:has(option[value='macos']:checked, option[value='windows']:checked, option[value='linux']:checked, option[value='excel']:checked, option[value='sheets']:checked) > .label-icon {
+  display: none;
+}
+.header label:has(option[value='macos']:checked, option[value='windows']:checked, option[value='linux']:checked, option[value='excel']:checked, option[value='sheets']:checked)::before {
+  content: var(--hub-select-emoji);
+  font-size: 1.15rem;
+  line-height: 1;
+  pointer-events: none;
+}

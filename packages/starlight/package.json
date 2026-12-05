@@ -5,9 +5,10 @@
   "description": "各ハンズオン（Starlight）のグローバルヘッダー。GitHub Pages 版とハンズ音頭版で同じものを使う",
   "exports": {
     ".": "./index.mjs",
-    "./components/*": "./components/*"
+    "./components/*": "./components/*",
+    "./styles.css": "./styles.css"
   },
-  "files": ["index.mjs", "virtual.d.ts", "components", "assets", "README.md"],
+  "files": ["index.mjs", "virtual.d.ts", "styles.css", "components", "assets", "README.md"],
   "peerDependencies": {
     "@astrojs/starlight": ">=0.43",
     "astro": ">=7"
