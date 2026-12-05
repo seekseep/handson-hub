@@ -18,6 +18,13 @@ if (missing.length) {
   console.error(`[secrets] .env.production に無い: ${missing.join(', ')}（dotenvx set <名前> <値> -f .env.production で足す）`);
   process.exit(1);
 }
+// 1Password から鍵を読めないと、dotenvx は暗号化されたままの値（encrypted:...）を渡して先へ進んでしまう。
+// そのまま Cloudflare に入れないよう、ここで止める
+const sealed = [...NAMES, 'TURNSTILE_SECRET_KEY', 'RESEND_API_KEY'].filter((n) => process.env[n]?.startsWith('encrypted:'));
+if (sealed.length) {
+  console.error(`[secrets] 復号できていない: ${sealed.join(', ')}。1Password CLI にサインインしているか（op whoami）確かめてから、もう一度実行する。何も入れずに止めた`);
+  process.exit(1);
+}
 const push = (names, args) => {
   const body = JSON.stringify(Object.fromEntries(names.map((n) => [n, process.env[n]])));
   execFileSync('pnpm', ['exec', 'wrangler', 'secret', 'bulk', ...args], { input: body, stdio: ['pipe', 'inherit', 'inherit'] });
