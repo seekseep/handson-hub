@@ -11,6 +11,7 @@
 // ヘッダーの差し替えは SiteTitle（サイドナビゲーションの開閉ボタン + 扇 + 題名）と SocialIcons（マイページ／ハンズ音頭への案内 + GitHub）。
 // サイドナビゲーションの一番下に「ハンズオン一覧」のボタン（Sidebar.astro）。
 // レイアウト（本文の幅・サイドナビゲーションの開閉・テーマや OS の切り替えをアイコンだけに）は styles.css。
+// 共有したときの題名（og:title）は「ページの題名 | ハンズオンの題名」（route-middleware.mjs）。
 // 検索の枠（Search）は Pages では Starlight の検索のまま。ハンズ音頭では @handsondo/shared が進み具合に替える。
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -29,7 +30,9 @@ export default function handsondo(options = {}) {
   return {
     name: '@handsondo/starlight',
     hooks: {
-      'config:setup'({ config, updateConfig, addIntegration, astroConfig }) {
+      'config:setup'({ config, updateConfig, addIntegration, addRouteMiddleware, astroConfig }) {
+        // SNS 向けの題名を「ページの題名 | ハンズオンの題名」に（route-middleware.mjs）
+        addRouteMiddleware({ entrypoint: '@handsondo/starlight/route-middleware.mjs' });
         const mode = process.env.HANDSONDO_BUILD === '1' ? 'hub' : 'pages';
         const hubSite = (options.hubSite || process.env.HUB_SITE || DEFAULT_HUB_SITE).replace(/\/$/, '');
         const base = (astroConfig.base || '/').replace(/\/$/, '');
