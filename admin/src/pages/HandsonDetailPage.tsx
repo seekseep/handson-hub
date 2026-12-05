@@ -1,5 +1,5 @@
 // 1 本のハンズオン: 閲覧権限（メールに付ける）・限定公開 URL・学習者
-import { AlertDialog, Button, Chip, Input, Label, ListBox, Select, Table, Tabs, TextArea, TextField, toast } from '@heroui/react';
+import { AlertDialog, Button, buttonVariants, Chip, Input, Label, ListBox, Select, Table, Tabs, TextArea, TextField, toast } from '@heroui/react';
 import { useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router';
 import { Loading } from '../App';
@@ -33,8 +33,18 @@ export function HandsonDetailPage() {
               下書き
             </Chip>
           ) : null}
+          <a
+            href={data.siteUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={buttonVariants({ variant: 'secondary', size: 'sm', className: 'ml-auto' })}
+          >
+            サイトで開く ↗
+          </a>
         </div>
-        <p className="mt-1 text-sm text-muted">/{data.slug}/ · {data.pageCount} ページ</p>
+        <p className="mt-1 text-sm text-muted">
+          /{data.slug}/{data.pageCount > 0 ? ` · ${data.pageCount} ページ` : ''}
+        </p>
       </div>
       <Tabs>
         <Tabs.ListContainer>
