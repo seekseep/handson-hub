@@ -53,7 +53,7 @@ open(f'{ROOT}/tokens/tokens.json','w').write(json.dumps(tok,ensure_ascii=False,i
 css=['/* ハンズ音頭のブランドのトークン。brand/src/build.py が tokens.source.json から作る。手で書き換えない */',':root {']
 css+= [f'  --hd-{k}: {v};' for k,v in L.items()]
 css+= [f'  --hd-font: {T["font"]["family"]};']+[f'  --hd-{k}: {v};' for k,v in T['font'].items() if k!='family']
-css+= [f'  --hd-radius-{k}: {v};' for k,v in T['radius'].items()]+[f'  --hd-shadow-box: {T["shadow"]["box"]};','}']
+css+= [f'  --hd-radius-{k}: {v};' for k,v in T['radius'].items()]+[f'  --hd-shadow-box: {T["shadow"]["box"]};','  /* テーマで変わらない色。朱の地のヒーローや OGP など、ポスターのように見せる所に使う */']+[f'  --hd-fixed-{k}: {v};' for k,v in L.items()]+['}']
 css+= ['@media (prefers-color-scheme: dark) {','  :root {']+[f'    --hd-{k}: {v};' for k,v in D.items()]+['  }','}']
 open(f'{ROOT}/tokens/tokens.css','w').write('\n'.join(css)+'\n')
 # コントラスト（ガイドに載せる）

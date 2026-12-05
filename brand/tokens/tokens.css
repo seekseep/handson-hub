@@ -24,6 +24,16 @@
   --hd-radius-card: 4px;
   --hd-radius-pill: 999px;
   --hd-shadow-box: 8px 8px 0 #231815;
+  /* テーマで変わらない色。朱の地のヒーローや OGP など、ポスターのように見せる所に使う */
+  --hd-fixed-shu: #D9381E;
+  --hd-fixed-shu-strong: #B42D17;
+  --hd-fixed-shu-soft: #FBE3DC;
+  --hd-fixed-sumi: #231815;
+  --hd-fixed-sumi-muted: #6B5E55;
+  --hd-fixed-kinari: #FBF7F0;
+  --hd-fixed-paper: #FFFFFF;
+  --hd-fixed-line: #E8DFD2;
+  --hd-fixed-kin: #B8902F;
 }
 @media (prefers-color-scheme: dark) {
   :root {
