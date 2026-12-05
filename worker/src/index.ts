@@ -8,7 +8,7 @@
 //   - /me/               マイページ
 //   - /<slug>/...        限定のハンズオンは、見られる人にだけ静的なページを返す
 //   - それ以外           dist/ の静的なページをそのまま返す（公開のハンズオン・トップページ）
-import { copyCookies, createAuth, currentUser, isAdmin } from './auth';
+import { clearOldDomainCookies, copyCookies, createAuth, currentUser, isAdmin } from './auth';
 import { entryOf, isPublic } from './catalog';
 import { decide, hasGrant } from './access';
 import { handleLearnApi, myPage } from './learn';
@@ -60,14 +60,14 @@ export default {
       });
       const data = (await res.json()) as { url?: string };
       if (!data.url) return page('ログインできませんでした', '<h1>ログインできませんでした</h1><p>時間をおいてもう一度お試しください。</p>', 500);
-      return copyCookies(res, redirect(data.url));
+      return clearOldDomainCookies(env, copyCookies(res, redirect(data.url)));
     }
 
     if (path === '/logout') {
       if (req.method !== 'POST' || req.headers.get('Origin') !== url.origin) return redirect('/login/');
       const next = safeNext(String((await req.formData()).get('next') || '/'));
       const res = await auth.api.signOut({ headers: req.headers, asResponse: true });
-      return copyCookies(res, redirect(next, 303));
+      return clearOldDomainCookies(env, copyCookies(res, redirect(next, 303)));
     }
 
     if (path.startsWith('/s/')) {
